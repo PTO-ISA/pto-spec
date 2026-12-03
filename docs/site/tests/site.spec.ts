@@ -34,12 +34,6 @@ const tloadFirstFaultStage = tloadProjection.semanticExecution.stages.find(
 if (tloadFirstFaultStage === undefined) {
   throw new Error('TLOAD first-fault stage is missing from the generated projection');
 }
-const tloadFirstFaultSharedLabels = Object.fromEntries(
-  tloadFirstFaultStage.sharedRegions.map((region) => [region.sourcePath, region.label.en]),
-) as Record<string, string>;
-const tloadFirstFaultSharedSymbols = Object.fromEntries(
-  tloadFirstFaultStage.sharedRegions.map((region) => [region.sourcePath, region.symbols[0]]),
-) as Record<string, string>;
 const archNdfSupplements = JSON.parse(readFileSync(
   resolve(process.cwd(), '../../docs/ndf/supplements/arch-01.json'),
   'utf8',
@@ -567,23 +561,24 @@ test('TLOAD workbench preserves source identity and evidence interaction', async
   for (const label of ['Inputs', 'Checks', 'Failure', 'Read state', 'Constraints', 'Faults', 'State writes', 'Commit / result']) {
     await expect(execution.getByRole('heading', {name: label}).first()).toBeVisible();
   }
-  await expect(execution.getByText(/current owner exposes instruction selection/i)).toBeVisible();
-  await expect(execution.getByText(/current owner binds the generic Tile handler/i)).toBeVisible();
+  const decode = execution.locator('#semantic-stage-decode');
+  await expect(decode.getByText(/shared bundle dispatcher binds the encoded operands/i)).toBeVisible();
+  const operation = execution.locator('#semantic-stage-operation');
+  await expect(operation.getByLabel(/TLOAD\.asl lines/)).toContainText('func TLOADToValue(');
+  await expect(operation.getByLabel(/TLOAD\.asl lines/)).toContainText('func TLOADShared(');
   await expect(execution.getByLabel(/TLOAD\.asl lines/).filter({hasText: 'TLOADGMAddress'})).toBeVisible();
-  const localMemorySource = execution.getByText(new RegExp(
-    `Show shared ASL: ${tloadFirstFaultSharedLabels['asl/tile/model/memory/load-store.asl']}`,
-  ));
-  await localMemorySource.click();
-  await expect(execution.getByLabel(/load-store\.asl lines/)).toContainText(
-    `func ${tloadFirstFaultSharedSymbols['asl/tile/model/memory/load-store.asl']}(`,
-  );
-  const sharedMemorySource = execution.getByText(new RegExp(
-    `Show shared ASL: ${tloadFirstFaultSharedLabels['asl/tile/model/memory/shared-movement.asl']}`,
-  ));
-  await sharedMemorySource.click();
-  await expect(execution.getByLabel(/shared-movement\.asl lines/)).toContainText(
-    `func ${tloadFirstFaultSharedSymbols['asl/tile/model/memory/shared-movement.asl']}(`,
-  );
+  const firstFault = execution.locator('#semantic-stage-first-fault');
+  expect(tloadFirstFaultStage.sharedRegions.map((region) => region.symbols)).toEqual([
+    ['TLOADToValue'],
+    ['TLOADShared'],
+  ]);
+  for (const region of tloadFirstFaultStage.sharedRegions) {
+    const details = firstFault.locator(':scope > details').filter({hasText: region.label.en});
+    await details.locator('summary').first().click();
+    await expect(details.getByLabel(/TLOAD\.asl lines/)).toContainText(
+      `func ${region.symbols[0]}(`,
+    );
+  }
   await expect(execution.getByRole('link', {name: /Exact source/}).first()).toHaveAttribute('href', /#L\d+-L\d+$/);
 
   const memoryClause = page.locator('#ndf-pto-tload-memory-001');
