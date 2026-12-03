@@ -103,10 +103,8 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/C.ZEXT.B.asl -->
 ```asl
-readonly func CZEXTBOperation() => ScalarOperation
-begin
-    return ScalarOperation_C_ZEXT_B;
-end;
+    let n = UInt(SrcL);
+    let d = 31;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -114,19 +112,10 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/C.ZEXT.B.asl -->
 ```asl
-readonly func CZEXTBHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExtendScalarValue;
-end;
+    let value = Reg5(n);
 
-pure func CZEXTBResult(value: Word)
-    => Word
-begin
-    return ExtendScalarValue(
-        value,
-        8,
-        FALSE);
-end;
+    let result = ZeroExtend{PTO_XLEN}(value[7:0]);
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

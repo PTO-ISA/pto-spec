@@ -122,10 +122,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/HL.MULU.asl -->
 ```asl
-readonly func HLMULUOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_MULU;
-end;
+    let d0 = UInt(RegDst0);
+    let d1 = UInt(RegDst1);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -133,24 +133,16 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/HL.MULU.asl -->
 ```asl
-readonly func HLMULUHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarMultiplyPair;
-end;
-pure func HLMULUProduct(left: Word, right: Word) => DoubleWord
-begin
-    return MultiplyWideUnsigned(left, right);
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
 
-pure func HLMULULow(left: Word, right: Word) => Word
-begin
-    return HLMULUProduct(left, right)[63:0];
-end;
+    let multiplicand: integer = UInt(left);
+    let multiplier: integer = UInt(right);
+    let product = multiplicand * multiplier;
+    let result: bits(2 * PTO_XLEN) = Zeros{2 * PTO_XLEN} + (product);
 
-pure func HLMULUHigh(left: Word, right: Word) => Word
-begin
-    return HLMULUProduct(left, right)[127:64];
-end;
+    Reg5(d0) = result[63:0];
+    Reg5(d1) = result[127:64];
 ```
 <!-- GENERATED-ASL-END: operation -->
 

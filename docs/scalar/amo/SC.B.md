@@ -133,10 +133,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/amo/SC.B.asl -->
 ```asl
-readonly func SCBOperation() => ScalarOperation
-begin
-    return ScalarOperation_SC_B;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcR);
+    let m = UInt(SrcL);
+    let order = MemOrder(aq == '1', rl == '1');
+    let far_hint = far == '1';
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -144,38 +145,16 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/amo/SC.B.asl -->
 ```asl
-readonly func SCBHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_StoreConditional;
-end;
+    let address = AtomicAddress(Reg5(n), far_hint);
+    let value = ZeroExtend{PTO_XLEN}(Reg5(m)[7:0]);
 
-pure func SCBStoreSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 1;
-end;
+    let request = MemRequest(order, scope, MemoryRequestClass_Scalar);
+    // Match the local reservation by scope and 64-byte line, then clear it.
+    let (ok, stored) = StoreIfReserved(address, 1, value, request);
+    if !ok then return; end;
 
-pure func SCBReservationGranuleBytes()
-    => integer {1..262144}
-begin
-    return PTO_RESERVATION_GRANULE_BYTES;
-end;
-
-pure func SCBSuccessStatus() => Word
-begin
-    return Zeros{PTO_XLEN};
-end;
-
-pure func SCBMissStatus() => Word
-begin
-    return Zeros{PTO_XLEN} + 1;
-end;
-
-pure func SCBMissIsProbeFree()
-    => boolean
-begin
-    return TRUE;
-end;
+    let status = if stored then Zeros{PTO_XLEN} else Zeros{PTO_XLEN} + 1;
+    Reg5(d) = status;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

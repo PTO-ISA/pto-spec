@@ -122,11 +122,12 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/fsu/FMIN.asl -->
 ```asl
-readonly func FMINOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_FMIN;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let t = ScalarFPSourceTypeCode(SrcType);
+    // Shared Decode admits SrcType '00' and '01'.
+    let width = if t == '00000' then 64 else 32;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -134,48 +135,20 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/fsu/FMIN.asl -->
 ```asl
-readonly func FMINHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_FloatingBinary;
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
+    let x = left[width-1:0];
+    let y = right[width-1:0];
 
-pure func FMINSourceTypeLegal(encoded: bits(2))
-    => boolean
-begin
-    return encoded == '00' || encoded == '01';
-end;
+    let left_word = ZeroExtend{PTO_XLEN}(x);
+    let right_word = ZeroExtend{PTO_XLEN}(y);
+    let result = ScalarFPMinMax(FloatingBinary_MIN, left_word, right_word, SrcType);
+    let flags = if ScalarFPIsSignalingNaN(left_word, SrcType) ||
+                   ScalarFPIsSignalingNaN(right_word, SrcType)
+                then Zeros{5} + 1 else Zeros{5};
 
-pure func DecodeFMINSourceCarrier(encoded: bits(2))
-    => bits(5)
-begin
-    assert FMINSourceTypeLegal(encoded);
-    return ScalarFPSourceTypeCode(encoded);
-end;
-
-pure func FMINSourceArity()
-    => integer {1..3}
-begin
-    return 2;
-end;
-
-pure func FMINUsesProfileFlags()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func FMINUsesActiveRounding()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func FMINBinaryOperation()
-    => FloatingBinaryOperation
-begin
-    return FloatingBinary_MIN;
-end;
+    ScalarFPRecordFlags(flags);
+    Reg5(d) = NormalizeScalarFPResult(result, t);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

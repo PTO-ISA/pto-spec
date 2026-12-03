@@ -50,9 +50,6 @@ begin
     assert _MemoryEvents[[0]].write_performed;
     assert _MemoryEvents[[0]].order == MemoryOrder_Release;
 
-    assert SHADDAtomicOperation() == Atomic_ADD;
-    assert SHADDAtomicSizeBytes() == 2;
-    assert !SHADDPublishesOldValue();
 end;
 
 func main() => integer

@@ -110,10 +110,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/amo/SW.AND.asl -->
 ```asl
-readonly func SWANDOperation() => ScalarOperation
-begin
-    return ScalarOperation_SW_AND;
-end;
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let order = MemOrder(FALSE, rl == '1');
+    let far_hint = FALSE;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -121,29 +121,17 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/amo/SW.AND.asl -->
 ```asl
-readonly func SWANDHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_AtomicReadModifyWrite;
-end;
+    let address = AtomicAddress(Reg5(n), far_hint);
+    let operand = Reg5(m)[31:0];
 
-pure func SWANDAtomicOperation()
-    => AtomicOperation
-begin
-    return Atomic_AND;
-end;
+    let request = MemRequest(order, scope, MemoryRequestClass_Scalar);
+    let (ok, access) = ProbeAtomic(address, 4, request);
+    if !ok then return; end;
 
-pure func SWANDAtomicSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 4;
-end;
-
-pure func SWANDPublishesOldValue()
-    => boolean
-begin
-    return FALSE;
-end;
+    let (txn, old) = BeginAtomic(access);
+    let previous = old[31:0];
+    let result: bits(32) = previous AND operand;
+    EndAtomic(txn, TRUE, ZeroExtend{PTO_XLEN}(result));
 ```
 <!-- GENERATED-ASL-END: operation -->
 

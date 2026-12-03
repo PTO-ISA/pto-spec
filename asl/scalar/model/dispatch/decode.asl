@@ -95,17 +95,22 @@ begin
     return DecodeScalarOperandRaw(instruction, form, field)[0] == '1';
 end;
 
+pure func MemOrder(acquire: boolean, release: boolean) => MemoryOrder
+begin
+    if acquire && release then return MemoryOrder_AcquireRelease;
+    elsif acquire then return MemoryOrder_Acquire;
+    elsif release then return MemoryOrder_Release;
+    else return MemoryOrder_Relaxed;
+    end;
+end;
+
 pure func ScalarDecodedMemoryOrder(
     instruction: bits(48), form: integer {0..PTO_SCALAR_FORM_COUNT-1})
     => MemoryOrder
 begin
     let acquire = ScalarDecodedBoolean(instruction, form, ScalarField_aq);
     let release = ScalarDecodedBoolean(instruction, form, ScalarField_rl);
-    if acquire && release then return MemoryOrder_AcquireRelease;
-    elsif acquire then return MemoryOrder_Acquire;
-    elsif release then return MemoryOrder_Release;
-    else return MemoryOrder_Relaxed;
-    end;
+    return MemOrder(acquire, release);
 end;
 
 readonly func ScalarDecodedAtomicAddress(

@@ -107,11 +107,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/BC.IVA.asl -->
 ```asl
-readonly func BCIVAOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_BC_IVA;
-end;
+    let n = UInt(SrcL);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -125,35 +121,10 @@ BC.IVA executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/BC.IVA.asl -->
 ```asl
-readonly func BCIVAHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteMaintenance;
-end;
+    let operand = Reg5(n);
 
-pure func BCIVARequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func BCIVAMaintenanceOperation()
-    => MaintenanceOperation
-begin
-    return Maintenance_BC_IVA;
-end;
-
-pure func BCIVAMaintenanceUsesOperand()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func BCIVAMaintenanceRequiresRootRing()
-    => boolean
-begin
-    return FALSE;
-end;
+    _BundleCacheEpoch = _BundleCacheEpoch + 1;
+    RecordMaintenance(Maintenance_BC_IVA, operand);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

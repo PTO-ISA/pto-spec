@@ -48,9 +48,6 @@ begin
     assert _MemoryEvents[[0]].write_performed;
     assert _MemoryEvents[[0]].order == MemoryOrder_Release;
 
-    assert SWUMAXAtomicOperation() == Atomic_UMAX;
-    assert SWUMAXAtomicSizeBytes() == 4;
-    assert !SWUMAXPublishesOldValue();
 end;
 
 func main() => integer

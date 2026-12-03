@@ -100,11 +100,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/DC.CIVA.asl -->
 ```asl
-readonly func DCCIVAOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_DC_CIVA;
-end;
+    let n = UInt(SrcL);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -118,35 +114,10 @@ DC.CIVA executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/DC.CIVA.asl -->
 ```asl
-readonly func DCCIVAHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteMaintenance;
-end;
+    let operand = Reg5(n);
 
-pure func DCCIVARequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func DCCIVAMaintenanceOperation()
-    => MaintenanceOperation
-begin
-    return Maintenance_DC_CIVA;
-end;
-
-pure func DCCIVAMaintenanceUsesOperand()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func DCCIVAMaintenanceRequiresRootRing()
-    => boolean
-begin
-    return FALSE;
-end;
+    _DataCacheEpoch = _DataCacheEpoch + 1;
+    RecordMaintenance(Maintenance_DC_CIVA, operand);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

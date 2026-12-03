@@ -112,10 +112,8 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/LUI.asl -->
 ```asl
-readonly func LUIOperation() => ScalarOperation
-begin
-    return ScalarOperation_LUI;
-end;
+    let d = UInt(RegDst);
+    let immediate = SignExtend{PTO_XLEN}(imm20);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -123,17 +121,8 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/LUI.asl -->
 ```asl
-readonly func LUIHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_MaterializeLUI;
-end;
-
-pure func LUIResult(
-    encoded_immediate: bits(20))
-    => Word
-begin
-    return MaterializeLUI(encoded_immediate);
-end;
+    let result = LSL(immediate, 12);
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

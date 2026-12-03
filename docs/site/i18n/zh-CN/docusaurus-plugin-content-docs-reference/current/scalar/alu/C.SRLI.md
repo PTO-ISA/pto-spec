@@ -106,10 +106,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/C.SRLI.asl -->
 ```asl
-readonly func CSRLIOperation() => ScalarOperation
-begin
-    return ScalarOperation_C_SRLI;
-end;
+    let n = 24;
+    let d = 31;
+    let shift = UInt(uimm5);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -117,21 +116,10 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/C.SRLI.asl -->
 ```asl
-readonly func CSRLIHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarBinary;
-end;
+    let value = Reg5(n);
 
-pure func CSRLIResult(
-    old_t1: Word,
-    encoded_amount: bits(5))
-    => Word
-begin
-    return ScalarBinary(
-        ScalarBinary_SRL,
-        old_t1,
-        ZeroExtend{PTO_XLEN}(encoded_amount));
-end;
+    let result = LSR(value, shift);
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

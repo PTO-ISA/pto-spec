@@ -121,11 +121,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/lifecycle/BSTART.asl -->
 ```asl
-readonly func BSTARTEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_bstart_32_7eb93b649748) ||
-           (operation == CommandOperation_bstart_32_e11e678a32ac);
-end;
+    let transfer = CommandBundleTransferOfForm(form);
+    let displacement = LSL(CommandSignedOffsetOfForm(instruction, form), 1);
+    let bytes = length_bits DIV 8;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -133,22 +131,11 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/lifecycle/BSTART.asl -->
 ```asl
-readonly func BSTARTHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteBundleStart;
-end;
-
-readonly func BSTARTBundleKind()
-    => BundleKind
-begin
-    return BundleKind_Standard;
-end;
-
-pure func BSTARTStartsBundle()
-    => boolean
-begin
-    return TRUE;
-end;
+    let start = ReadTPC();
+    let next = start + (Zeros{PTO_XLEN} + bytes);
+    let target = start + displacement;
+    return OpenBundleAfterPredecessor(rules, instruction, descriptor,
+        BundleKind_Standard, transfer, start, target, next, next);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

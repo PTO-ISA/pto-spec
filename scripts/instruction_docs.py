@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.asl_doc_regions import doc_regions, execution_doc_function  # noqa: E402
 from scripts.asl_units import AslUnit, load_units  # noqa: E402
 from scripts.adr_records import ADR_TYPE_ORDER, adr_sort_key  # noqa: E402
 from scripts.instruction_contracts import (  # noqa: E402
@@ -30,8 +31,6 @@ from scripts.tile_taxonomy import (  # noqa: E402
 
 
 METADATA_PREFIX = "// PTO-INSTRUCTION: "
-REGION_BEGIN = re.compile(r"^// DOC-BEGIN: ([a-z][a-z0-9-]*)$")
-REGION_END = re.compile(r"^// DOC-END: ([a-z][a-z0-9-]*)$")
 SURFACES = {"arch", "scalar", "block", "tile"}
 SURFACE_ORDER = ("arch", "block", "scalar", "tile")
 SUPPLEMENTARY_BEGIN = "<!-- SUPPLEMENTARY-BEGIN -->"
@@ -136,33 +135,6 @@ class DocRecord:
         return ZH_CN_REFERENCE_ROOT / self.markdown_path.relative_to("docs")
 
 
-def _parse_regions(path: Path, lines: list[str]) -> dict[str, str]:
-    regions: dict[str, str] = {}
-    active_name: str | None = None
-    active_lines: list[str] = []
-    for line_number, line in enumerate(lines, start=1):
-        begin = REGION_BEGIN.fullmatch(line)
-        end = REGION_END.fullmatch(line)
-        if begin:
-            if active_name is not None:
-                raise ValueError(f"{path}:{line_number}: nested documentation region")
-            active_name = begin.group(1)
-            if active_name in regions:
-                raise ValueError(f"{path}:{line_number}: duplicate region {active_name}")
-            active_lines = []
-        elif end:
-            if active_name != end.group(1):
-                raise ValueError(f"{path}:{line_number}: unmatched region end {end.group(1)}")
-            regions[active_name] = "\n".join(active_lines).rstrip() + "\n"
-            active_name = None
-            active_lines = []
-        elif active_name is not None:
-            active_lines.append(line)
-    if active_name is not None:
-        raise ValueError(f"{path}: unterminated region {active_name}")
-    return regions
-
-
 def _load_record(root: Path, path: Path) -> InstructionRecord | None:
     lines = path.read_text(encoding="utf-8").splitlines()
     metadata_lines = [line for line in lines if line.startswith(METADATA_PREFIX)]
@@ -202,7 +174,12 @@ def _load_record(root: Path, path: Path) -> InstructionRecord | None:
             raise ValueError(f"{path}: unknown or missing Tile engine {engine!r}")
     elif engine is not None:
         raise ValueError(f"{path}: non-Tile instruction must not declare an engine")
-    regions = _parse_regions(path, lines)
+    source_regions = doc_regions(path, lines)
+    execution_doc_function(path, lines, source_regions)
+    regions = {
+        name: "\n".join(lines[region.start:region.end]).rstrip() + "\n"
+        for name, region in source_regions.items()
+    }
     for required_region in ("decode", "operation"):
         if required_region not in regions:
             raise ValueError(f"{path}: missing documentation region {required_region}")

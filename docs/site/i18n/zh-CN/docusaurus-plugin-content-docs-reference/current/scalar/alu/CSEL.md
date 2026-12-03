@@ -121,17 +121,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/CSEL.asl -->
 ```asl
-readonly func CSELOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_CSEL;
-end;
-
-pure func DecodeCSELRightModifier(encoded: bits(2))
-    => ScalarRightModifier
-begin
-    return DecodeSelectModifier(encoded);
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let p = UInt(SrcP);
+    let m = UInt(SrcR);
+    let negate = SrcRType == '11';
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -139,36 +133,13 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/CSEL.asl -->
 ```asl
-readonly func CSELHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarConditionalSelect;
-end;
+    let predicate = Reg5(p);
+    let left = Reg5(n);
+    let right = Reg5(m);
 
-pure func CSELFalseValue(
-    right: Word,
-    encoded_modifier: bits(2))
-    => Word
-begin
-    let modifier = DecodeCSELRightModifier(encoded_modifier);
-    return ApplySelectModifier(right, modifier);
-end;
-
-pure func CSELResult(
-    predicate: Word,
-    selected_true: Word,
-    selected_false: Word,
-    encoded_modifier: bits(2))
-    => Word
-begin
-    let prepared_false = CSELFalseValue(
-        selected_false,
-        encoded_modifier);
-    return ScalarConditionalSelect(
-        predicate,
-        selected_true,
-        prepared_false);
-end;
+    let alternative = if negate then Zeros{PTO_XLEN} - right else right;
+    let result = if predicate == Zeros{PTO_XLEN} then alternative else left;
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

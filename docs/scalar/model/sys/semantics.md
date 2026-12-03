@@ -269,6 +269,12 @@ begin
     end;
 end;
 
+func RecordMaintenance(operation: MaintenanceOperation, operand: Word)
+begin
+    _LastMaintenanceOperation = operation;
+    _LastMaintenanceOperand = operand;
+end;
+
 func ExecuteMaintenance(operation: MaintenanceOperation, operand: Word)
 begin
     if !MaintenanceAccessPermitted(operation, CurrentACR()) then
@@ -301,8 +307,7 @@ begin
     if _LastFault == Fault_None then
         // Epochs are the executable PTO-v0 completion effect; retaining the
         // exact operation and operand makes scope-token handling auditable.
-        _LastMaintenanceOperation = operation;
-        _LastMaintenanceOperand = operand;
+        RecordMaintenance(operation, operand);
     end;
 end;
 

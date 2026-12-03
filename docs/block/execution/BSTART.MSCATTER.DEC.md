@@ -251,10 +251,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/execution/BSTART.MSCATTER.DEC.asl -->
 ```asl
-readonly func BSTARTMSCATTERDECEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_bstart_mscatter_dec_32_gm23);
-end;
+    // The matched form binds the operation selector and DataType in descriptor.
+    let kind = BundleKind_TileMemory;
+    let bytes = length_bits DIV 8;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -275,22 +274,10 @@ When a GPR ExecutionMask is combined with a descriptor: B.IOR MaskLoGPR, MaskHiG
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/execution/BSTART.MSCATTER.DEC.asl -->
 ```asl
-readonly func BSTARTMSCATTERDECHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteBundleStart;
-end;
-
-readonly func BSTARTMSCATTERDECStartedTileOperation()
-    => TileOperation
-begin
-    return TileOperation_MSCATTER_DEC;
-end;
-
-pure func BSTARTMSCATTERDECStartsTileBundle()
-    => boolean
-begin
-    return TRUE;
-end;
+    let start = ReadTPC();
+    let next = start + (Zeros{PTO_XLEN} + bytes);
+    return OpenBundleAfterPredecessor(rules, instruction, descriptor,
+        kind, BundleTransfer_Fallthrough, start, next, next, next);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

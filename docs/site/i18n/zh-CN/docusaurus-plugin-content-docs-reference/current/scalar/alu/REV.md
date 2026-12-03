@@ -128,23 +128,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/REV.asl -->
 ```asl
-readonly func REVOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_REV;
-end;
-
-pure func REVWidth(encoded_imml: bits(6))
-    => integer {1..64}
-begin
-    return UInt(encoded_imml) + 1;
-end;
-
-pure func DecodeREVOffset(encoded_immr: bits(6))
-    => integer {0..63}
-begin
-    return UInt(encoded_immr);
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let width = UInt(imml) + 1;
+    let offset = UInt(immr);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -152,23 +139,21 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/REV.asl -->
 ```asl
-readonly func REVHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ReverseBitfieldBytes;
-end;
+    let value = Reg5(n);
 
-pure func REVResult(
-    value: Word,
-    width: integer {1..64},
-    offset: integer {0..63})
-    => Word
-begin
-    return ReverseBitfieldBytes(
-        value,
-        width,
-        offset);
-end;
+    var result: bits(PTO_XLEN) = Zeros{PTO_XLEN};
+    if width MOD 8 == 0 then
+        let bytes = width DIV 8;
+        for byte_index = 0 to bytes - 1 do
+            let reversed = (bytes - 1) - byte_index;
+            for bit_index = 0 to 7 do
+                let src = ((offset + 8 * byte_index) + bit_index) MOD PTO_XLEN;
+                result[8 * reversed + bit_index] = value[src];
+            end;
+        end;
+    end;
+
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

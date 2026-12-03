@@ -173,10 +173,12 @@ Selects one absolute architectural GPR for B.IOR input or output binding.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/tile-scalar-and-immediate/logical/TSELS.asl -->
 ```asl
-readonly func TSELSOperation() => TileOperation
-begin
-    return TileOperation_TSELS;
-end;
+    let (operation_type_valid, operation_type) =
+        ResolveTileCarrierOperationType(destination.value.data_type);
+    assert operation_type_valid;
+    let true_tile = _Tiles[[source_true]];
+    let mask_tile = _Tiles[[mask]];
+    let normalized_scalar = TileRawElementValue(scalar_false, operation_type);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -197,47 +199,39 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/tile-scalar-and-immediate/logical/TSELS.asl -->
 ```asl
-pure func TSELSDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileSelectDataTypeSupported(data_type);
-end;
-
-readonly func TSELSOperandsLegal(
-    destination: TileIndex,
-    predicate: TileIndex,
-    source_true: TileIndex,
-    scalar_false: Word) => boolean
-begin
-    return TileOperandsLegal_ExecuteTileSelectScalar(
-        destination,
-        predicate,
-        source_true,
-        scalar_false);
-end;
-
-readonly func TSELSHandler() => TileSemanticHandler
-begin
-    return TileHandler_ExecuteTileSelectScalar;
-end;
-
-func ExecuteTSELS(
-    destination: TileIndex,
-    predicate: TileIndex,
-    source_true: TileIndex,
-    scalar_false: Word)
-begin
-    assert TSELSOperandsLegal(
-        destination,
-        predicate,
-        source_true,
-        scalar_false);
-    ExecuteTileSelectScalar(
-        destination,
-        predicate,
-        source_true,
-        scalar_false);
-end;
+    var result = destination.value;
+    for row = 0 to true_tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to true_tile.valid_columns - 1 looplimit 65536 do
+            let element = TileLogicalLinearIndex(true_tile,
+                row as integer {0..65535}, column as integer {0..65535});
+            var value = Zeros{PTO_XLEN};
+            if BundleExecutionMaskActiveAt(true_tile.layout,
+                   row as integer {0..65535},
+                   column as integer {0..65535}) then
+                var selected = FALSE;
+                if TileLayoutIsCube(true_tile.layout) then
+                    let mask_element = TileLogicalLinearIndex(mask_tile,
+                        row as integer {0..65535},
+                        column as integer {0..65535});
+                    selected = TileReadLogicalElement(mask_tile,
+                        mask_element)[7:0] == '00000001';
+                else
+                    selected = TilePredicateBitFromInfo(mask_tile,
+                        row as integer {0..65535},
+                        column as integer {0..65535});
+                end;
+                value = if selected then TileReadLogicalElement(
+                    true_tile, element) else normalized_scalar;
+            else
+                value = BundleExecutionMaskDestinationValue(
+                    true_tile.layout, row as integer {0..65535},
+                    column as integer {0..65535}, Zeros{PTO_XLEN});
+            end;
+            result = TileInfoWithLogicalElement(result, element, value);
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    return TileWithPadding(result, CurrentBundlePadValue());
 ```
 <!-- GENERATED-ASL-END: operation -->
 

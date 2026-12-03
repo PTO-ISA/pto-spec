@@ -120,11 +120,12 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/fsu/FLTS.asl -->
 ```asl
-readonly func FLTSOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_FLTS;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let t = ScalarFPSourceTypeCode(SrcType);
+    // Shared Decode admits SrcType '00' and '01'.
+    let width = if t == '00000' then 64 else 32;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -132,54 +133,23 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/fsu/FLTS.asl -->
 ```asl
-readonly func FLTSHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_FloatingCompare;
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
+    let x = left[width-1:0];
+    let y = right[width-1:0];
 
-pure func FLTSSourceTypeLegal(encoded: bits(2))
-    => boolean
-begin
-    return encoded == '00' || encoded == '01';
-end;
+    let unordered = ScalarFPIsNaN(ZeroExtend{PTO_XLEN}(x), SrcType) || ScalarFPIsNaN(ZeroExtend{PTO_XLEN}(y), SrcType);
+    if unordered then
+        ScalarFPRecordFlags(Zeros{5} + 1);
+    end;
 
-pure func DecodeFLTSSourceCarrier(encoded: bits(2))
-    => bits(5)
-begin
-    assert FLTSSourceTypeLegal(encoded);
-    return ScalarFPSourceTypeCode(encoded);
-end;
-
-pure func FLTSSourceArity()
-    => integer {1..3}
-begin
-    return 2;
-end;
-
-pure func FLTSUsesProfileFlags()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func FLTSUsesActiveRounding()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func FLTSCompareOperation()
-    => FloatingCompareOperation
-begin
-    return FloatingCompare_LT;
-end;
-
-pure func FLTSSignalingCompare()
-    => boolean
-begin
-    return TRUE;
-end;
+    var condition = FALSE;
+    if !unordered then
+        condition = ScalarFPEncodingCompare(FloatingCompare_LT,
+            ZeroExtend{PTO_XLEN}(x), ZeroExtend{PTO_XLEN}(y), SrcType);
+    end;
+    let result = if condition then Zeros{PTO_XLEN} + 1 else Zeros{PTO_XLEN};
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

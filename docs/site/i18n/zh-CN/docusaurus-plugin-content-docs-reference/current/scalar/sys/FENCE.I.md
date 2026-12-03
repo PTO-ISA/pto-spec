@@ -84,11 +84,7 @@ This instruction has no explicit operand fields.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/FENCE.I.asl -->
 ```asl
-readonly func FENCEIOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_FENCE_I;
-end;
+    // The fixed encoding has no operand.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -102,29 +98,8 @@ FENCE.I executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/FENCE.I.asl -->
 ```asl
-readonly func FENCEIHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_FenceInstruction;
-end;
-
-pure func FENCEIRequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FENCEIFenceInvalidatesReservation()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FENCEIAdvancesInstructionEpoch()
-    => boolean
-begin
-    return TRUE;
-end;
+    _ReservationValid = FALSE;
+    _InstructionCacheEpoch = _InstructionCacheEpoch + 1;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

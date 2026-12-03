@@ -53,9 +53,6 @@ begin
             _MemoryEvents[[chunk]].read_value;
     end;
 
-    assert DMACopySizeBytes() == 64;
-    assert DMAEventChunkSizeBytes() == 8;
-    assert DMAEventChunkCount() == 8;
 end;
 
 func main() => integer

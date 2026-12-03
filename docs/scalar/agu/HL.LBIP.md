@@ -122,10 +122,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/HL.LBIP.asl -->
 ```asl
-readonly func HLLBIPOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_LBIP;
-end;
+    let d0 = UInt(RegDst0);
+    let d1 = UInt(RegDst1);
+    let n = UInt(SrcL);
+    let offset = SignExtend{PTO_XLEN}(simm17);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -133,53 +133,22 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/HL.LBIP.asl -->
 ```asl
-readonly func HLLBIPHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarLoadPair;
-end;
+    let base = Reg5(n);
+    let address = base + offset;
+    let second_address = address + 1;
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func HLLBIPAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_LoadPair;
-end;
+    let (ok0, access0) = ProbeMem(address, 1, 1, FALSE, request);
+    if !ok0 then return; end;
+    let (ok1, access1) = ProbeMem(second_address, 1, 1, FALSE, request);
+    if !ok1 then return; end;
 
-pure func HLLBIPAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Immediate;
-end;
-
-pure func HLLBIPAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 1;
-end;
-
-pure func HLLBIPAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 0;
-end;
-
-pure func HLLBIPAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_None;
-end;
-
-pure func HLLBIPAGUSignedLoad()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func HLLBIPAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    let first = ReadMemValue(access0);
+    let second = ReadMemValue(access1);
+    RecordMemRead(access0, first);
+    RecordMemRead(access1, second);
+    Reg5(d0) = SignExtend{PTO_XLEN}(first[7:0]);
+    Reg5(d1) = SignExtend{PTO_XLEN}(second[7:0]);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

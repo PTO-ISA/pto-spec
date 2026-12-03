@@ -116,11 +116,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/fsu/FSQRT.asl -->
 ```asl
-readonly func FSQRTOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_FSQRT;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let t = ScalarFPSourceTypeCode(SrcType);
+    // Shared Decode admits SrcType '00' and '01'.
+    let width = if t == '00000' then 64 else 32;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -128,48 +128,11 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/fsu/FSQRT.asl -->
 ```asl
-readonly func FSQRTHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_FloatingUnary;
-end;
+    let source = Reg5(n);
+    let (result, flags) = ScalarFPUnaryProfile(FloatingUnary_SQRT, ScalarFPActiveRoundingMode(), t, ZeroExtend{PTO_XLEN}(source[width-1:0]));
 
-pure func FSQRTSourceTypeLegal(encoded: bits(2))
-    => boolean
-begin
-    return encoded == '00' || encoded == '01';
-end;
-
-pure func DecodeFSQRTSourceCarrier(encoded: bits(2))
-    => bits(5)
-begin
-    assert FSQRTSourceTypeLegal(encoded);
-    return ScalarFPSourceTypeCode(encoded);
-end;
-
-pure func FSQRTSourceArity()
-    => integer {1..3}
-begin
-    return 1;
-end;
-
-pure func FSQRTUsesProfileFlags()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FSQRTUsesActiveRounding()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FSQRTUnaryOperation()
-    => FloatingUnaryOperation
-begin
-    return FloatingUnary_SQRT;
-end;
+    ScalarFPRecordFlags(flags);
+    Reg5(d) = NormalizeScalarFPResult(result, t);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

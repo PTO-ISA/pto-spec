@@ -128,10 +128,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/amo/LR.D.asl -->
 ```asl
-readonly func LRDOperation() => ScalarOperation
-begin
-    return ScalarOperation_LR_D;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let order = MemOrder(aq == '1', rl == '1');
+    let far_hint = far == '1';
+    // SrcZero is ignored and does not select a source operand.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -139,40 +140,13 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/amo/LR.D.asl -->
 ```asl
-readonly func LRDHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_LoadReserved;
-end;
+    let address = AtomicAddress(Reg5(n), far_hint);
 
-pure func LRDLoadSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 8;
-end;
+    let request = MemRequest(order, scope, MemoryRequestClass_Scalar);
+    let (ok, old) = Reserve(address, 8, request);
+    if !ok then return; end;
 
-pure func LRDIgnoresSrcZero()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func LRDZeroExtendsResult()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func LRDSignExtendsResult()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func LRDReservationGranuleBytes()
-    => integer {1..262144}
-begin
-    return PTO_RESERVATION_GRANULE_BYTES;
-end;
+    Reg5(d) = old;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

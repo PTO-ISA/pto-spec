@@ -123,10 +123,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/encoding/C.BSTART.STD.asl -->
 ```asl
-readonly func CBSTARTSTDEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_c_bstart_std_16_8b40f078c14a);
-end;
+    let branch = descriptor.branch_type;
+    let transfer = BundleTransferOfBranchType(branch);
+    let bytes = length_bits DIV 8;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -140,33 +139,10 @@ After any active predecessor block commits successfully, C.BSTART.STD opens one 
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/encoding/C.BSTART.STD.asl -->
 ```asl
-pure func CBSTARTSTDBranchTypeLegal(
-    branch_type: bits(3))
-    => boolean
-begin
-    return branch_type == '001' ||
-           branch_type == '101' ||
-           branch_type == '111';
-end;
-
-pure func CBSTARTSTDTransfer(
-    branch_type: bits(3))
-    => BundleTransfer
-begin
-    assert CBSTARTSTDBranchTypeLegal(branch_type);
-    if branch_type == '001' then
-        return BundleTransfer_Fallthrough;
-    elsif branch_type == '101' then
-        return BundleTransfer_Indirect;
-    else
-        return BundleTransfer_Return;
-    end;
-end;
-
-readonly func CBSTARTSTDHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteBundleStart;
-end;
+    let start = ReadTPC();
+    let next = start + (Zeros{PTO_XLEN} + bytes);
+    return StartBundleWithTransfer(rules, instruction, descriptor,
+        BundleKind_Standard, transfer, start, next, next, next);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

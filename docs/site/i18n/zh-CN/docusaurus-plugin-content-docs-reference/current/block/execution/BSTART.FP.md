@@ -128,15 +128,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/execution/BSTART.FP.asl -->
 ```asl
-readonly func BSTARTFPEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_bstart_fp_32_0c671a644214) ||
-           (operation == CommandOperation_bstart_fp_32_58ad7954fb49) ||
-           (operation == CommandOperation_bstart_fp_32_7978795a29a1) ||
-           (operation == CommandOperation_bstart_fp_32_d00a708a81f0) ||
-           (operation == CommandOperation_bstart_fp_32_dd7bc8dd694c) ||
-           (operation == CommandOperation_bstart_fp_32_face4f238d84);
-end;
+    let transfer = CommandBundleTransferOfForm(form);
+    let has_displacement = CommandHasSignedOffset(form);
+    let displacement = if has_displacement then
+        LSL(CommandSignedOffsetOfForm(instruction, form), 1) else Zeros{PTO_XLEN};
+    let bytes = length_bits DIV 8;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -151,22 +147,11 @@ COND publishes a candidate BPCN but SETC may update TAKEN before commit; IND req
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/execution/BSTART.FP.asl -->
 ```asl
-readonly func BSTARTFPHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteBundleStart;
-end;
-
-readonly func BSTARTFPBundleKind()
-    => BundleKind
-begin
-    return BundleKind_Floating;
-end;
-
-pure func BSTARTFPStartsBundle()
-    => boolean
-begin
-    return TRUE;
-end;
+    let start = ReadTPC();
+    let next = start + (Zeros{PTO_XLEN} + bytes);
+    let direct_target = if has_displacement then start + displacement else next;
+    return StartBundleWithTransfer(rules, instruction, descriptor,
+        BundleKind_Floating, transfer, start, direct_target, next, next);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

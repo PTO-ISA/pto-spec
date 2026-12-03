@@ -128,10 +128,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/lifecycle/FRET.RA.asl -->
 ```asl
-readonly func FRETRAEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_fret_ra_32_659c886221c1);
-end;
+    let first = CommandDecodedReg5(instruction, form, CommandField_DstBegin);
+    let last = CommandDecodedReg5(instruction, form, CommandField_DstEnd);
+    let size = LSL(CommandDecodedWord(instruction, form, CommandField_uimm), 3);
+    let kind = FrameTemplate_ReturnAddress;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -139,29 +139,7 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/lifecycle/FRET.RA.asl -->
 ```asl
-readonly func FRETRAHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteFrameReturnAddress;
-end;
-
-func ExecuteFRETRA(begin_reg: Reg5Selector,
-                   end_reg: Reg5Selector,
-                   frame_size: Word)
-begin
-    ReturnFromFrame(begin_reg, end_reg, frame_size, TRUE);
-end;
-
-pure func FRETRAUsesInclusiveRegisterRange()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FRETRARejectsInvalidFrameRange()
-    => boolean
-begin
-    return TRUE;
-end;
+    ExecuteFrameTemplate(kind, first, last, size);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

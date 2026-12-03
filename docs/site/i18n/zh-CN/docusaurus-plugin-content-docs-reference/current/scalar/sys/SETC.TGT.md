@@ -100,11 +100,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/SETC.TGT.asl -->
 ```asl
-readonly func SETCTGTOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_SETC_TGT;
-end;
+    let n = UInt(SrcL);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -118,29 +114,8 @@ SETC.TGT is legal in the body of an active Standard or Floating block and is not
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/SETC.TGT.asl -->
 ```asl
-readonly func SETCTGTHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_SetCommitTarget;
-end;
-
-pure func SETCTGTRequiresSystemBlock()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func SETCTGTRequiresCommitTargetBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func SETCTGTWritesBARGBPCN()
-    => boolean
-begin
-    return TRUE;
-end;
+    let value = Reg5(n);
+    SetCommitTarget(value);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

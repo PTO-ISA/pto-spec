@@ -107,10 +107,12 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/layout-and-rearrangement/layout/TMOV.asl -->
 ```asl
-readonly func TMOVOperation() => TileOperation
-begin
-    return TileOperation_TMOV;
-end;
+    let source_tile = _Tiles[[source]];
+    assert source_tile.allocated;
+    assert TileShapesMatch(_Tiles[[destination]], source_tile);
+    if _BundleExecutionMask.valid then
+        assert TileElementwiseSourceContentsDefined(source);
+    end;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -129,25 +131,35 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/layout-and-rearrangement/layout/TMOV.asl -->
 ```asl
-readonly func TMOVHandler() => TileSemanticHandler
-begin
-    return TileHandler_TMOV;
-end;
-
-readonly func TMOVOperandsLegal(
-    destination: TileIndex,
-    source: TileIndex) => boolean
-begin
-    return TileOperandsLegal_TMOV(destination, source);
-end;
-
-func ExecuteTMOV(
-    destination: TileIndex,
-    source: TileIndex)
-begin
-    assert TMOVOperandsLegal(destination, source);
-    TMOV(destination, source);
-end;
+    _Tiles[[destination]].payload = source_tile.payload;
+    _Tiles[[destination]].defined_elements = source_tile.defined_elements;
+    _Tiles[[destination]].packed_defined_elements =
+        source_tile.packed_defined_elements;
+    _Tiles[[destination]].defined_valid_elements =
+        source_tile.defined_valid_elements;
+    _Tiles[[destination]].contents_defined = source_tile.contents_defined;
+    if _BundleExecutionMask.valid then
+        var result = _Tiles[[destination]];
+        for row = 0 to result.valid_rows - 1 looplimit 65536 do
+            for column = 0 to result.valid_columns - 1 looplimit 65536 do
+                if !BundleExecutionMaskActiveAt(
+                       result.layout, row as integer {0..65535},
+                       column as integer {0..65535}) then
+                    let element = TileLogicalLinearIndex(result,
+                        row as integer {0..65535},
+                        column as integer {0..65535});
+                    result = TileInfoWithLogicalElementAndDefined(
+                        result, element,
+                        BundleExecutionMaskDestinationValue(
+                            result.layout, row as integer {0..65535},
+                            column as integer {0..65535}, Zeros{PTO_XLEN}),
+                        TRUE);
+                end;
+            end;
+        end;
+        result = TileWithValidRegionDefined(result);
+        _Tiles[[destination]] = result;
+    end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -12,7 +12,5 @@ begin
     assert status == ScalarExecution_Executed;
     assert ReadGPR(1) == Ones{PTO_XLEN};
     assert ReadTPC() == Zeros{PTO_XLEN} + 0x44;
-    assert SRAIShiftWidth() == 6;
-    assert !SRAIIsWordOperation();
     return 0;
 end;

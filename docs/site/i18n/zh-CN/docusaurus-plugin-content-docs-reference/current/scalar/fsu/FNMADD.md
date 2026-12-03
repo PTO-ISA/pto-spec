@@ -124,11 +124,13 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/fsu/FNMADD.asl -->
 ```asl
-readonly func FNMADDOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_FNMADD;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let a = UInt(SrcA);
+    let t = ScalarFPSourceTypeCode(SrcType);
+    // Shared Decode admits SrcType '00' and '01'.
+    let width = if t == '00000' then 64 else 32;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -136,48 +138,15 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/fsu/FNMADD.asl -->
 ```asl
-readonly func FNMADDHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_FloatingFused;
-end;
+    let addend = Reg5(a);
+    let left = Reg5(n);
+    let right = Reg5(m);
 
-pure func FNMADDSourceTypeLegal(encoded: bits(2))
-    => boolean
-begin
-    return encoded == '00' || encoded == '01';
-end;
+    let (result, flags) = FPMulAdd(FloatingFused_NMADD, ScalarFPActiveRoundingMode(), t,
+        ZeroExtend{PTO_XLEN}(addend[width-1:0]), ZeroExtend{PTO_XLEN}(left[width-1:0]), ZeroExtend{PTO_XLEN}(right[width-1:0]));
 
-pure func DecodeFNMADDSourceCarrier(encoded: bits(2))
-    => bits(5)
-begin
-    assert FNMADDSourceTypeLegal(encoded);
-    return ScalarFPSourceTypeCode(encoded);
-end;
-
-pure func FNMADDSourceArity()
-    => integer {1..3}
-begin
-    return 3;
-end;
-
-pure func FNMADDUsesProfileFlags()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FNMADDUsesActiveRounding()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FNMADDFusedOperation()
-    => FloatingFusedOperation
-begin
-    return FloatingFused_NMADD;
-end;
+    ScalarFPRecordFlags(flags);
+    Reg5(d) = NormalizeScalarFPResult(result, t);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

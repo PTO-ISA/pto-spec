@@ -86,6 +86,25 @@ class GenerateMnemonicAvsTest(unittest.TestCase):
         self.assertIn("ScalarHandlerOfForm(3) == ScalarHandler_ScalarBinary", document)
         self.assertIn("DecodeScalarOperandRaw", document)
 
+        self.assertIn("assert ADDOperation()", document)
+        self.assertIn("assert ADDHandler()", document)
+        _, executable = self.render(unit, source_text=(
+            "func ExecuteADD(raw: bits(5))\n"
+            "begin\n"
+            "    // DOC-BEGIN: decode\n"
+            "    let d = UInt(raw);\n"
+            "    // DOC-END: decode\n"
+            "    // DOC-BEGIN: operation\n"
+            "    Reg5(d) = Zeros{PTO_XLEN};\n"
+            "    // DOC-END: operation\n"
+            "end;\n"
+        ))
+        self.assertEqual(
+            executable,
+            "\n".join(line for line in document.split("\n")
+                      if "assert ADDOperation()" not in line and "assert ADDHandler()" not in line),
+        )
+
     def test_gm_semantic_witness_results_match_their_operands(self) -> None:
         atom = self.module["GM_ATOM_SEMANTIC_OPERATIONS"]
         reduction = self.module["GM_RED_SEMANTIC_OPERATIONS"]

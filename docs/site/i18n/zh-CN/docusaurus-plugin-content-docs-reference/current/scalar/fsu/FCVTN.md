@@ -118,11 +118,31 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/fsu/FCVTN.asl -->
 ```asl
-readonly func FCVTNOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_FCVTN;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    var src_type: TileDataType;
+    case SrcType of
+        when '00' => src_type = TileDataType_FP64;
+        when '01' => src_type = TileDataType_FP32;
+        when '10' => src_type = TileDataType_FP16;
+        when '11' => src_type = TileDataType_E4M3;
+    end;
+    var dst_type: TileDataType;
+    case DstType of
+        when '00000' => dst_type = TileDataType_U64;
+        when '00001' => dst_type = TileDataType_U32;
+        when '00010' => dst_type = TileDataType_U16;
+        when '00011' => dst_type = TileDataType_U8;
+        when '00100' => dst_type = TileDataType_S64;
+        when '00101' => dst_type = TileDataType_S32;
+        when '00110' => dst_type = TileDataType_S16;
+        when '00111' => dst_type = TileDataType_S8;
+    end;
+    // Shared Decode rejects DstType 8 through 31.
+    let width = TileElementBits(src_type);
+    let rounding = NumericRound_RNE;
+    let signed_result = UInt(DstType) >= 4;
+    let dst_width = TileElementBits(dst_type);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -130,61 +150,14 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/fsu/FCVTN.asl -->
 ```asl
-readonly func FCVTNHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ConvertFloatingEncoding;
-end;
+    let source = Reg5(n);
+    let (converted, flags) = ScalarFPToIntegerProfile(rounding, ScalarFPToIntegerDestinationTypeCode(DstType),
+        ScalarConvertFloatingTypeCode(SrcType), ZeroExtend{PTO_XLEN}(source[width-1:0]));
 
-pure func FCVTNSourceTypeLegal(encoded: bits(2))
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func DecodeFCVTNSourceCarrier(encoded: bits(2))
-    => bits(5)
-begin
-    assert FCVTNSourceTypeLegal(encoded);
-    return ScalarConvertFloatingTypeCode(encoded);
-end;
-
-pure func FCVTNDestinationTypeLegal(encoded: bits(5))
-    => boolean
-begin
-    return ScalarFPToIntegerDestinationRawLegal(encoded);
-end;
-
-pure func DecodeFCVTNDestinationCarrier(encoded: bits(5))
-    => bits(5)
-begin
-    assert FCVTNDestinationTypeLegal(encoded);
-    return ScalarFPToIntegerDestinationTypeCode(encoded);
-end;
-
-pure func FCVTNSourceArity()
-    => integer {1..3}
-begin
-    return 1;
-end;
-
-pure func FCVTNUsesProfileFlags()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FCVTNUsesActiveRounding()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func FCVTNFixedRounding()
-    => NumericRoundingMode
-begin
-    return NumericRound_RNE;
-end;
+    let result = if signed_result then SignExtend{PTO_XLEN}(converted[dst_width-1:0])
+                 else ZeroExtend{PTO_XLEN}(converted[dst_width-1:0]);
+    ScalarFPRecordFlags(flags);
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

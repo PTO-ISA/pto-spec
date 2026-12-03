@@ -334,3 +334,63 @@ func Store(address: Word, size_bytes: integer {1,2,4,8}, value: Word)
 begin
     StoreWithOrder(address, size_bytes, value, MemoryOrder_Relaxed);
 end;
+
+type ScalarMemoryRequest of record {
+    order: MemoryOrder,
+    scope: MemoryShareability,
+    request_class: MemoryRequestClass
+};
+
+type ScalarMemoryAccess of record {
+    address: Word,
+    translated_address: Word,
+    size_bytes: integer {1,2,4,8},
+    order: MemoryOrder
+};
+
+pure func MemRequest(order: MemoryOrder, scope: MemoryShareability,
+                     request_class: MemoryRequestClass) => ScalarMemoryRequest
+begin
+    return ScalarMemoryRequest {order = order, scope = scope,
+                                request_class = request_class};
+end;
+
+func ProbeMem(address: Word, size_bytes: integer {1,2,4,8},
+              alignment: integer {1,2,4,8}, write: boolean,
+              request: ScalarMemoryRequest) => (boolean, ScalarMemoryAccess)
+begin
+    // The outer Scalar entry binds scope and request provenance for the attempt.
+    assert request.scope == _CurrentMemoryShareability;
+    assert request.request_class == _CurrentMemoryRequestClass;
+    let probe = ProbeDataAccess(address, size_bytes, alignment, write);
+    let fault = RaiseDataAccessFault(probe, address);
+    return (!fault, ScalarMemoryAccess {
+        address = address,
+        translated_address = probe.translated_address,
+        size_bytes = size_bytes,
+        order = request.order
+    });
+end;
+
+readonly func ReadMemValue(access: ScalarMemoryAccess) => Word
+begin
+    return LoadTranslatedUnsigned(access.translated_address, access.size_bytes);
+end;
+
+func RecordMemRead(access: ScalarMemoryAccess, value: Word)
+begin
+    RecordLoadEvent(access.translated_address, access.size_bytes, value, access.order);
+end;
+
+func MemRead(access: ScalarMemoryAccess) => Word
+begin
+    let value = ReadMemValue(access);
+    RecordMemRead(access, value);
+    return value;
+end;
+
+func MemWrite(access: ScalarMemoryAccess, value: Word)
+begin
+    StoreTranslated(access.address, access.translated_address, access.size_bytes, value);
+    RecordStoreEvent(access.translated_address, access.size_bytes, value, access.order);
+end;

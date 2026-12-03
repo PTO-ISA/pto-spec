@@ -7,21 +7,6 @@ begin
     PushTemporaryQueue(TRUE, Zeros{PTO_XLEN} + 1);
     PushTemporaryQueue(FALSE, Zeros{PTO_XLEN} + 0x55);
 
-    assert CSELResult(
-        Zeros{PTO_XLEN},
-        Zeros{PTO_XLEN} + 0xaa,
-        Zeros{PTO_XLEN} + 0x55,
-        '00') == Zeros{PTO_XLEN} + 0x55;
-    assert CSELResult(
-        Zeros{PTO_XLEN},
-        Zeros{PTO_XLEN} + 0xaa,
-        Zeros{PTO_XLEN} + 0x55,
-        '01') == Zeros{PTO_XLEN} + 0x55;
-    assert CSELResult(
-        Zeros{PTO_XLEN},
-        Zeros{PTO_XLEN} + 0xaa,
-        Zeros{PTO_XLEN} + 0x55,
-        '10') == Zeros{PTO_XLEN} + 0x55;
 
     var instruction: bits(48) = Zeros{48} + 0x00000077;
     instruction[11:7] = Zeros{5} + 31;

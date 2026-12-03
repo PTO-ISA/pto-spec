@@ -148,10 +148,23 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/lifecycle/HL.QMT.asl -->
 ```asl
-readonly func HLQMTEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_hl_qmt_48_eb9e41958045);
-end;
+    let d = CommandDecodedReg5(instruction, form, CommandField_RegDst);
+    let n = CommandDecodedReg5(instruction, form, CommandField_SrcL);
+    let m = CommandDecodedReg5(instruction, form, CommandField_SrcR);
+    let flags = CommandDecodedQueueMoveFlags(instruction, form);
+    let initialize = flags[3] == '1';
+    let notify = flags[2] == '1';
+    let suspend = flags[1] == '1';
+    let restore = flags[0] == '1';
+    if suspend && restore then
+        SetFault(Fault_IllegalInstruction, ReadTPC());
+        return;
+    end;
+    if !ScalarSourceSelectorLegal(n) ||
+       (initialize && !ScalarSourceSelectorLegal(m)) then
+        SetFault(Fault_IllegalInstruction, ReadTPC());
+        return;
+    end;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -159,34 +172,34 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/lifecycle/HL.QMT.asl -->
 ```asl
-readonly func HLQMTHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteQueueMove;
-end;
+    let capacity_source = if initialize then ReadReg5(m) else Zeros{PTO_XLEN};
+    let address = ReadReg5(n);
+    var result = GQMResult(0, '01');
+    var succeeded = FALSE;
+    if initialize then
+        let capacity = UInt(capacity_source[9:0]) as GQMQueueCapacity;
+        - = InitializeGQMQueue(address, capacity);
+        result = GQMResult((capacity * 8) as integer {0..8191}, '00');
+        succeeded = TRUE;
+    else
+        let found = FindGQMQueue(address);
+        if found != PTO_MODEL_GQM_QUEUE_SLOTS then
+            let slot = found as GQMQueueSlot;
+            if !_GQMQueueCorrupt[[slot]] then
+                result = GQMResult(GQMQueueRemaining(address), '00');
+                succeeded = TRUE;
+            end;
+        end;
+    end;
+    if succeeded then
+        if notify then BroadcastGQMEvent(address); end;
+        if suspend || restore then SetGQMQueueSuspended(address, suspend); end;
+    end;
 
-func ExecuteHLQMT(destination: Reg5Selector,
-                  address: Word,
-                  capacity_source: Word,
-                  flags: bits(4))
-begin
-    ExecuteQueueManagerMove(
-        destination,
-        address,
-        capacity_source,
-        flags);
-end;
-
-pure func HLQMTChangesQueueManagerState()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func HLQMTSnapshotsSourcesBeforeWrite()
-    => boolean
-begin
-    return TRUE;
-end;
+    _LastQueueLeft = address;
+    _LastQueueRight = capacity_source;
+    _LastQueueFlags = flags;
+    WriteReg5(d, result);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

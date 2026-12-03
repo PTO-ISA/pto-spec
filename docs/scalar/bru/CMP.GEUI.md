@@ -117,10 +117,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/bru/CMP.GEUI.asl -->
 ```asl
-readonly func CMPGEUIOperation() => ScalarOperation
-begin
-    return ScalarOperation_CMP_GEUI;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let immediate = ZeroExtend{PTO_XLEN}(uimm12);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -128,27 +127,11 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/bru/CMP.GEUI.asl -->
 ```asl
-readonly func CMPGEUIHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteCompare;
-end;
+    let left = Reg5(n);
+    let condition = UInt(left) >= UInt(immediate);
 
-pure func CMPGEUICondition()
-    => ScalarCondition
-begin
-    return ScalarCondition_GEU;
-end;
-
-pure func CMPGEUIResult(
-    left: Word,
-    right: Word)
-    => boolean
-begin
-    return ConditionHolds(
-        CMPGEUICondition(),
-        left,
-        right);
-end;
+    let result = if condition then Zeros{PTO_XLEN} + 1 else Zeros{PTO_XLEN};
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

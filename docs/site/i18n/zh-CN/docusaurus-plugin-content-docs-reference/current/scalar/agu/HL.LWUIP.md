@@ -126,10 +126,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/HL.LWUIP.asl -->
 ```asl
-readonly func HLLWUIPOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_LWUIP;
-end;
+    let d0 = UInt(RegDst0);
+    let d1 = UInt(RegDst1);
+    let n = UInt(SrcL);
+    let offset = LSL(SignExtend{PTO_XLEN}(simm17), 2);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -137,53 +137,22 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/HL.LWUIP.asl -->
 ```asl
-readonly func HLLWUIPHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarLoadPair;
-end;
+    let base = Reg5(n);
+    let address = base + offset;
+    let second_address = address + 4;
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func HLLWUIPAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_LoadPair;
-end;
+    let (ok0, access0) = ProbeMem(address, 4, 4, FALSE, request);
+    if !ok0 then return; end;
+    let (ok1, access1) = ProbeMem(second_address, 4, 4, FALSE, request);
+    if !ok1 then return; end;
 
-pure func HLLWUIPAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Immediate;
-end;
-
-pure func HLLWUIPAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 4;
-end;
-
-pure func HLLWUIPAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 2;
-end;
-
-pure func HLLWUIPAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_None;
-end;
-
-pure func HLLWUIPAGUSignedLoad()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func HLLWUIPAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    let first = ReadMemValue(access0);
+    let second = ReadMemValue(access1);
+    RecordMemRead(access0, first);
+    RecordMemRead(access1, second);
+    Reg5(d0) = ZeroExtend{PTO_XLEN}(first[31:0]);
+    Reg5(d1) = ZeroExtend{PTO_XLEN}(second[31:0]);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -120,11 +120,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/ADDW.asl -->
 ```asl
-readonly func ADDWOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_ADDW;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let modifier = SrcRType;
+    let shift = UInt(shamt);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -132,60 +132,20 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/ADDW.asl -->
 ```asl
-readonly func ADDWHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarBinaryW;
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
 
-pure func DecodeADDWRightModifier(encoded: bits(2))
-    => ScalarRightModifier
-begin
-    case encoded of
-        when '00' => return ScalarRight_SignedWord;
-        when '01' => return ScalarRight_UnsignedWord;
-        when '10' => return ScalarRight_NegateOrNot;
-        when '11' => return ScalarRight_None;
+    var operand: bits(PTO_XLEN);
+    case modifier of
+        when '00' => operand = SignExtend{PTO_XLEN}(right[31:0]);
+        when '01' => operand = ZeroExtend{PTO_XLEN}(right[31:0]);
+        when '10' => operand = Zeros{PTO_XLEN} - right;
+        when '11' => operand = right;
     end;
-end;
+    let shifted = LSL(operand, shift);
 
-pure func ADDWRightOperand(
-    right: Word,
-    encoded_modifier: bits(2),
-    shift_amount: integer {0..31})
-    => Word
-begin
-    let modifier = DecodeADDWRightModifier(encoded_modifier);
-    let transformed = ModifyScalarOperand(right, modifier, FALSE);
-    let shifted = LSL(transformed, shift_amount);
-    return shifted;
-end;
-
-pure func ADDWResult(
-    left: Word,
-    right: Word,
-    encoded_modifier: bits(2),
-    shift_amount: integer {0..31})
-    => Word
-begin
-    let prepared_right = ADDWRightOperand(
-        right,
-        encoded_modifier,
-        shift_amount);
-    return ScalarBinaryW(ScalarBinary_ADD, left, prepared_right);
-end;
-
-pure func ADDWIsLogicalFamily()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func ADDWIsWordOperation()
-    => boolean
-begin
-    return TRUE;
-end;
+    let result: bits(32) = left[31:0] + shifted[31:0];
+    Reg5(d) = SignExtend{PTO_XLEN}(result);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

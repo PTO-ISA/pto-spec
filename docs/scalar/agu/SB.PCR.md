@@ -116,10 +116,8 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/SB.PCR.asl -->
 ```asl
-readonly func SBPCROperation() => ScalarOperation
-begin
-    return ScalarOperation_SB_PCR;
-end;
+    let s = UInt(SrcL);
+    let offset = LSL(SignExtend{PTO_XLEN}(simm), 2);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -127,53 +125,16 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/SB.PCR.asl -->
 ```asl
-readonly func SBPCRHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarStore;
-end;
+    var base = ReadTPC();
+    base[1:0] = Zeros{2};
+    let address = base + offset;
+    let value = Reg5(s);
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func SBPCRAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_Store;
-end;
+    let (ok, access) = ProbeMem(address, 1, 1, TRUE, request);
+    if !ok then return; end;
 
-pure func SBPCRAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_PCRelative;
-end;
-
-pure func SBPCRAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 1;
-end;
-
-pure func SBPCRAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 2;
-end;
-
-pure func SBPCRAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_None;
-end;
-
-pure func SBPCRAGUSignedLoad()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func SBPCRAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    MemWrite(access, value);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

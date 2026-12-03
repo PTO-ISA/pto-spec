@@ -119,10 +119,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/HL.LBUI.asl -->
 ```asl
-readonly func HLLBUIOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_LBUI;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let offset = SignExtend{PTO_XLEN}(simm22);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -130,53 +129,15 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/HL.LBUI.asl -->
 ```asl
-readonly func HLLBUIHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarLoad;
-end;
+    let base = Reg5(n);
+    let address = base + offset;
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func HLLBUIAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_Load;
-end;
+    let (ok, access) = ProbeMem(address, 1, 1, FALSE, request);
+    if !ok then return; end;
 
-pure func HLLBUIAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Immediate;
-end;
-
-pure func HLLBUIAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 1;
-end;
-
-pure func HLLBUIAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 0;
-end;
-
-pure func HLLBUIAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_None;
-end;
-
-pure func HLLBUIAGUSignedLoad()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func HLLBUIAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    let value = MemRead(access);
+    Reg5(d) = ZeroExtend{PTO_XLEN}(value[7:0]);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

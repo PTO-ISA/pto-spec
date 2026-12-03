@@ -118,10 +118,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/bru/CMP.AND.asl -->
 ```asl
-readonly func CMPANDOperation() => ScalarOperation
-begin
-    return ScalarOperation_CMP_AND;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let modifier = SrcRType;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -129,27 +129,21 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/bru/CMP.AND.asl -->
 ```asl
-readonly func CMPANDHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteCompareLogical;
-end;
-
-pure func CMPANDCombinesWithOR()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func CMPANDLogicalValue(
-    left: Word,
-    right: Word)
-    => Word
-begin
-    if CMPANDCombinesWithOR() then
-        return left OR right;
+    let right = Reg5(m);
+    var operand = right;
+    if modifier == '01' then
+        operand = SignExtend{PTO_XLEN}(right[31:0]);
+    elsif modifier == '10' then
+        operand = ZeroExtend{PTO_XLEN}(right[31:0]);
+    elsif modifier == '11' then
+        operand = NOT(right);
     end;
-    return left AND right;
-end;
+    let left = Reg5(n);
+    let combined = left AND operand;
+    let condition = combined != Zeros{PTO_XLEN};
+
+    let result = if condition then Zeros{PTO_XLEN} + 1 else Zeros{PTO_XLEN};
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

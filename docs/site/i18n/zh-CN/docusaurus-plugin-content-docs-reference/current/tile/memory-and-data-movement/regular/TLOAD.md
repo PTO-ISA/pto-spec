@@ -117,10 +117,14 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/memory-and-data-movement/regular/TLOAD.asl -->
 ```asl
-readonly func TLOADOperation() => TileOperation
-begin
-    return TileOperation_TLOAD;
-end;
+    assert tile.allocated;
+    if TileLayoutIsCube(tile.layout) then
+        assert TileCubeDescriptorLegal(tile);
+    end;
+    // Complete packed carriers make the maximum U4 shape representable, but
+    // an interpreter-sized translated-address array is still only a carrier
+    // cache.  The fast case is limited to ordinary reset-backed zero-stride
+    // packed loads and retains the normal translated probe/fault path.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -136,59 +140,81 @@ Weight Shared: B.DATR OHWI2NK/OIHW2NK selects the convolution-weight transformat
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/memory-and-data-movement/regular/TLOAD.asl -->
 ```asl
-pure func TLOADDataTypeLegal(code: bits(5)) => boolean
-begin
-    if !TileDataTypeEncodingValid(code as TileDataTypeEncoding) then
-        return FALSE;
+    var packed_zero_fast = PackedTileDataTypeIsFourBit(tile.data_type) &&
+        !_BundleExecutionMask.valid &&
+        !TileLayoutIsCube(tile.layout) &&
+        !_MemoryEventCaptureEnabled &&
+        tile.defined_valid_elements == 0 &&
+        row_stride_bytes == Zeros{PTO_XLEN} &&
+        tile.valid_rows == tile.rows &&
+        tile.valid_columns == tile.columns &&
+        tile.rows * tile.columns ==
+            PackedTileLogicalCapacity(tile.capacity_bytes, tile.data_type);
+    if packed_zero_fast then
+        for column = 0 to tile.valid_columns - 1 looplimit 65536 do
+            let address = TileElementAddress(base_address,
+                0, column as integer {0..65535}, row_stride_bytes,
+                tile.data_type);
+            let probe = ProbeTileMemoryAccess(address, tile.data_type, FALSE);
+            if RaiseDataAccessFault(probe, address) then return tile; end;
+            if LoadTranslatedUnsigned(probe.translated_address,
+                   TileMemoryElementBytes(tile.data_type)) !=
+                   Zeros{PTO_XLEN} then
+                packed_zero_fast = FALSE;
+            end;
+        end;
     end;
-    let data_type = TileDataTypeFromEncoding(code as TileDataTypeEncoding);
-    return TileRegularTLSUDataTypeSupported(data_type);
-end;
-
-readonly func TLOADDestinationShapeLegal(
-    size_code: integer {1..12}, columns: integer {0..65535},
-    valid_rows: integer {0..65535},
-    valid_columns: integer {0..65535},
-    data_type: TileDataType) => boolean
-begin
-    return TileDescriptorShapeLegal(TileSizeCodeBytes(size_code), columns,
-        valid_rows, valid_columns, data_type);
-end;
-
-readonly func TLOADHandler() => TileSemanticHandler
-begin
-    return TileHandler_TLOAD;
-end;
-
-readonly func TLOADGMAddress(
-    base_address: Word, row: integer {0..65535},
-    column: integer {0..65535}, row_stride_bytes: Word,
-    data_type: TileDataType) => Word
-begin
-    return TileElementAddress(
-        base_address, row, column, row_stride_bytes, data_type);
-end;
-
-readonly func TLOADDenseStride(
-    columns: integer {0..65535}, data_type: TileDataType) => Word
-begin
-    return TileDenseRowBytes(columns, data_type);
-end;
-
-pure func TLOADZeroMaskNoEffect(
-    pe_mask: bits(4)) => boolean
-begin
-    return pe_mask == Zeros{4};
-end;
-
-pure func TLOADCubeDimensionsLegal(
-    lb0_present: boolean, lb0: integer {0..65535},
-    lb1_present: boolean, lb1: integer {0..65535},
-    lb2_present: boolean) => boolean
-begin
-    return lb0_present && lb0 != 0 &&
-           lb1_present && lb1 != 0 && !lb2_present;
-end;
+    if packed_zero_fast then
+        return TileWithPackedZeroValidRegionDefined(tile);
+    end;
+    var result = tile;
+    BeginMemoryReplay(ReadBPC(), MemoryShareability_IntraCore,
+        MemoryRequestClass_Tile);
+    // First-fault-only execution retains effects completed before the first
+    // failing access. The destination is not marked complete until success.
+    for row = 0 to tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to tile.valid_columns - 1 looplimit 65536 do
+            let element = TileLogicalLinearIndex(tile,
+                row as integer {0..65535}, column as integer {0..65535});
+            if !BundleExecutionMaskActiveAt(
+                   tile.layout, row as integer {0..65535},
+                   column as integer {0..65535}) then
+                let inactive_value = BundleExecutionMaskDestinationValue(
+                    tile.layout, row as integer {0..65535},
+                    column as integer {0..65535}, Zeros{PTO_XLEN});
+                result = TileInfoWithLogicalElementAndDefined(
+                    result, element, inactive_value, TRUE);
+            else
+            let address = TileElementAddress(base_address,
+                row as integer {0..65535}, column as integer {0..65535},
+                row_stride_bytes, tile.data_type);
+            let probe = ProbeTileMemoryAccess(address, tile.data_type, FALSE);
+            if RaiseDataAccessFault(probe, address) then
+                FlushMemoryReplay();
+                return result;
+            end;
+            let translated = probe.translated_address;
+            let high_nibble = TileMemoryStridedByteHighNibble(
+                column as integer {0..65535}, tile.data_type);
+            let raw = LoadTranslatedUnsigned(translated,
+                TileMemoryElementBytes(tile.data_type));
+            RecordTileLoadEvent(translated,
+                TileMemoryElementBytes(tile.data_type), raw,
+                CurrentBundleMemoryOrder());
+            CommitMemoryReplayEffect();
+            result = TileInfoWithLogicalElement(result, element,
+                DecodeTileMemoryElementRaw(raw, tile.data_type, high_nibble));
+            result.defined_valid_elements =
+                (result.defined_valid_elements + 1) as integer {0..524288};
+            end;
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    if TileLayoutIsCube(result.layout) then
+        result = TileWithPadding(result, CurrentBundlePadValue());
+    end;
+    CompleteMemoryReplay();
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

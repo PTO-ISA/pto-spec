@@ -128,10 +128,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/lifecycle/FRET.STK.asl -->
 ```asl
-readonly func FRETSTKEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_fret_stk_32_4fe246bd8241);
-end;
+    let first = CommandDecodedReg5(instruction, form, CommandField_DstBegin);
+    let last = CommandDecodedReg5(instruction, form, CommandField_DstEnd);
+    let size = LSL(CommandDecodedWord(instruction, form, CommandField_uimm), 3);
+    let kind = FrameTemplate_ReturnStack;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -139,29 +139,7 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/lifecycle/FRET.STK.asl -->
 ```asl
-readonly func FRETSTKHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteFrameReturnStack;
-end;
-
-func ExecuteFRETSTK(begin_reg: Reg5Selector,
-                    end_reg: Reg5Selector,
-                    frame_size: Word)
-begin
-    ReturnFromFrame(begin_reg, end_reg, frame_size, FALSE);
-end;
-
-pure func FRETSTKUsesInclusiveRegisterRange()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FRETSTKRejectsInvalidFrameRange()
-    => boolean
-begin
-    return TRUE;
-end;
+    ExecuteFrameTemplate(kind, first, last, size);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -126,10 +126,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/HL.MADDW.asl -->
 ```asl
-readonly func HLMADDWOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_MADDW;
-end;
+    let d0 = UInt(RegDst0);
+    let d1 = UInt(RegDst1);
+    let a = UInt(SrcD);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -137,42 +138,17 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/HL.MADDW.asl -->
 ```asl
-readonly func HLMADDWHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarMultiplyAddPair;
-end;
-pure func HLMADDWResult(
-    addend: Word,
-    left: Word,
-    right: Word)
-    => Word
-begin
-    let effective_addend = SignExtend{PTO_XLEN}(addend[31:0]);
-    let effective_left = SignExtend{PTO_XLEN}(left[31:0]);
-    let effective_right = SignExtend{PTO_XLEN}(right[31:0]);
-    let product = MultiplyWideSigned(effective_left, effective_right);
-    return product[63:0] + effective_addend;
-end;
+    let addend = Reg5(a);
+    let left = Reg5(n);
+    let right = Reg5(m);
 
-pure func HLMADDWLow(
-    addend: Word,
-    left: Word,
-    right: Word)
-    => Word
-begin
-    return SignExtend{PTO_XLEN}(
-        HLMADDWResult(addend, left, right)[31:0]);
-end;
+    let multiplicand: integer = SInt(left[31:0]);
+    let multiplier: integer = SInt(right[31:0]);
+    let product = multiplicand * multiplier;
+    let result: bits(PTO_XLEN) = Zeros{PTO_XLEN} + (product + SInt(addend[31:0]));
 
-pure func HLMADDWHigh(
-    addend: Word,
-    left: Word,
-    right: Word)
-    => Word
-begin
-    return SignExtend{PTO_XLEN}(
-        HLMADDWResult(addend, left, right)[63:32]);
-end;
+    Reg5(d0) = SignExtend{PTO_XLEN}(result[31:0]);
+    Reg5(d1) = SignExtend{PTO_XLEN}(result[63:32]);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -137,10 +137,17 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/lifecycle/HL.QPUSH.asl -->
 ```asl
-readonly func HLQPUSHEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_hl_qpush_48_3eab8e05d61a);
-end;
+    let n = CommandDecodedReg5(instruction, form, CommandField_SrcL);
+    let m = CommandDecodedReg5(instruction, form, CommandField_SrcR);
+    let d = CommandDecodedReg5(instruction, form, CommandField_RegDst);
+    let flags = CommandDecodedQueuePushFlags(instruction, form);
+    let at_head = flags[3] == '1';
+    let notify = flags[2] == '1';
+    let relaxed = flags[0] == '1';
+    if !ScalarSourceSelectorLegal(n) || !ScalarSourceSelectorLegal(m) then
+        SetFault(Fault_IllegalInstruction, ReadTPC());
+        return;
+    end;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -148,34 +155,14 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/lifecycle/HL.QPUSH.asl -->
 ```asl
-readonly func HLQPUSHHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteQueuePush;
-end;
+    let address = ReadReg5(n);
+    let value = ReadReg5(m);
+    let result = PushGQMQueueEntry(address, value, at_head, relaxed, notify);
 
-func ExecuteHLQPUSH(destination: Reg5Selector,
-                    address: Word,
-                    entry: Word,
-                    flags: bits(4))
-begin
-    ExecuteQueueManagerPush(
-        destination,
-        address,
-        entry,
-        flags);
-end;
-
-pure func HLQPUSHChangesQueueManagerState()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func HLQPUSHSnapshotsSourcesBeforeWrite()
-    => boolean
-begin
-    return TRUE;
-end;
+    _LastQueueLeft = address;
+    _LastQueueRight = value;
+    _LastQueueFlags = flags;
+    WriteReg5(d, result);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

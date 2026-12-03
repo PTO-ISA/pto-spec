@@ -135,10 +135,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/HL.LWI.PO.asl -->
 ```asl
-readonly func HLLWIPOOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_LWI_PO;
-end;
+    let d = UInt(RegDst0);
+    let wb = UInt(RegDst1);
+    let n = UInt(SrcL);
+    let offset = LSL(SignExtend{PTO_XLEN}(simm17), 2);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -146,53 +146,16 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/HL.LWI.PO.asl -->
 ```asl
-readonly func HLLWIPOHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarLoad;
-end;
+    let base = Reg5(n);
+    let updated = base + offset;
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func HLLWIPOAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_Load;
-end;
+    let (ok, access) = ProbeMem(base, 4, 4, FALSE, request);
+    if !ok then return; end;
 
-pure func HLLWIPOAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Immediate;
-end;
-
-pure func HLLWIPOAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 4;
-end;
-
-pure func HLLWIPOAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 2;
-end;
-
-pure func HLLWIPOAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_PostIndex;
-end;
-
-pure func HLLWIPOAGUSignedLoad()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func HLLWIPOAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    let value = MemRead(access);
+    Reg5(d) = SignExtend{PTO_XLEN}(value[31:0]);
+    Reg5(wb) = updated;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -142,11 +142,7 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/matrix-and-matrix-vector/matrix-matrix/TMATMUL_ACC.asl -->
 ```asl
-readonly func TMATMULACCOperation()
-    => TileOperation
-begin
-    return TileOperation_TMATMUL_ACC;
-end;
+    let accumulate = TRUE;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -170,36 +166,11 @@ BSTOP or the next BSTART completion boundary
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/matrix-and-matrix-vector/matrix-matrix/TMATMUL_ACC.asl -->
 ```asl
-readonly func TMATMULACCCubeFunction()
-    => integer {0..31}
-begin
-    return 2;
-end;
-
-readonly func TMATMULACCSharedOperandsAllowed()
-    => boolean
-begin
-    return TRUE;
-end;
-
-readonly func TMATMULACCOperandsLegal(
-    destination: TileIndex,
-    accumulator: TileIndex,
-    left: TileIndex,
-    right: TileIndex) => boolean
-begin
-    return TileOperandsLegal_TMATMUL_ACC(
-        destination,
-        accumulator,
-        left,
-        right);
-end;
-
-readonly func TMATMULACCHandler()
-    => TileSemanticHandler
-begin
-    return TileHandler_TMATMUL_ACC;
-end;
+    let result = MatrixProductResult(destination, accumulator,
+        left, right, accumulate);
+    CommitMatrixResult(destination, result,
+        TileOrdinaryMatrixAccumulatorType(
+            _Tiles[[left]].data_type, _Tiles[[right]].data_type));
 ```
 <!-- GENERATED-ASL-END: operation -->
 

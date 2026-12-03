@@ -116,11 +116,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/fsu/FRECIP.asl -->
 ```asl
-readonly func FRECIPOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_FRECIP;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let t = ScalarFPSourceTypeCode(SrcType);
+    // Shared Decode admits SrcType '00' and '01'.
+    let width = if t == '00000' then 64 else 32;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -128,48 +128,11 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/fsu/FRECIP.asl -->
 ```asl
-readonly func FRECIPHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_FloatingUnary;
-end;
+    let source = Reg5(n);
+    let (result, flags) = ScalarFPUnaryProfile(FloatingUnary_RECIP, ScalarFPActiveRoundingMode(), t, ZeroExtend{PTO_XLEN}(source[width-1:0]));
 
-pure func FRECIPSourceTypeLegal(encoded: bits(2))
-    => boolean
-begin
-    return encoded == '00' || encoded == '01';
-end;
-
-pure func DecodeFRECIPSourceCarrier(encoded: bits(2))
-    => bits(5)
-begin
-    assert FRECIPSourceTypeLegal(encoded);
-    return ScalarFPSourceTypeCode(encoded);
-end;
-
-pure func FRECIPSourceArity()
-    => integer {1..3}
-begin
-    return 1;
-end;
-
-pure func FRECIPUsesProfileFlags()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FRECIPUsesActiveRounding()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FRECIPUnaryOperation()
-    => FloatingUnaryOperation
-begin
-    return FloatingUnary_RECIP;
-end;
+    ScalarFPRecordFlags(flags);
+    Reg5(d) = NormalizeScalarFPResult(result, t);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

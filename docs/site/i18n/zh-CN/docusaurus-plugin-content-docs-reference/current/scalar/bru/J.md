@@ -104,10 +104,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/bru/J.asl -->
 ```asl
-readonly func JOperation() => ScalarOperation
-begin
-    return ScalarOperation_J;
-end;
+    let offset = SignExtend{PTO_XLEN}(simm22);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -115,24 +112,7 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/bru/J.asl -->
 ```asl
-readonly func JHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_JumpRelative;
-end;
-
-pure func JUsesCurrentPC()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func JTarget(
-    current_pc: Word,
-    halfword_offset: Word)
-    => Word
-begin
-    return current_pc + LSL(halfword_offset, 1);
-end;
+    WriteTPC(ReadTPC() + LSL(offset, 1));
 ```
 <!-- GENERATED-ASL-END: operation -->
 

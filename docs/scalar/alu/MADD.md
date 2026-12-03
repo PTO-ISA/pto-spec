@@ -120,10 +120,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/MADD.asl -->
 ```asl
-readonly func MADDOperation() => ScalarOperation
-begin
-    return ScalarOperation_MADD;
-end;
+    let d = UInt(RegDst);
+    let a = UInt(SrcD);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -131,14 +131,16 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/MADD.asl -->
 ```asl
-readonly func MADDHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarMultiplyAdd;
-end;
-pure func MADDResult(addend: Word, left: Word, right: Word) => Word
-begin
-    return ScalarMultiplyAdd(addend, left, right);
-end;
+    let addend = Reg5(a);
+    let left = Reg5(n);
+    let right = Reg5(m);
+
+    let multiplicand: integer = UInt(left);
+    let multiplier: integer = UInt(right);
+    let product = multiplicand * multiplier;
+    let result = ToWord(product + UInt(addend));
+
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

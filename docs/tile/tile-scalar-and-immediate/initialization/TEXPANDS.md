@@ -169,10 +169,10 @@ Selects one absolute architectural GPR for B.IOR input or output binding.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/tile-scalar-and-immediate/initialization/TEXPANDS.asl -->
 ```asl
-readonly func TEXPANDSOperation() => TileOperation
-begin
-    return TileOperation_TEXPANDS;
-end;
+    var result = destination.value;
+    let normalized_scalar = TileRawElementValue(
+        scalar,
+        result.data_type);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -193,37 +193,25 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/tile-scalar-and-immediate/initialization/TEXPANDS.asl -->
 ```asl
-pure func TEXPANDSDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileVecArithmeticDataTypeSupported(data_type);
-end;
-
-readonly func TEXPANDSOperandsLegal(
-    destination: TileIndex,
-    scalar: Word) => boolean
-begin
-    return TileOperandsLegal_ExecuteTileFillScalar(
-        destination,
-        scalar);
-end;
-
-readonly func TEXPANDSHandler() => TileSemanticHandler
-begin
-    return TileHandler_ExecuteTileFillScalar;
-end;
-
-func ExecuteTEXPANDS(
-    destination: TileIndex,
-    scalar: Word)
-begin
-    assert TEXPANDSOperandsLegal(
-        destination,
-        scalar);
-    ExecuteTileFillScalar(
-        destination,
-        scalar);
-end;
+    for row = 0 to result.valid_rows - 1 looplimit 65536 do
+        for column = 0 to result.valid_columns - 1 looplimit 65536 do
+            let element = TileLogicalLinearIndex(
+                result,
+                row as integer {0..65535},
+                column as integer {0..65535});
+            let value = if BundleExecutionMaskActiveAt(
+                result.layout, row as integer {0..65535},
+                column as integer {0..65535}) then normalized_scalar
+                else BundleExecutionMaskDestinationValue(
+                    result.layout, row as integer {0..65535},
+                    column as integer {0..65535}, Zeros{PTO_XLEN});
+            result = TileInfoWithLogicalElement(result, element,
+                value);
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, CurrentBundlePadValue());
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

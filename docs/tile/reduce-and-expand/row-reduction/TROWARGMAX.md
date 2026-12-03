@@ -131,10 +131,12 @@ Carries the operation-selected PadValue or ByteId union field.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/reduce-and-expand/row-reduction/TROWARGMAX.asl -->
 ```asl
-readonly func TROWARGMAXOperation() => TileOperation
-begin
-    return TileOperation_TROWARGMAX;
-end;
+    // Shared dispatch has resolved the source binding and prepared the result.
+    let input = _Tiles[[source]];
+    let (type_valid, data_type) = ResolveTileSelectedOperationType(input.data_type);
+    assert type_valid;
+    let rows = input.valid_rows;
+    let columns = input.valid_columns;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -154,41 +156,32 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/reduce-and-expand/row-reduction/TROWARGMAX.asl -->
 ```asl
-pure func TROWARGMAXDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileArgReductionSourceDataTypeSupported(data_type);
-end;
-
-readonly func TROWARGMAXOperandsLegal(
-    destination: TileIndex,
-    source: TileIndex) => boolean
-begin
-    return TileOperandsLegal_ExecuteTileReduction(
-        TileReduction_ARGMAX,
-        TileAxis_Row,
-        destination,
-        source);
-end;
-
-readonly func TROWARGMAXHandler() => TileSemanticHandler
-begin
-    return TileHandler_ExecuteTileReduction;
-end;
-
-func ExecuteTROWARGMAX(
-    destination: TileIndex,
-    source: TileIndex)
-begin
-    assert TROWARGMAXOperandsLegal(
-        destination,
-        source);
-    ExecuteTileReduction(
-        TileReduction_ARGMAX,
-        TileAxis_Row,
-        destination,
-        source);
-end;
+    var result = target.value;
+    var flags = Zeros{5};
+    for row = 0 to rows - 1 looplimit 65536 do
+        let outer_coordinate = row as integer {0..65535};
+        let first = TileLogicalLinearIndex(input, outer_coordinate, 0);
+        var accumulator = TileProfileReductionInitial(
+            TileReduction_ARGMAX, data_type, TileReadLogicalElement(input, first));
+        var selected_index: integer {0..65535} = 0;
+        if 1 < columns then
+            for column = 1 to columns - 1 looplimit 65536 do
+                let inner_coordinate = column as integer {0..65535};
+                let element = TileLogicalLinearIndex(input, outer_coordinate, inner_coordinate);
+                let (next, selected, step_flags) = TileReductionStepWithFlags(
+                    TileReduction_ARGMAX, data_type, accumulator, TileReadLogicalElement(input, element));
+                accumulator = next;
+                flags = flags OR step_flags;
+                if selected then selected_index = inner_coordinate; end;
+            end;
+        end;
+        let result_element = TileLogicalLinearIndex(result, outer_coordinate, 0);
+        result = TileInfoWithLogicalElement(result, result_element, NaturalToWord(selected_index as integer {0..262144}));
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, CurrentBundlePadValue());
+    RecordNumericStatusFlags(flags);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

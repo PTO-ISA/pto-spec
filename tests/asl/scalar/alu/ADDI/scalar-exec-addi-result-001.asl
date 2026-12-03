@@ -12,8 +12,5 @@ begin
     assert status == ScalarExecution_Executed;
     assert ReadGPR(1) == Zeros{PTO_XLEN};
     assert ReadTPC() == Zeros{PTO_XLEN} + 0x44;
-    assert ADDIImmediateWidth() == 12;
-    assert ADDIImmediateIsUnsigned();
-    assert !ADDIIsWordOperation();
     return 0;
 end;

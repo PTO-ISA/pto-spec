@@ -137,10 +137,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/HL.SHIP.asl -->
 ```asl
-readonly func HLSHIPOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_SHIP;
-end;
+    let s0 = UInt(SrcD);
+    let s1 = UInt(SrcD1);
+    let n = UInt(SrcR);
+    let offset = LSL(SignExtend{PTO_XLEN}(simm17), 1);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -148,53 +148,20 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/HL.SHIP.asl -->
 ```asl
-readonly func HLSHIPHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarStorePair;
-end;
+    let base = Reg5(n);
+    let address = base + offset;
+    let second_address = address + 2;
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func HLSHIPAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_StorePair;
-end;
+    let (ok0, access0) = ProbeMem(address, 2, 2, TRUE, request);
+    if !ok0 then return; end;
+    let (ok1, access1) = ProbeMem(second_address, 2, 2, TRUE, request);
+    if !ok1 then return; end;
 
-pure func HLSHIPAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Immediate;
-end;
-
-pure func HLSHIPAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 2;
-end;
-
-pure func HLSHIPAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 1;
-end;
-
-pure func HLSHIPAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_None;
-end;
-
-pure func HLSHIPAGUSignedLoad()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func HLSHIPAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    let first = Reg5(s0);
+    let second = Reg5(s1);
+    MemWrite(access0, first);
+    MemWrite(access1, second);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

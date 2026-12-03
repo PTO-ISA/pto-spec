@@ -14,13 +14,10 @@
 // non-packed carrier; numeric validation MUST use the selected DataType.
 // Omitted B.DATR or Layout=NORM MUST select RowMajor; Layout 29 MUST select CUBE_M32 and Layout 31 MUST select CUBE_M16. All numeric Local operands MUST use the selected layout; CUBE_N8, Shared and mixed layouts remain illegal.
 // NDF-END: PTO-TMAX-CONTRACT-001
-// DOC-BEGIN: decode
 readonly func TMAXOperation() => TileOperation
 begin
     return TileOperation_TMAX;
 end;
-// DOC-END: decode
-// DOC-BEGIN: operation
 pure func TMAXDataTypeLegal(
     data_type: TileDataType) => boolean
 begin
@@ -58,15 +55,61 @@ begin
     return TileHandler_ExecuteTileBinary;
 end;
 
-func ExecuteTMAX(
-    destination: TileIndex,
-    source_left: TileIndex,
-    source_right: TileIndex)
+func ExecuteTMAXToValue(target: TileOutputValueTarget,
+    source_left: TileIndex, source_right: TileIndex) => TileInfo
 begin
-    ExecuteTileBinary(
-        TileBinary_MAX,
-        destination,
-        source_left,
-        source_right);
+    // DOC-BEGIN: decode
+    // Shared dispatch has checked the closed bundle and prepared the target.
+    let left = _Tiles[[source_left]];
+    let right = _Tiles[[source_right]];
+    let destination = target.value;
+    AssertTileBinaryValueOperands(TileBinary_MAX, destination, left, right);
+    let data_type = destination.data_type;
+    let rows = left.valid_rows;
+    let columns = left.valid_columns;
+    // DOC-END: decode
+
+    // DOC-BEGIN: operation
+    var result = destination;
+    for row = 0 to rows - 1 looplimit 65536 do
+        for column = 0 to columns - 1 looplimit 65536 do
+            let r = row as integer {0..65535};
+            let c = column as integer {0..65535};
+            let left_element = TileLogicalLinearIndex(left, r, c);
+            let right_element = TileLogicalLinearIndex(right, r, c);
+            let element = TileLogicalLinearIndex(result, r, c);
+            var value: Word;
+            if BundleExecutionMaskActiveAt(left.layout, r, c) then
+                let left_value = TileReadLogicalElement(left, left_element);
+                let right_value = TileReadLogicalElement(right, right_element);
+                if TileDataTypeIsInteger(data_type) then
+                    value = TileIntegerMinMaxValue(
+                        TileBinary_MAX, data_type, left_value, right_value);
+                else
+                    let (selected, -) = TileFloatingMinMaxValue(
+                        TileBinary_MAX, data_type, left_value, right_value);
+                    value = selected;
+                end;
+            else
+                value = BundleExecutionMaskDestinationValue(left.layout, r, c, Zeros{PTO_XLEN});
+            end;
+            result = TileInfoWithLogicalElement(result, element, value);
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    let pad = CurrentBundlePadValue();
+    return if result.storage_kind == TileStorage_PredicateCell then
+        PredicateCellWithPadding(result, pad) else TileWithPadding(result, pad);
+    // DOC-END: operation
 end;
-// DOC-END: operation
+
+func ExecuteTMAX(destination: TileIndex,
+    source_left: TileIndex, source_right: TileIndex)
+begin
+    assert TMAXOperandsLegal(destination, source_left, source_right);
+    let target = TileOutputValueTarget {
+        destination = destination,
+        value = _Tiles[[destination]]
+    };
+    _Tiles[[destination]] = ExecuteTMAXToValue(target, source_left, source_right);
+end;

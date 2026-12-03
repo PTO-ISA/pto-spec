@@ -103,11 +103,8 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/FENCE.D.asl -->
 ```asl
-readonly func FENCEDOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_FENCE_D;
-end;
+    let predecessor = PRED_IMM;
+    let successor = SUCC_IMM;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -121,29 +118,13 @@ FENCE.D executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/FENCE.D.asl -->
 ```asl
-readonly func FENCEDHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_FenceData;
-end;
-
-pure func FENCEDRequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FENCEDFenceMaskWidth()
-    => integer {4}
-begin
-    return 4;
-end;
-
-pure func FENCEDFenceInvalidatesReservation()
-    => boolean
-begin
-    return TRUE;
-end;
+    _ReservationValid = FALSE;
+    _LastFencePredecessor = predecessor;
+    _LastFenceSuccessor = successor;
+    if predecessor[3] == '1' || successor[3] == '1' then
+        _InstructionCacheEpoch = _InstructionCacheEpoch + 1;
+    end;
+    RecordDataFenceEvent(predecessor, successor);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

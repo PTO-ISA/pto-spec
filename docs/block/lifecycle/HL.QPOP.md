@@ -130,10 +130,16 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/lifecycle/HL.QPOP.asl -->
 ```asl
-readonly func HLQPOPEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_hl_qpop_48_a2c57f5bc27b);
-end;
+    let n = CommandDecodedReg5(instruction, form, CommandField_SrcL);
+    let d0 = CommandDecodedReg5(instruction, form, CommandField_RegDst0);
+    let d1 = CommandDecodedReg5(instruction, form, CommandField_RegDst1);
+    let flags = CommandDecodedQueuePopFlags(instruction, form);
+    let notify = flags[1] == '1';
+    let relaxed = flags[0] == '1';
+    if !ScalarSourceSelectorLegal(n) then
+        SetFault(Fault_IllegalInstruction, ReadTPC());
+        return;
+    end;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -141,34 +147,14 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/lifecycle/HL.QPOP.asl -->
 ```asl
-readonly func HLQPOPHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteQueuePop;
-end;
+    let address = ReadReg5(n);
+    let response = PopGQMQueueEntry(address, relaxed, notify);
 
-func ExecuteHLQPOP(destination0: Reg5Selector,
-                   destination1: Reg5Selector,
-                   address: Word,
-                   flags: bits(4))
-begin
-    ExecuteQueueManagerPop(
-        destination0,
-        destination1,
-        address,
-        flags);
-end;
-
-pure func HLQPOPChangesQueueManagerState()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func HLQPOPSnapshotsSourcesBeforeWrite()
-    => boolean
-begin
-    return TRUE;
-end;
+    _LastQueueLeft = address;
+    _LastQueueRight = Zeros{PTO_XLEN};
+    _LastQueueFlags = flags;
+    WriteReg5(d0, response.data);
+    WriteReg5(d1, response.result);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

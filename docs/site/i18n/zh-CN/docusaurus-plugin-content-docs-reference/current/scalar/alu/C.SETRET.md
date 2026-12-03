@@ -110,10 +110,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/C.SETRET.asl -->
 ```asl
-readonly func CSETRETOperation() => ScalarOperation
-begin
-    return ScalarOperation_C_SETRET;
-end;
+    let halfwords = ZeroExtend{PTO_XLEN}(uimm5);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -127,19 +124,10 @@ Standalone scalar return-address materialization. Each BSTART variant's DIRECT f
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/C.SETRET.asl -->
 ```asl
-readonly func CSETRETHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_SetReturnAddress;
-end;
+    let target: bits(PTO_XLEN) = ReadTPC() + LSL(halfwords, 1);
 
-pure func CSETRETTarget(
-    tpc: Word,
-    uimm5: bits(5))
-    => Word
-begin
-    let halfword_offset = ZeroExtend{PTO_XLEN}(uimm5);
-    return tpc + LSL(halfword_offset, 1);
-end;
+    WriteGPR(10, target);
+    _ReturnAddress = target;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

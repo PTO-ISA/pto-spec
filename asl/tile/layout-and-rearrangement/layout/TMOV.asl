@@ -1,4 +1,4 @@
-// PTO-INSTRUCTION: {"assembly":["TMOV <bundle operands>"],"block":["BSTART.TLSU TMOV, DataType","B.DIM LB0","B.DIM LB1 (optional)","B.DIM LB2 (optional)","B.IOT","BSTOP"],"catalog_indices":[74],"catalog_records":[{"arguments":[{"operand":"destination0"},{"operand":"source0"}],"command_mnemonic":"BSTART.TMOV","contract_status":"reviewed-complete","datr_contract":{"allowed_nonzero_fields":["Layout"],"pad_union":"must-zero"},"disposition":"accepted-direct-operation","effect_contract":"TMOV","family":"TLSU","fault_contract":"ExecuteTileInstruction","function":2,"legality_handler":"TileOperandsLegal_TMOV","name":"TMOV","operands":[{"field":"destination0","role":"destination"},{"field":"source0","role":"source"}],"restart_contract":"CompleteBundleAtWithAcceptedApplicabilityRules","semantic_handler":"TMOV","state_effects":["operand:destination0:destination","operand:source0:source"]}],"classification":["layout-and-rearrangement","layout"],"contract":{"block_composition":["BSTART.TLSU TMOV, DataType","B.DIM LB0","B.DIM LB1 (optional)","B.DIM LB2 (optional)","B.IOT","BSTOP"],"canonical_assembly":["TMOV <bundle operands>"],"defaults":["At BSTART the bundle descriptor begins with zero-valued B.DATR and B.DIM state; omitted optional commands retain those reset values, and an encoded zero is a value rather than absence.","The TileOperandsLegal_TMOV schema determines which B.IOR, B.IOT, B.IOS, B.DATR, and B.DIM bindings are required or optional for TMOV."],"encoding_class":"selector-encoded-block-operation","examples":["BSTART.TLSU TMOV, DataType; B.DIM LB0; B.DIM LB1 (optional); B.DIM LB2 (optional); B.IOT; BSTOP"],"exceptions":["ExecuteTileInstruction supplies the operation fault contract; illegal bundles and reserved selector combinations reject before architectural effects.","CompleteBundleAtWithAcceptedApplicabilityRules supplies restart and completion behavior after an accepted operation."],"field_contracts":{},"field_zero_meanings":{},"legality":["TMOV is selected only by its BSTART carrier and selector/function assignment; it has no standalone opcode.","Before effects, TileOperandsLegal_TMOV validates the complete assembled bundle, operand roles, dimensions, data attributes, and applicability.","B.DATR applicability is exactly [{\"allowed_nonzero_fields\":[\"Layout\"],\"pad_union\":\"must-zero\"}].","The selected DataType is a carrier interpretation. Each non-packed source backing DataType may differ only at the same element width, and the newly allocated destination preserves the source backing DataType; multi-source operations require one common backing DataType.","A Local CUBE_M32 operand backed by FP64, S64 or U64 uses the issue #371 two-CELL-per-column mapping and logical effect coordinates when its operation type is otherwise legal; CUBE_M16 does not admit b64 backing storage.","Function-2 Local CUBE_M32/M16 to Shared ND uses B.DATR Layout M322ND/M162ND with DTYPE_NONE; it copies raw valid coordinates into normalized ND fragments and retains source backing type under carrier-compatible preflight. Function-2 Shared RowMajor ND to Local CUBE_M32/M16 uses ND2M32/ND2M16 under PTO-TMOV-SHARED-ND-TO-CUBE-001."],"memory_effects":["Perform only the global, Local, or Shared data movement named by the mnemonic after complete access, shape, stride, and descriptor validation; a fault produces no partial destination or memory effect."],"operands":[{"field":"destination0","role":"destination"},{"field":"source0","role":"source"}],"ordering":["none"],"standalone_opcode":false,"state_effects":["Copy the source Tile payload and definedness into the destination.","After complete preflight, execute TMOV with the operand bindings listed above; destination definedness changes only as specified by that handler. A reverse ND2M32/ND2M16 form reads valid Shared logical coordinates only, preserves raw bits and backing type, zero-initializes output padding, and commits one Local CUBE destination per participating PE without modifying Shared state.","A Local CUBE-to-Shared ND form normalizes each valid raw source coordinate, then publishes a complete singleton parent or commits an explicit B.ASSEMBLE range through the existing atomic Shared generation."]},"depends_on":["PTO-TILE-MODEL-MEMORY-SHARED-MOVEMENT","PTO-TILE-MODEL-LEGALITY-MEMORY-SCHEMA"],"engine":"TLSU","id":"PTO-TILE-TMOV","mnemonic":"TMOV","summary":"Copy the source Tile payload and definedness into the destination.","surface":"tile"}
+// PTO-INSTRUCTION: {"assembly":["TMOV <bundle operands>"],"block":["BSTART.TLSU TMOV, DataType","B.DIM LB0","B.DIM LB1 (optional)","B.DIM LB2 (optional)","B.IOT","BSTOP"],"catalog_indices":[74],"catalog_records":[{"arguments":[{"operand":"destination0"},{"operand":"source0"}],"command_mnemonic":"BSTART.TMOV","contract_status":"reviewed-complete","datr_contract":{"allowed_nonzero_fields":["Layout"],"pad_union":"must-zero"},"disposition":"accepted-direct-operation","effect_contract":"TMOV","family":"TLSU","fault_contract":"ExecuteTileInstruction","function":2,"legality_handler":"TileOperandsLegal_TMOV","name":"TMOV","operands":[{"field":"destination0","role":"destination"},{"field":"source0","role":"source"}],"restart_contract":"CompleteBundleAtWithAcceptedApplicabilityRules","semantic_handler":"TMOV","state_effects":["operand:destination0:destination","operand:source0:source"]}],"classification":["layout-and-rearrangement","layout"],"contract":{"block_composition":["BSTART.TLSU TMOV, DataType","B.DIM LB0","B.DIM LB1 (optional)","B.DIM LB2 (optional)","B.IOT","BSTOP"],"canonical_assembly":["TMOV <bundle operands>"],"defaults":["At BSTART the bundle descriptor begins with zero-valued B.DATR and B.DIM state; omitted optional commands retain those reset values, and an encoded zero is a value rather than absence.","The TileOperandsLegal_TMOV schema determines which B.IOR, B.IOT, B.IOS, B.DATR, and B.DIM bindings are required or optional for TMOV."],"encoding_class":"selector-encoded-block-operation","examples":["BSTART.TLSU TMOV, DataType; B.DIM LB0; B.DIM LB1 (optional); B.DIM LB2 (optional); B.IOT; BSTOP"],"exceptions":["ExecuteTileInstruction supplies the operation fault contract; illegal bundles and reserved selector combinations reject before architectural effects.","CompleteBundleAtWithAcceptedApplicabilityRules supplies restart and completion behavior after an accepted operation."],"field_contracts":{},"field_zero_meanings":{},"legality":["TMOV is selected only by its BSTART carrier and selector/function assignment; it has no standalone opcode.","Before effects, TileOperandsLegal_TMOV validates the complete assembled bundle, operand roles, dimensions, data attributes, and applicability.","B.DATR applicability is exactly [{\"allowed_nonzero_fields\":[\"Layout\"],\"pad_union\":\"must-zero\"}].","The selected DataType is a carrier interpretation. Each non-packed source backing DataType may differ only at the same element width, and the newly allocated destination preserves the source backing DataType; multi-source operations require one common backing DataType.","A Local CUBE_M32 operand backed by FP64, S64 or U64 uses the issue #371 two-CELL-per-column mapping and logical effect coordinates when its operation type is otherwise legal; CUBE_M16 does not admit b64 backing storage.","Function-2 Local CUBE_M32/M16 to Shared ND uses B.DATR Layout M322ND/M162ND with DTYPE_NONE; it copies raw valid coordinates into normalized ND fragments and retains source backing type under carrier-compatible preflight. Function-2 Shared RowMajor ND to Local CUBE_M32/M16 uses ND2M32/ND2M16 under PTO-TMOV-SHARED-ND-TO-CUBE-001."],"memory_effects":["Perform only the global, Local, or Shared data movement named by the mnemonic after complete access, shape, stride, and descriptor validation; a fault produces no partial destination or memory effect."],"operands":[{"field":"destination0","role":"destination"},{"field":"source0","role":"source"}],"ordering":["none"],"standalone_opcode":false,"state_effects":["Copy the source Tile payload and definedness into the destination.","After complete preflight, execute TMOV with the operand bindings listed above; destination definedness changes only as specified by that handler. A reverse ND2M32/ND2M16 form reads valid Shared logical coordinates only, preserves raw bits and backing type, zero-initializes output padding, and commits one Local CUBE destination per participating PE without modifying Shared state.","A Local CUBE-to-Shared ND form normalizes each valid raw source coordinate, then publishes a complete singleton parent or commits an explicit B.ASSEMBLE range through the existing atomic Shared generation."]},"depends_on":["PTO-TILE-MODEL-MEMORY-SHARED-MOVEMENT","PTO-TILE-MODEL-LEGALITY-MEMORY-SCHEMA","PTO-TILE-MODEL-MEMORY-SHARED-MOVEMENT-VALUES","PTO-TILE-MODEL-MEMORY-SHARED-ND-TO-CUBE"],"engine":"TLSU","id":"PTO-TILE-TMOV","mnemonic":"TMOV","summary":"Copy the source Tile payload and definedness into the destination.","surface":"tile"}
 // PTO-REVIEW: {"review_method":"formal-definition-read","outcome":"FORMAL-COMPLETE","reviewed_fields":["assembly","encoding","defaults","operation","state","memory","ordering","faults","reserved"]}
 // NDF-BEGIN: PTO-TMOV-CONTRACT-001
 // ndf: kind=contract level=L1 layer=tile status=accepted
@@ -83,13 +83,10 @@
 // Shared source. No GM access, implicit barrier, latency, or throughput
 // guarantee is introduced.
 // NDF-END: PTO-TMOV-SHARED-ND-TO-CUBE-001
-// DOC-BEGIN: decode
 readonly func TMOVOperation() => TileOperation
 begin
     return TileOperation_TMOV;
 end;
-// DOC-END: decode
-// DOC-BEGIN: operation
 readonly func TMOVHandler() => TileSemanticHandler
 begin
     return TileHandler_TMOV;
@@ -109,4 +106,245 @@ begin
     assert TMOVOperandsLegal(destination, source);
     TMOV(destination, source);
 end;
-// DOC-END: operation
+
+func TMOVLocalToShared(shared_tile_id: SharedTileID, source: TileIndex,
+                       size_code: integer {1..12}, pe_mask: bits(4),
+                       publish: boolean)
+begin
+    if pe_mask == Zeros{4} then return; end;
+    let capacity_bytes = TileSizeCodeBytes(size_code);
+    let shared_tile = SharedTileFromLocal(source, capacity_bytes);
+    if publish && !SharedTileProspectiveFullyInitialized(
+            shared_tile_id, shared_tile, pe_mask) then
+        SetFault(Fault_TileLegality, ReadTPC());
+        return;
+    end;
+    let updated = AtomicUpdateSharedTileWithPublication(
+        shared_tile_id, shared_tile, pe_mask, publish);
+    if !updated then SetFault(Fault_TileLegality, ReadTPC()); end;
+end;
+
+func TMOVSharedToLocal(destination: TileIndex, shared_tile_id: SharedTileID,
+                       shared_tile: TileInfo, pe_mask: bits(4))
+begin
+    if pe_mask == Zeros{4} then return; end;
+    let destination_tile = _Tiles[[destination]];
+    assert destination_tile.capacity_bytes == shared_tile.capacity_bytes;
+    assert destination_tile.rows == shared_tile.rows &&
+           destination_tile.columns == shared_tile.columns &&
+           destination_tile.valid_rows == shared_tile.valid_rows &&
+           destination_tile.valid_columns == shared_tile.valid_columns &&
+           destination_tile.data_type == shared_tile.data_type &&
+           destination_tile.layout == shared_tile.layout;
+    // PE_MASK selects consumer PEs, not payload quarters. Every participating
+    // consumer observes the same complete published parent when no B.SUBVIEW
+    // narrows the source range.
+    for element = 0 to shared_tile.rows * shared_tile.columns - 1
+        looplimit 524288 do
+        _Tiles[[destination]] = TileInfoWithLogicalElement(
+            _Tiles[[destination]], element as PackedTileElementIndex,
+            ReadSharedTileWord(shared_tile_id,
+                element as PackedTileElementIndex));
+    end;
+    _Tiles[[destination]].contents_defined = TRUE;
+    MarkTileValidRegionDefined(destination);
+end;
+
+func TMOVSharedToLocalPerPE(destination: TileIndex,
+                           per_pe_tiles: CorePETileInfos,
+                           pe_mask: bits(4))
+begin
+    if pe_mask == Zeros{4} then return; end;
+    // A real PE request may materialize all peers' eligible descriptors for
+    // preflight, but it writes only its own private Local bank. The contextless
+    // aggregate helper retains its established all-selected batch behavior.
+    var first_pe : integer {0..3} = 0;
+    var last_pe : integer {0..3} = 3;
+    if _CurrentPEContextValid then
+        first_pe = _CurrentMemoryAgent as integer {0..3};
+        last_pe = first_pe;
+    end;
+    for pe = first_pe to last_pe do
+        let agent = pe as MemoryAgentId;
+        if pe_mask[PTOPEMaskBitOfPEIdentity(agent)] == '1' then
+            let source_tile = per_pe_tiles[[agent]];
+            let destination_tile = _Tiles[[destination]];
+            assert source_tile.allocated && source_tile.contents_defined;
+            assert destination_tile.capacity_bytes == source_tile.capacity_bytes;
+            assert destination_tile.rows == source_tile.rows &&
+                   destination_tile.columns == source_tile.columns &&
+                   destination_tile.valid_rows == source_tile.valid_rows &&
+                   destination_tile.valid_columns == source_tile.valid_columns &&
+                   destination_tile.data_type == source_tile.data_type &&
+                   destination_tile.layout == source_tile.layout;
+            for element = 0 to source_tile.rows * source_tile.columns - 1
+                looplimit 524288 do
+                let value = TileReadLogicalElement(source_tile,
+                    element as PackedTileElementIndex);
+                _Tiles[[destination]] = TileInfoWithLogicalElement(
+                    _Tiles[[destination]],
+                    element as PackedTileElementIndex, value);
+            end;
+        end;
+    end;
+    _Tiles[[destination]].contents_defined = pe_mask == '1111';
+    if pe_mask == '1111' then MarkTileValidRegionDefined(destination); end;
+end;
+
+func TMOV(destination: TileIndex, source: TileIndex)
+begin
+    // DOC-BEGIN: decode
+    let source_tile = _Tiles[[source]];
+    assert source_tile.allocated;
+    assert TileShapesMatch(_Tiles[[destination]], source_tile);
+    if _BundleExecutionMask.valid then
+        assert TileElementwiseSourceContentsDefined(source);
+    end;
+    // DOC-END: decode
+
+    // DOC-BEGIN: operation
+    _Tiles[[destination]].payload = source_tile.payload;
+    _Tiles[[destination]].defined_elements = source_tile.defined_elements;
+    _Tiles[[destination]].packed_defined_elements =
+        source_tile.packed_defined_elements;
+    _Tiles[[destination]].defined_valid_elements =
+        source_tile.defined_valid_elements;
+    _Tiles[[destination]].contents_defined = source_tile.contents_defined;
+    if _BundleExecutionMask.valid then
+        var result = _Tiles[[destination]];
+        for row = 0 to result.valid_rows - 1 looplimit 65536 do
+            for column = 0 to result.valid_columns - 1 looplimit 65536 do
+                if !BundleExecutionMaskActiveAt(
+                       result.layout, row as integer {0..65535},
+                       column as integer {0..65535}) then
+                    let element = TileLogicalLinearIndex(result,
+                        row as integer {0..65535},
+                        column as integer {0..65535});
+                    result = TileInfoWithLogicalElementAndDefined(
+                        result, element,
+                        BundleExecutionMaskDestinationValue(
+                            result.layout, row as integer {0..65535},
+                            column as integer {0..65535}, Zeros{PTO_XLEN}),
+                        TRUE);
+                end;
+            end;
+        end;
+        result = TileWithValidRegionDefined(result);
+        _Tiles[[destination]] = result;
+    end;
+    // DOC-END: operation
+end;
+
+func TMOVSharedToLocalToValue(destination: TileOutputValueTarget,
+                              shared_tile_id: SharedTileID,
+                              shared_tile: TileInfo,
+                              pe_mask: bits(4)) => TileInfo
+begin
+    var result = destination.value;
+    if pe_mask == Zeros{4} then return result; end;
+    assert result.capacity_bytes == shared_tile.capacity_bytes;
+    assert result.rows == shared_tile.rows &&
+           result.columns == shared_tile.columns &&
+           result.valid_rows == shared_tile.valid_rows &&
+           result.valid_columns == shared_tile.valid_columns &&
+           result.data_type == shared_tile.data_type &&
+           result.layout == shared_tile.layout;
+    for element = 0 to shared_tile.rows * shared_tile.columns - 1
+        looplimit 524288 do
+        result = TileInfoWithLogicalElement(result,
+            element as PackedTileElementIndex,
+            ReadSharedTileWord(shared_tile_id,
+                element as PackedTileElementIndex));
+    end;
+    result.contents_defined = TRUE;
+    return TileWithValidRegionDefined(result);
+end;
+
+func TMOVSharedToLocalPerPEToValue(
+    destination: TileOutputValueTarget,
+    per_pe_tiles: CorePETileInfos,
+    pe_mask: bits(4)) => TileInfo
+begin
+    var result = destination.value;
+    if pe_mask == Zeros{4} then return result; end;
+    var first_pe : integer {0..3} = 0;
+    var last_pe : integer {0..3} = 3;
+    if _CurrentPEContextValid then
+        first_pe = _CurrentMemoryAgent as integer {0..3};
+        last_pe = first_pe;
+    end;
+    for pe = first_pe to last_pe do
+        let agent = pe as MemoryAgentId;
+        if pe_mask[PTOPEMaskBitOfPEIdentity(agent)] == '1' then
+            let source_tile = per_pe_tiles[[agent]];
+            assert source_tile.allocated && source_tile.contents_defined;
+            assert result.capacity_bytes == source_tile.capacity_bytes;
+            assert result.rows == source_tile.rows &&
+                   result.columns == source_tile.columns &&
+                   result.valid_rows == source_tile.valid_rows &&
+                   result.valid_columns == source_tile.valid_columns &&
+                   result.data_type == source_tile.data_type &&
+                   result.layout == source_tile.layout;
+            for element = 0 to source_tile.rows * source_tile.columns - 1
+                looplimit 524288 do
+                let value = TileReadLogicalElement(source_tile,
+                    element as PackedTileElementIndex);
+                result = TileInfoWithLogicalElement(result,
+                    element as PackedTileElementIndex, value);
+            end;
+        end;
+    end;
+    result.contents_defined = pe_mask == '1111';
+    if pe_mask == '1111' then
+        result = TileWithValidRegionDefined(result);
+    end;
+    return result;
+end;
+
+// Read only selected valid coordinates from a published Shared ND source.
+// Destination padding is deterministic raw zero and remains undefined.
+func TMOVSharedNDToCubeToValue(
+    destination: TileInfo,
+    shared_tile_id: SharedTileID,
+    source_parent: TileInfo,
+    fragment: SharedNDToCubeFragment) => TileInfo
+begin
+    assert fragment.valid && fragment.valid_rows > 0 &&
+           fragment.valid_columns > 0 &&
+           destination.layout == fragment.layout &&
+           destination.data_type == fragment.data_type &&
+           destination.capacity_bytes == fragment.capacity_bytes &&
+           destination.rows == fragment.physical_rows &&
+           destination.columns == fragment.physical_columns &&
+           destination.valid_rows == fragment.valid_rows &&
+           destination.valid_columns == fragment.valid_columns;
+    var result = destination;
+    for row = 0 to result.rows - 1 looplimit 65536 do
+        for column = 0 to result.columns - 1 looplimit 65536 do
+            let element = TileLogicalLinearIndex(result,
+                row as integer {0..65535},
+                column as integer {0..65535});
+            result = TileInfoWithLogicalElementAndDefined(result, element,
+                Zeros{PTO_XLEN}, FALSE);
+        end;
+    end;
+    for row = 0 to fragment.valid_rows - 1 looplimit 65536 do
+        for column = 0 to fragment.valid_columns - 1 looplimit 65536 do
+            let source_element = TileLogicalLinearIndex(source_parent,
+                (fragment.origin_row + row) as integer {0..65535},
+                column as integer {0..65535});
+            assert TileLogicalElementDefined(source_parent, source_element);
+            let value = ReadSharedTileWord(shared_tile_id, source_element);
+            let destination_element = TileLogicalLinearIndex(result,
+                row as integer {0..65535},
+                column as integer {0..65535});
+            result = TileInfoWithLogicalElementAndDefined(result,
+                destination_element, value, TRUE);
+        end;
+    end;
+    result.defined_valid_elements =
+        (fragment.valid_rows * fragment.valid_columns)
+            as integer {0..524288};
+    result.contents_defined = TRUE;
+    return result;
+end;

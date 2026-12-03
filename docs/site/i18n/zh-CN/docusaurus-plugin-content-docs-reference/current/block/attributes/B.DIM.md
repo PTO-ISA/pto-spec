@@ -133,12 +133,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/attributes/B.DIM.asl -->
 ```asl
-readonly func BDIMEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_b_dim_32_1caa1aa2944a) ||
-           (operation == CommandOperation_b_dim_32_27602ab68929) ||
-           (operation == CommandOperation_b_dim_32_4191099a5f4d);
-end;
+    let d = CommandDecodedBundleDimension(instruction, form);
+    let n = UInt(RegSrc);
+    let imm = ZeroExtend{PTO_XLEN}(uimm17);
+    // Shared Decode requires RegSrc in 0..23.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -152,38 +150,8 @@ Header command after BSTART and before the first body instruction. B.DIM and com
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/attributes/B.DIM.asl -->
 ```asl
-type BundleDimensionRegister of enumeration {
-    BundleDimension_LB0,
-    BundleDimension_LB1,
-    BundleDimension_LB2
-};
-
-pure func BundleDimensionIndexOfRegister(reg: BundleDimensionRegister)
-    => BundleDimensionIndex
-begin
-    case reg of
-        when BundleDimension_LB0 => return 0;
-        when BundleDimension_LB1 => return 1;
-        when BundleDimension_LB2 => return 2;
-    end;
-end;
-
-readonly func BDIMHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_SetBundleDimension;
-end;
-
-pure func BDIMHeaderOnly()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func BDIMDuplicateRejects()
-    => boolean
-begin
-    return TRUE;
-end;
+    let sum : bits(PTO_XLEN) = ReadReg5(n as Reg5Selector) + imm;
+    SetBundleDimension(d as BundleDimensionIndex, ZeroExtend{PTO_XLEN}(sum[15:0]));
 ```
 <!-- GENERATED-ASL-END: operation -->
 

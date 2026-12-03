@@ -134,10 +134,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/HL.SHI.asl -->
 ```asl
-readonly func HLSHIOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_SHI;
-end;
+    let s = UInt(SrcD);
+    let n = UInt(SrcR);
+    let offset = LSL(SignExtend{PTO_XLEN}(simm22), 1);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -145,53 +144,15 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/HL.SHI.asl -->
 ```asl
-readonly func HLSHIHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarStore;
-end;
+    let base = Reg5(n);
+    let address = base + offset;
+    let value = Reg5(s);
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func HLSHIAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_Store;
-end;
+    let (ok, access) = ProbeMem(address, 2, 2, TRUE, request);
+    if !ok then return; end;
 
-pure func HLSHIAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Immediate;
-end;
-
-pure func HLSHIAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 2;
-end;
-
-pure func HLSHIAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 1;
-end;
-
-pure func HLSHIAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_None;
-end;
-
-pure func HLSHIAGUSignedLoad()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func HLSHIAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    MemWrite(access, value);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -13,13 +13,10 @@
 // non-packed carrier; numeric validation MUST use the selected DataType.
 // Omitted B.DATR or Layout=NORM MUST select RowMajor; Layout 29 MUST select CUBE_M32 and Layout 31 MUST select CUBE_M16. All numeric Local operands MUST use the selected layout; CUBE_N8, Shared and mixed layouts remain illegal.
 // NDF-END: PTO-TABS-CONTRACT-001
-// DOC-BEGIN: decode
 readonly func TABSOperation() => TileOperation
 begin
     return TileOperation_TABS;
 end;
-// DOC-END: decode
-// DOC-BEGIN: operation
 pure func TABSDataTypeLegal(
     data_type: TileDataType) => boolean
 begin
@@ -52,10 +49,52 @@ begin
     return TileHandler_ExecuteTileUnary;
 end;
 
-func ExecuteTABS(
-    destination: TileIndex,
-    source: TileIndex)
+func ExecuteTABSToValue(target: TileOutputValueTarget, source: TileIndex)
+    => TileInfo
 begin
-    ExecuteTileUnary(TileUnary_ABS, destination, source);
+    // DOC-BEGIN: decode
+    // Shared dispatch has checked the closed bundle and prepared the target.
+    let input = _Tiles[[source]];
+    let destination = target.value;
+    let data_type = destination.data_type;
+    assert input.allocated;
+    assert TileCarrierWidthCompatible(input.data_type, data_type);
+    let rows = input.valid_rows;
+    let columns = input.valid_columns;
+    // DOC-END: decode
+
+    // DOC-BEGIN: operation
+    var result = destination;
+    var flags = Zeros{5};
+    for row = 0 to rows - 1 looplimit 65536 do
+        for column = 0 to columns - 1 looplimit 65536 do
+            let r = row as integer {0..65535};
+            let c = column as integer {0..65535};
+            let element = TileLogicalLinearIndex(input, r, c);
+            if BundleExecutionMaskActiveAt(input.layout, r, c) then
+                let x = TileReadLogicalElement(input, element);
+                let (value, invalid) = TileFixedUnaryValue(TileUnary_ABS, data_type, x);
+                result = TileInfoWithLogicalElement(result, element, value);
+                if invalid then flags = flags OR (Zeros{5} + 1); end;
+            else
+                let value = BundleExecutionMaskDestinationValue(input.layout, r, c, Zeros{PTO_XLEN});
+                result = TileInfoWithLogicalElement(result, element, value);
+            end;
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, CurrentBundlePadValue());
+    ScalarFPRecordFlags(flags);
+    return result;
+    // DOC-END: operation
 end;
-// DOC-END: operation
+
+func ExecuteTABS(destination: TileIndex, source: TileIndex)
+begin
+    assert TABSOperandsLegal(destination, source);
+    let target = TileOutputValueTarget {
+        destination = destination,
+        value = _Tiles[[destination]]
+    };
+    _Tiles[[destination]] = ExecuteTABSToValue(target, source);
+end;

@@ -112,10 +112,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/C.MOVI.asl -->
 ```asl
-readonly func CMOVIOperation() => ScalarOperation
-begin
-    return ScalarOperation_C_MOVI;
-end;
+    let d = UInt(RegDst);
+    let immediate = SignExtend{PTO_XLEN}(simm5);
+    // Shared decode excludes RegDst 10, which selects C.SETRET.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -123,18 +122,7 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/C.MOVI.asl -->
 ```asl
-readonly func CMOVIHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_MoveScalarValue;
-end;
-
-pure func CMOVIResult(
-    encoded_immediate: bits(5))
-    => Word
-begin
-    let immediate = SignExtend{PTO_XLEN}(encoded_immediate);
-    return MoveScalarValue(immediate);
-end;
+    Reg5(d) = immediate;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

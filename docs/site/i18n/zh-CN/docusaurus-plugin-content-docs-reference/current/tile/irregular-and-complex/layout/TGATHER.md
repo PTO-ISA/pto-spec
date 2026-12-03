@@ -111,10 +111,14 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/irregular-and-complex/layout/TGATHER.asl -->
 ```asl
-readonly func TGATHEROperation() => TileOperation
-begin
-    return TileOperation_TGATHER;
-end;
+    let zero_packed_tile_elements = ZeroPackedTileDefinedElements();
+    let source_tile = _Tiles[[source]];
+    let index_tile = _Tiles[[indices]];
+    var result = destination.value;
+    result.contents_defined = FALSE;
+    result.defined_elements = Zeros{PTO_MODEL_TILE_ELEMENTS};
+    result.defined_valid_elements = 0;
+    result.packed_defined_elements = zero_packed_tile_elements;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -134,30 +138,42 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/irregular-and-complex/layout/TGATHER.asl -->
 ```asl
-readonly func TGATHEROperandsLegal(
-    destination: TileIndex,
-    source: TileIndex,
-    indices: TileIndex) => boolean
-begin
-    return TileOperandsLegal_TGATHER(destination, source, indices);
-end;
-
-readonly func TGATHERHandler() => TileSemanticHandler
-begin
-    return TileHandler_TGATHER;
-end;
-
-func ExecuteTGATHER(
-    destination: TileIndex,
-    source: TileIndex,
-    indices: TileIndex)
-begin
-    assert TGATHEROperandsLegal(
-        destination,
-        source,
-        indices);
-    TGATHER(destination, source, indices);
-end;
+    for row = 0 to result.valid_rows - 1 looplimit 65536 do
+        for column = 0 to result.valid_columns - 1 looplimit 65536 do
+            let destination_element = TileLogicalLinearIndex(
+                result,
+                row as integer {0..65535},
+                column as integer {0..65535});
+            if BundleExecutionMaskActiveAt(
+                   result.layout, row as integer {0..65535},
+                   column as integer {0..65535}) then
+                let index_element = TileLogicalLinearIndex(
+                    index_tile, row as integer {0..65535},
+                    column as integer {0..65535});
+                let source_row = TileIndexedRowValue(
+                    TileReadLogicalElement(index_tile, index_element),
+                    index_tile.data_type);
+                let source_element = TileLogicalLinearIndex(
+                    source_tile, source_row as integer {0..65535},
+                    column as integer {0..65535});
+                result = TileInfoWithLogicalElementAndDefined(
+                    result, destination_element,
+                    TileReadLogicalElement(source_tile, source_element), TRUE);
+            else
+                result = TileInfoWithLogicalElementAndDefined(
+                    result, destination_element,
+                    BundleExecutionMaskDestinationValue(
+                        result.layout, row as integer {0..65535},
+                        column as integer {0..65535}, Zeros{PTO_XLEN}), TRUE);
+            end;
+        end;
+    end;
+    result.defined_valid_elements =
+        (result.valid_rows * result.valid_columns)
+            as integer {0..524288};
+    result.contents_defined = TRUE;
+    result = TileWithPadding(result, TilePad_Null);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

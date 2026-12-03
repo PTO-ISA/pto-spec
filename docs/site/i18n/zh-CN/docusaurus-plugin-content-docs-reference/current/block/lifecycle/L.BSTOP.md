@@ -99,10 +99,7 @@ This instruction has no explicit operand fields.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/lifecycle/L.BSTOP.asl -->
 ```asl
-readonly func LBSTOPEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_l_bstop_64_94c7f0a5e8b3);
-end;
+    let bytes = 8;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -110,22 +107,8 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/lifecycle/L.BSTOP.asl -->
 ```asl
-readonly func LBSTOPHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteBundleStop;
-end;
-
-pure func LBSTOPCommitsActiveBundle()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func LBSTOPClearsHeaderState()
-    => boolean
-begin
-    return TRUE;
-end;
+    let continuation = ReadTPC() + (Zeros{PTO_XLEN} + bytes);
+    return CompleteBundleAt(continuation);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

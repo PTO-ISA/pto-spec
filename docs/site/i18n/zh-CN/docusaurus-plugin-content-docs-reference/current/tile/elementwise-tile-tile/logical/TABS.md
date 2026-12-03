@@ -111,10 +111,14 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/elementwise-tile-tile/logical/TABS.asl -->
 ```asl
-readonly func TABSOperation() => TileOperation
-begin
-    return TileOperation_TABS;
-end;
+    // Shared dispatch has checked the closed bundle and prepared the target.
+    let input = _Tiles[[source]];
+    let destination = target.value;
+    let data_type = destination.data_type;
+    assert input.allocated;
+    assert TileCarrierWidthCompatible(input.data_type, data_type);
+    let rows = input.valid_rows;
+    let columns = input.valid_columns;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -134,44 +138,28 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/elementwise-tile-tile/logical/TABS.asl -->
 ```asl
-pure func TABSDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileVecArithmeticDataTypeSupported(data_type);
-end;
-
-readonly func TABSOperandsLegal(
-    destination: TileIndex,
-    source: TileIndex) => boolean
-begin
-    return TileOperandsLegal_ExecuteTileUnary(
-        TileUnary_ABS,
-        destination,
-        source);
-end;
-
-pure func TABSValue(
-    data_type: TileDataType,
-    source: Word) => Word
-begin
-    let (result, -) = TileFixedUnaryValue(
-        TileUnary_ABS,
-        data_type,
-        source);
+    var result = destination;
+    var flags = Zeros{5};
+    for row = 0 to rows - 1 looplimit 65536 do
+        for column = 0 to columns - 1 looplimit 65536 do
+            let r = row as integer {0..65535};
+            let c = column as integer {0..65535};
+            let element = TileLogicalLinearIndex(input, r, c);
+            if BundleExecutionMaskActiveAt(input.layout, r, c) then
+                let x = TileReadLogicalElement(input, element);
+                let (value, invalid) = TileFixedUnaryValue(TileUnary_ABS, data_type, x);
+                result = TileInfoWithLogicalElement(result, element, value);
+                if invalid then flags = flags OR (Zeros{5} + 1); end;
+            else
+                let value = BundleExecutionMaskDestinationValue(input.layout, r, c, Zeros{PTO_XLEN});
+                result = TileInfoWithLogicalElement(result, element, value);
+            end;
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, CurrentBundlePadValue());
+    ScalarFPRecordFlags(flags);
     return result;
-end;
-
-readonly func TABSHandler() => TileSemanticHandler
-begin
-    return TileHandler_ExecuteTileUnary;
-end;
-
-func ExecuteTABS(
-    destination: TileIndex,
-    source: TileIndex)
-begin
-    ExecuteTileUnary(TileUnary_ABS, destination, source);
-end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

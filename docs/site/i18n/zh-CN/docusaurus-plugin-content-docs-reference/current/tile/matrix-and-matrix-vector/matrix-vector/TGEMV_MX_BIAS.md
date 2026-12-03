@@ -142,11 +142,9 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/matrix-and-matrix-vector/matrix-vector/TGEMV_MX_BIAS.asl -->
 ```asl
-readonly func TGEMVMXBIASOperation()
-    => TileOperation
-begin
-    return TileOperation_TGEMV_MX_BIAS;
-end;
+    let accumulate = FALSE;
+    let accumulator = destination;
+    assert _Tiles[[left_vector]].valid_rows == 1;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -169,40 +167,10 @@ BSTOP or the next BSTART completion boundary
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/matrix-and-matrix-vector/matrix-vector/TGEMV_MX_BIAS.asl -->
 ```asl
-readonly func TGEMVMXBIASCubeFunction()
-    => integer {0..31}
-begin
-    return 21;
-end;
-
-readonly func TGEMVMXBIASSharedOperandsAllowed()
-    => boolean
-begin
-    return FALSE;
-end;
-
-readonly func TGEMVMXBIASOperandsLegal(
-    destination: TileIndex,
-    left_vector: TileIndex,
-    row_scale: TileIndex,
-    right_matrix: TileIndex,
-    column_scale: TileIndex,
-    bias: TileIndex) => boolean
-begin
-    return TileOperandsLegal_TGEMV_MX_BIAS(
-        destination,
-        left_vector,
-        row_scale,
-        right_matrix,
-        column_scale,
-        bias);
-end;
-
-readonly func TGEMVMXBIASHandler()
-    => TileSemanticHandler
-begin
-    return TileHandler_TGEMV_MX_BIAS;
-end;
+    let product = MatrixMXProductResult(destination, accumulator,
+        left_vector, left_scale, right_matrix, right_scale, accumulate);
+    let result = MatrixBiasResult(product, bias, TileDataType_FP32);
+    CommitMatrixResult(destination, result, TileDataType_FP32);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

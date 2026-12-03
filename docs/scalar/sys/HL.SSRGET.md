@@ -103,11 +103,8 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/HL.SSRGET.asl -->
 ```asl
-readonly func HLSSRGETOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_HL_SSRGET;
-end;
+    let address = SSR_ID;
+    let d = UInt(RegDst);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -121,35 +118,10 @@ HL.SSRGET executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/HL.SSRGET.asl -->
 ```asl
-readonly func HLSSRGETHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteSystemRegisterGet;
-end;
-
-pure func HLSSRGETRequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func HLSSRGETSystemTransferKind()
-    => bits(2)
-begin
-    return '00';
-end;
-
-pure func HLSSRGETSystemAddressWidth()
-    => integer {5,12,24}
-begin
-    return 24;
-end;
-
-pure func HLSSRGETPushesTemporaryT()
-    => boolean
-begin
-    return FALSE;
-end;
+    let value = ReadSystemRegisterAddress(address);
+    if _LastFault == Fault_None && !_ScalarExecutionBlocked then
+        Reg5(d) = value;
+    end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

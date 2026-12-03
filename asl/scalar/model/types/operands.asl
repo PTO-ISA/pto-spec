@@ -75,6 +75,22 @@ begin
     // are the encoded ->u and ->t queue-push destinations respectively.
 end;
 
+pure func ToWord(value: integer) => Word
+begin
+    return Zeros{PTO_XLEN} + value;
+end;
+
+accessor Reg5(selector: integer {0..31}) <=> value: Word
+begin
+    readonly getter
+        return ReadReg5(selector as Reg5Selector);
+    end;
+
+    setter
+        WriteReg5(selector as Reg5Selector, value);
+    end;
+end;
+
 func WriteCompressedTResult(value: Word)
 begin
     PushTemporaryQueue(TRUE, value);

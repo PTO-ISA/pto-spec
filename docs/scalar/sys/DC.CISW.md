@@ -102,11 +102,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/DC.CISW.asl -->
 ```asl
-readonly func DCCISWOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_DC_CISW;
-end;
+    let n = UInt(SrcL);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -120,35 +116,10 @@ DC.CISW executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/DC.CISW.asl -->
 ```asl
-readonly func DCCISWHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteMaintenance;
-end;
+    let operand = Reg5(n);
 
-pure func DCCISWRequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func DCCISWMaintenanceOperation()
-    => MaintenanceOperation
-begin
-    return Maintenance_DC_CISW;
-end;
-
-pure func DCCISWMaintenanceUsesOperand()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func DCCISWMaintenanceRequiresRootRing()
-    => boolean
-begin
-    return FALSE;
-end;
+    _DataCacheEpoch = _DataCacheEpoch + 1;
+    RecordMaintenance(Maintenance_DC_CISW, operand);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

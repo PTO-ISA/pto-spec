@@ -17,10 +17,5 @@ begin
     assert ReadTemporaryQueue(TRUE, 0) == Zeros{PTO_XLEN} + 1;
     assert ReadTemporaryQueue(FALSE, 0) == Zeros{PTO_XLEN} + 0x0000000080000001;
     assert ReadTemporaryQueue(FALSE, 1) == Zeros{PTO_XLEN} + 1;
-    assert ADDResult(
-        Zeros{PTO_XLEN} + 1,
-        Zeros{PTO_XLEN} + 1,
-        '11',
-        31) == Zeros{PTO_XLEN} + 0x0000000080000001;
     return 0;
 end;

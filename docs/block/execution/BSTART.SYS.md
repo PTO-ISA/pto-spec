@@ -113,10 +113,8 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/execution/BSTART.SYS.asl -->
 ```asl
-readonly func BSTARTSYSEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_bstart_sys_32_762d9d84a6d8);
-end;
+    // Shared decode enforces the fixed system fallthrough form.
+    let bytes = length_bits DIV 8;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -131,22 +129,11 @@ SYS has no candidate transfer: BPCN, TYPE, and TAKEN are inapplicable and cannot
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/execution/BSTART.SYS.asl -->
 ```asl
-readonly func BSTARTSYSHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteBundleStart;
-end;
-
-readonly func BSTARTSYSBundleKind()
-    => BundleKind
-begin
-    return BundleKind_System;
-end;
-
-pure func BSTARTSYSStartsBundle()
-    => boolean
-begin
-    return TRUE;
-end;
+    let start = ReadTPC();
+    let next = start + (Zeros{PTO_XLEN} + bytes);
+    // Opening a System bundle keeps its BARG non-selecting.
+    return OpenBundleAfterPredecessor(rules, instruction, descriptor,
+        BundleKind_System, BundleTransfer_Fallthrough, start, next, next, next);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

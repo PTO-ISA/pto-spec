@@ -137,10 +137,13 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/HL.LHU.PO.asl -->
 ```asl
-readonly func HLLHUPOOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_LHU_PO;
-end;
+    let d = UInt(RegDst0);
+    let wb = UInt(RegDst1);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let modifier = SrcRType;
+    let shift = UInt(shamt);
+    // Shared Decode rejects modifier '11'.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -148,53 +151,23 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/HL.LHU.PO.asl -->
 ```asl
-readonly func HLLHUPOHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarLoad;
-end;
+    let base = Reg5(n);
+    let right = Reg5(m);
+    var offset = right;
+    case modifier of
+        when '00' => offset = right;
+        when '01' => offset = SignExtend{PTO_XLEN}(right[31:0]);
+        when '10' => offset = ZeroExtend{PTO_XLEN}(right[31:0]);
+    end;
+    let updated = base + LSL(offset, shift);
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func HLLHUPOAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_Load;
-end;
+    let (ok, access) = ProbeMem(base, 2, 2, FALSE, request);
+    if !ok then return; end;
 
-pure func HLLHUPOAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Register;
-end;
-
-pure func HLLHUPOAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 2;
-end;
-
-pure func HLLHUPOAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 0;
-end;
-
-pure func HLLHUPOAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_PostIndex;
-end;
-
-pure func HLLHUPOAGUSignedLoad()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func HLLHUPOAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    let value = MemRead(access);
+    Reg5(d) = ZeroExtend{PTO_XLEN}(value[15:0]);
+    Reg5(wb) = updated;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

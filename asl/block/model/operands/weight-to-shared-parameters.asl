@@ -1,4 +1,4 @@
-// PTO-UNIT: {"id":"PTO-BLOCK-MODEL-OPERANDS-WEIGHT-PARAMETERS","surface":"block","classification":["model","operands","weight-to-shared-parameters"],"depends_on":["PTO-BLOCK-B-IOR","PTO-ARCH-DATA-TYPES-TILE-DATA-TYPES"]}
+// PTO-UNIT: {"id":"PTO-BLOCK-MODEL-OPERANDS-WEIGHT-PARAMETERS","surface":"block","classification":["model","operands","weight-to-shared-parameters"],"depends_on":["PTO-ARCH-DATA-TYPES-TILE-DATA-TYPES"]}
 // NDF-BEGIN: PTO-BSTART-TLOAD-WEIGHT-SOURCE-001
 // ndf: kind=contract level=L1 layer=block status=accepted
 // Weight-mode TLOAD has exactly one three-source B.IOR record: GMBase,

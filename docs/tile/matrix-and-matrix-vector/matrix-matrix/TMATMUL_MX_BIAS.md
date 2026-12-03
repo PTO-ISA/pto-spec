@@ -146,11 +146,8 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/matrix-and-matrix-vector/matrix-matrix/TMATMUL_MX_BIAS.asl -->
 ```asl
-readonly func TMATMULMXBIASOperation()
-    => TileOperation
-begin
-    return TileOperation_TMATMUL_MX_BIAS;
-end;
+    let accumulate = FALSE;
+    let accumulator = destination;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -174,40 +171,10 @@ BSTOP or the next BSTART completion boundary
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/matrix-and-matrix-vector/matrix-matrix/TMATMUL_MX_BIAS.asl -->
 ```asl
-readonly func TMATMULMXBIASCubeFunction()
-    => integer {0..31}
-begin
-    return 5;
-end;
-
-readonly func TMATMULMXBIASSharedOperandsAllowed()
-    => boolean
-begin
-    return TRUE;
-end;
-
-readonly func TMATMULMXBIASOperandsLegal(
-    destination: TileIndex,
-    left: TileIndex,
-    row_scale: TileIndex,
-    right: TileIndex,
-    column_scale: TileIndex,
-    bias: TileIndex) => boolean
-begin
-    return TileOperandsLegal_TMATMUL_MX_BIAS(
-        destination,
-        left,
-        row_scale,
-        right,
-        column_scale,
-        bias);
-end;
-
-readonly func TMATMULMXBIASHandler()
-    => TileSemanticHandler
-begin
-    return TileHandler_TMATMUL_MX_BIAS;
-end;
+    let product = MatrixMXProductResult(destination, accumulator,
+        left, left_scale, right, right_scale, accumulate);
+    let result = MatrixBiasResult(product, bias, TileDataType_FP32);
+    CommitMatrixResult(destination, result, TileDataType_FP32);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -114,11 +114,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/fsu/FABS.asl -->
 ```asl
-readonly func FABSOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_FABS;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let single = SrcType == '01';
+    // Shared Decode admits SrcType '00' and '01'.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -126,48 +125,14 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/fsu/FABS.asl -->
 ```asl
-readonly func FABSHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_FloatingUnary;
-end;
-
-pure func FABSSourceTypeLegal(encoded: bits(2))
-    => boolean
-begin
-    return encoded == '00' || encoded == '01';
-end;
-
-pure func DecodeFABSSourceCarrier(encoded: bits(2))
-    => bits(5)
-begin
-    assert FABSSourceTypeLegal(encoded);
-    return ScalarFPSourceTypeCode(encoded);
-end;
-
-pure func FABSSourceArity()
-    => integer {1..3}
-begin
-    return 1;
-end;
-
-pure func FABSUsesProfileFlags()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func FABSUsesActiveRounding()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func FABSUnaryOperation()
-    => FloatingUnaryOperation
-begin
-    return FloatingUnary_ABS;
-end;
+    var result: bits(PTO_XLEN) = Reg5(n);
+    if single then
+        result[63:32] = Zeros{32};
+        result[31] = '0';
+    else
+        result[63] = '0';
+    end;
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

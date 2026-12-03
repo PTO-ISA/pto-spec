@@ -15,7 +15,5 @@ begin
     assert execution == ScalarExecution_Executed;
     assert ReadGPR(3) == Zeros{PTO_XLEN} - 2;
     assert ReadGPR(4) == Ones{PTO_XLEN};
-    assert HLDIVQuotient(dividend, divisor) == Zeros{PTO_XLEN} - 2;
-    assert HLDIVRemainder(dividend, divisor) == Ones{PTO_XLEN};
     return 0;
 end;

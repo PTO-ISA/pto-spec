@@ -26,8 +26,6 @@ begin
     assert !_ReservationValid;
     assert _MemoryEventCount == 0;
     assert ReadTPC() == Zeros{PTO_XLEN} + 0x84;
-    assert SCHMissStatus() == Zeros{PTO_XLEN} + 1;
-    assert SCHMissIsProbeFree();
 end;
 
 func main() => integer

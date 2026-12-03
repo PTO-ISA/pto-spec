@@ -12,8 +12,5 @@ begin
     assert status == ScalarExecution_Executed;
     assert ReadGPR(1) == '1111111111111111111111111111111111111111111111111111100100100011';
     assert ReadTPC() == Zeros{PTO_XLEN} + 0x44;
-    assert ORIWImmediateWidth() == 12;
-    assert ORIWImmediateIsSigned();
-    assert ORIWIsWordOperation();
     return 0;
 end;

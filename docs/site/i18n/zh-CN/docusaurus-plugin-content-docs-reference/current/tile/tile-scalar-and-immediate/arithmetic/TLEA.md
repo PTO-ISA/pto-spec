@@ -154,10 +154,7 @@ Selects one absolute architectural GPR for B.IOR input or output binding.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/tile-scalar-and-immediate/arithmetic/TLEA.asl -->
 ```asl
-readonly func TLEAOperation() => TileOperation
-begin
-    return TileOperation_TLEA;
-end;
+    let source_tile = _Tiles[[source]];
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -178,23 +175,38 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/tile-scalar-and-immediate/arithmetic/TLEA.asl -->
 ```asl
-pure func TLEADataTypeLegal(data_type: TileDataType)
-    => boolean
-begin
-    return TileLEAIndexDataTypeLegal(data_type);
-end;
+    var result = destination.value;
 
-readonly func TLEAHandler() => TileSemanticHandler
-begin
-    return TileHandler_TLEA;
-end;
+    // Snapshot the complete source record before constructing the result.
+    // This gives direct S64/U64 destination aliases read-old/write-new behavior.
+    for row = 0 to source_tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to source_tile.valid_columns - 1 looplimit 65536 do
+            let destination_element = TileLogicalLinearIndex(
+                result, row as integer {0..65535},
+                column as integer {0..65535});
+            var value = Zeros{PTO_XLEN};
+            if BundleExecutionMaskActiveAt(
+                   source_tile.layout, row as integer {0..65535},
+                   column as integer {0..65535}) then
+                let source_element = TileLogicalLinearIndex(
+                    source_tile, row as integer {0..65535},
+                    column as integer {0..65535});
+                value = TileLEAByteOffset(
+                    TileReadLogicalElement(source_tile, source_element),
+                    source_tile.data_type, element_bits);
+            else
+                value = BundleExecutionMaskDestinationValue(
+                    result.layout, row as integer {0..65535},
+                    column as integer {0..65535}, Zeros{PTO_XLEN});
+            end;
+            result = TileInfoWithLogicalElement(
+                result, destination_element, value);
+        end;
+    end;
 
-func ExecuteTLEA(
-    destination: TileIndex, source: TileIndex, element_bits: Word)
-begin
-    assert TileOperandsLegal_TLEA(destination, source, element_bits);
-    TLEA(destination, source, element_bits);
-end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, CurrentBundlePadValue());
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

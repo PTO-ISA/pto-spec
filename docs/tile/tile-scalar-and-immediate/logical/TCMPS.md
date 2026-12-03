@@ -198,16 +198,7 @@ Selects one absolute architectural GPR for B.IOR input or output binding.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/tile-scalar-and-immediate/logical/TCMPS.asl -->
 ```asl
-readonly func TCMPSOperation() => TileOperation
-begin
-    return TileOperation_TCMPS;
-end;
-
-pure func TCMPSComparisonCodeLegal(
-    comparison_code: bits(3)) => boolean
-begin
-    return UInt(comparison_code) <= 5;
-end;
+    let source_tile = _Tiles[[source]];
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -228,47 +219,30 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/tile-scalar-and-immediate/logical/TCMPS.asl -->
 ```asl
-pure func TCMPSDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileCompareDataTypeSupported(data_type);
-end;
-
-readonly func TCMPSOperandsLegal(
-    destination: TileIndex,
-    source: TileIndex,
-    scalar: Word,
-    comparison: TileComparison) => boolean
-begin
-    return TileOperandsLegal_ExecuteTileCompareScalar(
-        destination,
-        source,
-        scalar,
-        comparison);
-end;
-
-readonly func TCMPSHandler() => TileSemanticHandler
-begin
-    return TileHandler_ExecuteTileCompareScalar;
-end;
-
-func ExecuteTCMPS(
-    destination: TileIndex,
-    source: TileIndex,
-    scalar: Word,
-    comparison: TileComparison)
-begin
-    assert TCMPSOperandsLegal(
-        destination,
-        source,
-        scalar,
-        comparison);
-    ExecuteTileCompareScalar(
-        destination,
-        source,
-        scalar,
-        comparison);
-end;
+    if TileLayoutIsCube(source_tile.layout) then
+        return ExecuteTileCompareCellScalarAsToValue(
+            destination, source, scalar, comparison, operation_type);
+    end;
+    var result = destination.value;
+    let normalized_scalar = TileRawElementValue(scalar, operation_type);
+    var flags = Zeros{5};
+    for row = 0 to source_tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to source_tile.valid_columns - 1 looplimit 65536 do
+            let element = TileLogicalLinearIndex(source_tile,
+                row as integer {0..65535}, column as integer {0..65535});
+            let (predicate, element_flags) = TileCompareElement(
+                comparison, operation_type,
+                TileReadLogicalElement(source_tile, element),
+                normalized_scalar);
+            result = TileInfoWithPredicateBit(result,
+                row as integer {0..65535}, column as integer {0..65535},
+                predicate);
+            flags = flags OR element_flags;
+        end;
+    end;
+    result = PredicateTileWithPadding(result, CurrentBundlePadValue());
+    RecordNumericStatusFlags(flags);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

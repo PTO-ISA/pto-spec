@@ -21,13 +21,10 @@
 // The same-type FP64 pair MUST apply the existing subtraction then EXP
 // operation and numeric-status policy; mixed FP64 pairs remain unassigned.
 // NDF-END: PTO-TEXPDIF-CONTRACT-001
-// DOC-BEGIN: decode
 readonly func TEXPDIFOperation() => TileOperation
 begin
     return TileOperation_TEXPDIF;
 end;
-// DOC-END: decode
-// DOC-BEGIN: operation
 pure func TEXPDIFDataTypeLegal(
     source_operation_type: TileDataType,
     destination_type: TileDataType) => boolean
@@ -57,4 +54,78 @@ func ExecuteTEXPDIF(
 begin
     ExecuteTileExpdif(destination, source0, source1);
 end;
-// DOC-END: operation
+
+func ExecuteTileExpdifToValue(
+    destination: TileOutputValueTarget,
+    source0: TileIndex,
+    source1: TileIndex) => TileInfo
+begin
+    // DOC-BEGIN: decode
+    let (operation_type_valid, operation_type) =
+        TileExpdifSourceOperationType(source0);
+    assert operation_type_valid;
+    let left_tile = _Tiles[[source0]];
+    let right_tile = _Tiles[[source1]];
+    // DOC-END: decode
+
+    // DOC-BEGIN: operation
+    var result_tile = destination.value;
+    var accumulated_flags = Zeros{5};
+
+    // Capture both complete source records before constructing any result.
+    // The destination may name either old source in the rename model.
+    for row = 0 to result_tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to result_tile.valid_columns - 1 looplimit 65536 do
+            let destination_element = TileLogicalLinearIndex(
+                result_tile,
+                row as integer {0..65535},
+                column as integer {0..65535});
+            if BundleExecutionMaskActiveAt(
+                   result_tile.layout, row as integer {0..65535},
+                   column as integer {0..65535}) then
+                let left_element = TileLogicalLinearIndex(
+                    left_tile,
+                    row as integer {0..65535},
+                    column as integer {0..65535});
+                let right_element = TileLogicalLinearIndex(
+                    right_tile,
+                    row as integer {0..65535},
+                    column as integer {0..65535});
+                let (value, element_flags) = TileExpdifValueWithTypesAndFlags(
+                    operation_type,
+                    result_tile.data_type,
+                    TileReadLogicalElement(left_tile, left_element),
+                    TileReadLogicalElement(right_tile, right_element));
+                result_tile = TileInfoWithLogicalElement(
+                    result_tile, destination_element, value);
+                accumulated_flags = accumulated_flags OR element_flags;
+            else
+                let value = BundleExecutionMaskDestinationValue(
+                    result_tile.layout, row as integer {0..65535},
+                    column as integer {0..65535}, Zeros{PTO_XLEN});
+                result_tile = TileInfoWithLogicalElement(
+                    result_tile, destination_element, value);
+            end;
+        end;
+    end;
+
+    result_tile = TileWithValidRegionDefined(result_tile);
+    result_tile = TileWithPadding(result_tile, CurrentBundlePadValue());
+    RecordNumericStatusFlags(accumulated_flags);
+    return result_tile;
+    // DOC-END: operation
+end;
+
+func ExecuteTileExpdif(
+    destination: TileIndex,
+    source0: TileIndex,
+    source1: TileIndex)
+begin
+    assert TileOperandsLegal_ExecuteTileExpdif(destination, source0, source1);
+    let target = TileOutputValueTarget {
+        destination = destination,
+        value = _Tiles[[destination]]
+    };
+    _Tiles[[destination]] = ExecuteTileExpdifToValue(
+        target, source0, source1);
+end;

@@ -48,7 +48,7 @@ An indexed gather with an address input and a range descriptor consumes three GP
 
 <!-- GENERATED-ASL-BEGIN: unit source=asl/block/model/dispatch/bundle-gpr-input-count.asl -->
 ```asl
-// PTO-UNIT: {"classification":["model","dispatch","bundle-gpr-input-count"],"depends_on":["PTO-BLOCK-B-FPATR","PTO-BLOCK-MODEL-DISPATCH-INDEXED-TLSU-RANGE-SCHEMA","PTO-BLOCK-MODEL-STATE-CONTROL-STATE","PTO-BLOCK-MODEL-STATE-TYPES","PTO-TILE-MODEL-EXECUTION-PREDICATE-CARRIERS","PTO-TILE-MODEL-STATE-TYPES"],"id":"PTO-BLOCK-MODEL-DISPATCH-BUNDLE-GPR-INPUT-COUNT","surface":"block"}
+// PTO-UNIT: {"classification":["model","dispatch","bundle-gpr-input-count"],"depends_on":["PTO-BLOCK-MODEL-DISPATCH-INDEXED-TLSU-RANGE-SCHEMA","PTO-BLOCK-MODEL-STATE-CONTROL-STATE","PTO-BLOCK-MODEL-STATE-TYPES","PTO-TILE-MODEL-EXECUTION-PREDICATE-CARRIERS","PTO-TILE-MODEL-STATE-TYPES"],"id":"PTO-BLOCK-MODEL-DISPATCH-BUNDLE-GPR-INPUT-COUNT","surface":"block"}
 // Complete-bundle GPR inputs pack present address, scalar0, diagonal, and flag0 operands densely.
 readonly func BundleOperationGPRInputCount(
     operation: integer {0..PTO_TILE_OPERATION_COUNT-1}) => integer {0..7}

@@ -113,10 +113,7 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/memory-and-data-movement/pe-movement/GMOV.asl -->
 ```asl
-readonly func GMOVOperation() => TileOperation
-begin
-    return TileOperation_GMOV;
-end;
+    var result = destination.value;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -134,28 +131,14 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/memory-and-data-movement/pe-movement/GMOV.asl -->
 ```asl
-pure func GMOVDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileCarrierOrPackedBaselineDataTypeSupported(data_type);
-end;
-
-readonly func GMOVHandler() => TileSemanticHandler
-begin
-    return TileHandler_GMOV;
-end;
-
-pure func GMOVRequiresCoreFourReadiness()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func GMOVPartialMaskWritesSelectedPEs()
-    => boolean
-begin
-    return TRUE;
-end;
+    result.payload = source_tile.payload;
+    result.defined_elements = source_tile.defined_elements;
+    result.packed_defined_elements =
+        source_tile.packed_defined_elements;
+    result.defined_valid_elements =
+        source_tile.defined_valid_elements;
+    result.contents_defined = source_tile.contents_defined;
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

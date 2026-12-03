@@ -17,6 +17,7 @@ export interface ManualAslFunctionRegion {
   symbol: string;
   phase: ManualAslPhase;
   role: 'owner' | 'shared';
+  sourceKind?: 'body';
   label: ManualAslText;
   purpose: ManualAslText;
   sourcePath: string;
@@ -57,7 +58,7 @@ interface IndexedFunction {
 }
 
 const GITHUB_REPOSITORY = 'https://github.com/PTO-ISA/pto-spec';
-const FUNCTION_DECLARATION = /^(?:(?:pure|readonly|impdef) )?func ([A-Za-z_][A-Za-z0-9_]*)\b/;
+const SUBPROGRAM_DECLARATION = /^(?:(?:pure|readonly|impdef) )?(func|accessor) ([A-Za-z_][A-Za-z0-9_]*)\b/;
 const FUNCTION_CALL = /\b([A-Za-z_][A-Za-z0-9_]*)\s*(?:\{[^{}]*\})?\s*\(/g;
 const functionIndexCache = new Map<string, ReadonlyMap<string, readonly Required<IndexedFunction>[]>>();
 
@@ -65,13 +66,41 @@ function sha256(value: string): string {
   return createHash('sha256').update(value, 'utf8').digest('hex');
 }
 
-function regionLines(lines: string[], phase: ManualAslPhase): {start: number; end: number} | null {
-  const begin = lines.findIndex((line) => line.trim() === `// DOC-BEGIN: ${phase}`);
-  if (begin < 0) return null;
-  const end = lines.findIndex(
-    (line, index) => index > begin && line.trim() === `// DOC-END: ${phase}`,
-  );
-  return end < 0 ? null : {start: begin + 1, end};
+export function regionLines(lines: string[], phase: ManualAslPhase): {start: number; end: number} | null {
+  const beginMarker = (line: string) => line.trim() === `// DOC-BEGIN: ${phase}`;
+  const endMarker = (line: string) => line.trim() === `// DOC-END: ${phase}`;
+  const begin = lines.findIndex(beginMarker);
+  const end = lines.findIndex(endMarker);
+  if (begin < 0 || end <= begin || lines.some((line, index) =>
+    (index > begin && beginMarker(line)) || (index > end && endMarker(line)))) return null;
+  return {start: begin + 1, end};
+}
+
+function executionBodyOwner(
+  lines: string[],
+  decode: ReturnType<typeof regionLines>,
+  operation: ReturnType<typeof regionLines>,
+): string | null | undefined {
+  const indented = (region: ReturnType<typeof regionLines>) =>
+    region !== null && lines[region.start - 1].startsWith(' ');
+  if (!indented(decode) && !indented(operation)) return undefined;
+  if (decode === null || operation === null || decode.end >= operation.start - 1) return null;
+
+  const indent = lines[decode.start - 1].match(/^ +/)?.[0];
+  if (!indent) return null;
+  for (const [phase, region] of [['decode', decode], ['operation', operation]] as const) {
+    if (lines[region.start - 1] !== `${indent}// DOC-BEGIN: ${phase}` ||
+        lines[region.end] !== `${indent}// DOC-END: ${phase}` ||
+        !lines.slice(region.start, region.end).some((line) =>
+          line.trim().length > 0 && (phase === 'decode' || !line.trimStart().startsWith('//')))) return null;
+  }
+
+  const begin = lines.lastIndexOf('begin', decode.start - 2);
+  if (begin < 0 || lines.indexOf('end;', begin + 1) <= operation.end) return null;
+  const declaration = lines.slice(0, begin).reverse()
+    .map((line) => line.match(SUBPROGRAM_DECLARATION))
+    .find((match) => match !== null);
+  return declaration?.[1] === 'func' ? declaration[2] : null;
 }
 
 function functionEnd(lines: string[], declaration: number, limit: number): number | null {
@@ -84,8 +113,8 @@ function functionEnd(lines: string[], declaration: number, limit: number): numbe
 function functionsInRegion(lines: string[], region: {start: number; end: number}): IndexedFunction[] {
   const declarations = lines.flatMap((line, index) => {
     if (index < region.start || index >= region.end) return [];
-    const match = FUNCTION_DECLARATION.exec(line);
-    return match === null ? [] : [{symbol: match[1], index}];
+    const match = SUBPROGRAM_DECLARATION.exec(line);
+    return match === null ? [] : [{symbol: match[2], index}];
   });
   return declarations.flatMap((declaration, position) => {
     const limit = declarations[position + 1]?.index ?? region.end;
@@ -118,8 +147,8 @@ function functionIndex(root: string): ReadonlyMap<string, readonly Required<Inde
     const sourcePath = path.relative(canonicalRoot, absolutePath).split(path.sep).join('/');
     const lines = readFileSync(absolutePath, 'utf8').replace(/\r\n?/g, '\n').split('\n');
     const declarations = lines.flatMap((line, lineIndex) => {
-      const match = FUNCTION_DECLARATION.exec(line);
-      return match === null ? [] : [{symbol: match[1], lineIndex}];
+      const match = SUBPROGRAM_DECLARATION.exec(line);
+      return match === null ? [] : [{symbol: match[2], lineIndex}];
     });
     declarations.forEach((declaration, position) => {
       const limit = declarations[position + 1]?.lineIndex ?? lines.length;
@@ -188,13 +217,26 @@ export function projectManualAsl(
   const missingSymbols: string[] = [];
   const functions: ManualAslFunctionRegion[] = [];
 
+  const regions = {
+    decode: regionLines(lines, 'decode'),
+    operation: regionLines(lines, 'operation'),
+  };
+  const bodyOwner = executionBodyOwner(lines, regions.decode, regions.operation);
+  if (bodyOwner === null) missingSymbols.push('Decode and Operation must be in one function body');
+
   for (const phase of ['decode', 'operation'] as const) {
-    const region = regionLines(lines, phase);
+    const region = regions[phase];
     if (region === null) {
       missingSymbols.push(`${phase} DOC region`);
       continue;
     }
-    const definitions = functionsInRegion(lines, region);
+    if (bodyOwner === null) continue;
+    const definitions = bodyOwner === undefined ? functionsInRegion(lines, region) : [{
+      symbol: bodyOwner,
+      startLine: region.start + 1,
+      endLine: region.end,
+      text: lines.slice(region.start, region.end).join('\n'),
+    }];
     if (definitions.length === 0) {
       missingSymbols.push(`${phase} function`);
       continue;
@@ -206,6 +248,7 @@ export function projectManualAsl(
         symbol: definition.symbol,
         phase,
         role: 'owner',
+        ...(bodyOwner === undefined ? {} : {sourceKind: 'body' as const}),
         label: {en: label, 'zh-CN': label},
         purpose: {
           en: `Exact ${phase} definition from the instruction owner.`,

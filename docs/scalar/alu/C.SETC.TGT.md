@@ -111,10 +111,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/C.SETC.TGT.asl -->
 ```asl
-readonly func CSETCTGTOperation() => ScalarOperation
-begin
-    return ScalarOperation_C_SETC_TGT;
-end;
+    let n = UInt(SrcL);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -128,17 +125,9 @@ Applicable inside one active Standard or Floating block. The first successful oc
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/C.SETC.TGT.asl -->
 ```asl
-readonly func CSETCTGTHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_SetCommitTarget;
-end;
+    let target = Reg5(n);
 
-readonly func CSETCTGTTarget(
-    source_value: Word)
-    => Word
-begin
-    return source_value;
-end;
+    SetCompressedCommitTarget(target);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

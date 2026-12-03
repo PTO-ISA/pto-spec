@@ -129,10 +129,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/amo/LW.OR.asl -->
 ```asl
-readonly func LWOROperation() => ScalarOperation
-begin
-    return ScalarOperation_LW_OR;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let order = MemOrder(aq == '1', rl == '1');
+    let far_hint = far == '1';
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -140,35 +141,18 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/amo/LW.OR.asl -->
 ```asl
-readonly func LWORHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_AtomicReadModifyWrite;
-end;
+    let address = AtomicAddress(Reg5(n), far_hint);
+    let operand = Reg5(m)[31:0];
 
-pure func LWORAtomicOperation()
-    => AtomicOperation
-begin
-    return Atomic_OR;
-end;
+    let request = MemRequest(order, scope, MemoryRequestClass_Scalar);
+    let (ok, access) = ProbeAtomic(address, 4, request);
+    if !ok then return; end;
 
-pure func LWORAtomicSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 4;
-end;
-
-pure func LWORPublishesOldValue()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func LWORSignExtendsOldValue()
-    => boolean
-begin
-    return TRUE;
-end;
+    let (txn, old) = BeginAtomic(access);
+    let previous = old[31:0];
+    let result: bits(32) = previous OR operand;
+    EndAtomic(txn, TRUE, ZeroExtend{PTO_XLEN}(result));
+    Reg5(d) = SignExtend{PTO_XLEN}(old[31:0]);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

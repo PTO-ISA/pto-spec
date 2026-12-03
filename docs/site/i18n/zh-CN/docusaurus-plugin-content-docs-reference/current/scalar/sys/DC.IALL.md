@@ -86,11 +86,7 @@ This instruction has no explicit operand fields.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/DC.IALL.asl -->
 ```asl
-readonly func DCIALLOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_DC_IALL;
-end;
+    let operand = Zeros{PTO_XLEN};
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -104,35 +100,8 @@ DC.IALL executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/DC.IALL.asl -->
 ```asl
-readonly func DCIALLHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteMaintenance;
-end;
-
-pure func DCIALLRequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func DCIALLMaintenanceOperation()
-    => MaintenanceOperation
-begin
-    return Maintenance_DC_IALL;
-end;
-
-pure func DCIALLMaintenanceUsesOperand()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func DCIALLMaintenanceRequiresRootRing()
-    => boolean
-begin
-    return FALSE;
-end;
+    _DataCacheEpoch = _DataCacheEpoch + 1;
+    RecordMaintenance(Maintenance_DC_IALL, operand);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

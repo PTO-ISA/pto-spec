@@ -124,10 +124,12 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/SH.U.asl -->
 ```asl
-readonly func SHUOperation() => ScalarOperation
-begin
-    return ScalarOperation_SH_U;
-end;
+    let s = UInt(SrcD);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let modifier = SrcRType;
+    let shift = 0;
+    // Shared Decode rejects modifier '11'.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -135,53 +137,22 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/SH.U.asl -->
 ```asl
-readonly func SHUHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarStore;
-end;
+    let base = Reg5(n);
+    let right = Reg5(m);
+    var offset = right;
+    case modifier of
+        when '00' => offset = right;
+        when '01' => offset = SignExtend{PTO_XLEN}(right[31:0]);
+        when '10' => offset = ZeroExtend{PTO_XLEN}(right[31:0]);
+    end;
+    let address = base + LSL(offset, shift);
+    let value = Reg5(s);
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func SHUAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_Store;
-end;
+    let (ok, access) = ProbeMem(address, 2, 2, TRUE, request);
+    if !ok then return; end;
 
-pure func SHUAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Register;
-end;
-
-pure func SHUAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 2;
-end;
-
-pure func SHUAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 0;
-end;
-
-pure func SHUAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_None;
-end;
-
-pure func SHUAGUSignedLoad()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func SHUAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    MemWrite(access, value);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

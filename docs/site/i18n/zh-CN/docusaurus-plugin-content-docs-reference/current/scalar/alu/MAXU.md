@@ -116,11 +116,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/MAXU.asl -->
 ```asl
-readonly func MAXUOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_MAXU;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -128,27 +126,11 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/MAXU.asl -->
 ```asl
-readonly func MAXUHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarBinary;
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
 
-pure func MAXUResult(left: Word, right: Word)
-    => Word
-begin
-    if UInt(left) > UInt(right) then
-        return left;
-    else
-        return right;
-    end;
-end;
-
-pure func MAXUUsesSignedComparison()
-    => boolean
-begin
-    return FALSE;
-end;
+    let result = if UInt(left) > UInt(right) then left else right;
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -175,10 +175,14 @@ Selects one absolute architectural GPR for B.IOR input or output binding.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/tile-scalar-and-immediate/arithmetic/TDIVS.asl -->
 ```asl
-readonly func TDIVSOperation() => TileOperation
-begin
-    return TileOperation_TDIVS;
-end;
+    // Shared dispatch has checked the closed bundle and prepared the target.
+    let input = _Tiles[[source]];
+    let destination = target.value;
+    let data_type = destination.data_type;
+    let operand = TileRawElementValue(scalar, data_type);
+    let rows = input.valid_rows;
+    let columns = input.valid_columns;
+    let rounding = DefaultNumericExecutionControl().rounding_mode;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -199,46 +203,35 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/tile-scalar-and-immediate/arithmetic/TDIVS.asl -->
 ```asl
-pure func TDIVSDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileBinaryDataTypeSupported(
-        TileBinary_DIV,
-        data_type);
-end;
-
-readonly func TDIVSOperandsLegal(
-    destination: TileIndex,
-    source: TileIndex,
-    scalar: Word) => boolean
-begin
-    return TileOperandsLegal_ExecuteTileScalar(
-        TileBinary_DIV,
-        destination,
-        source,
-        scalar);
-end;
-
-readonly func TDIVSHandler() => TileSemanticHandler
-begin
-    return TileHandler_ExecuteTileScalar;
-end;
-
-func ExecuteTDIVS(
-    destination: TileIndex,
-    source: TileIndex,
-    scalar: Word)
-begin
-    assert TDIVSOperandsLegal(
-        destination,
-        source,
-        scalar);
-    ExecuteTileScalar(
-        TileBinary_DIV,
-        destination,
-        source,
-        scalar);
-end;
+    var result = destination;
+    var flags = Zeros{5};
+    for row = 0 to rows - 1 looplimit 65536 do
+        for column = 0 to columns - 1 looplimit 65536 do
+            let r = row as integer {0..65535};
+            let c = column as integer {0..65535};
+            let element = TileLogicalLinearIndex(input, r, c);
+            var value: Word;
+            if BundleExecutionMaskActiveAt(input.layout, r, c) then
+                let x = TileReadLogicalElement(input, element);
+                if TileDataTypeIsInteger(data_type) then
+                    value = TileIntegerDivRemValue(TileBinary_DIV, data_type, x, operand);
+                else
+                    let (rounded, step_flags) = ScalarFPBinaryProfile(
+                        FloatingBinary_DIV, rounding, TileDataTypeToEncoding(data_type),
+                        x, operand);
+                    value = rounded;
+                    flags = flags OR step_flags;
+                end;
+            else
+                value = BundleExecutionMaskDestinationValue(input.layout, r, c, Zeros{PTO_XLEN});
+            end;
+            result = TileInfoWithLogicalElement(result, element, value);
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, CurrentBundlePadValue());
+    RecordNumericStatusFlags(flags);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

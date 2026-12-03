@@ -170,10 +170,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/execution/BSTART.TPREFETCH.asl -->
 ```asl
-readonly func BSTARTTPREFETCHEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_bstart_tprefetch_32_d5f83e5aadf6);
-end;
+    // Shared decode binds the fixed TLSU selector and DataType.
+    let kind = BundleKind_TileMemory;
+    let bytes = length_bits DIV 8;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -188,22 +187,10 @@ B.IOT and B.IOS are not members of a TPREFETCH block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/execution/BSTART.TPREFETCH.asl -->
 ```asl
-readonly func BSTARTTPREFETCHHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteBundleStart;
-end;
-
-readonly func BSTARTTPREFETCHStartedTileOperation()
-    => TileOperation
-begin
-    return TileOperation_TPREFETCH;
-end;
-
-pure func BSTARTTPREFETCHStartsTileBundle()
-    => boolean
-begin
-    return TRUE;
-end;
+    let start = ReadTPC();
+    let next = start + (Zeros{PTO_XLEN} + bytes);
+    return OpenBundleAfterPredecessor(rules, instruction, descriptor,
+        kind, BundleTransfer_Fallthrough, start, next, next, next);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

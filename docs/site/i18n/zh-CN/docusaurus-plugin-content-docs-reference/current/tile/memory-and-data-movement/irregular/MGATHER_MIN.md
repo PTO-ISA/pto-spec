@@ -123,10 +123,8 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/memory-and-data-movement/irregular/MGATHER_MIN.asl -->
 ```asl
-readonly func MGATHERMINEncodingMatches(operation: TileOperation) => boolean
-begin
-    return operation == TileOperation_MGATHER_MIN;
-end;
+    let observed = old;
+    let operand = value;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -147,14 +145,10 @@ When a GPR ExecutionMask is combined with a descriptor: B.IOR MaskLoGPR, MaskHiG
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/memory-and-data-movement/irregular/MGATHER_MIN.asl -->
 ```asl
-readonly func MGATHERMINHandler() => TileSemanticHandler
-begin
-    return TileHandler_GM_ATOM_VALUE;
-end;
-readonly func MGATHERMINOperation() => TileOperation
-begin
-    return TileOperation_MGATHER_MIN;
-end;
+    if TileDataTypeIsSigned(data_type) then
+        if SInt(observed) < SInt(operand) then return (observed, TRUE); else return (operand, TRUE); end;
+    end;
+    if UInt(observed) < UInt(operand) then return (observed, TRUE); else return (operand, TRUE); end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

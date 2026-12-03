@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.asl_doc_regions import doc_regions, execution_doc_function  # noqa: E402
 from scripts.asl_units import APPROVED_SURFACES, AslUnit, load_units  # noqa: E402
 
 
@@ -37,8 +38,6 @@ ALLOWED_OUTCOMES = frozenset(
 )
 REVIEW_KEYS = frozenset({"review_method", "outcome", "reviewed_fields"})
 RESERVATION_CATALOG = "extension-encoding-reservations"
-OPERATION_BEGIN = "// DOC-BEGIN: operation"
-OPERATION_END = "// DOC-END: operation"
 OPERATION_FUNCTION = re.compile(
     r"\b(?:pure\s+|readonly\s+|impdef\s+)?func\s+"
     r"([A-Za-z][A-Za-z0-9_]*)\b"
@@ -98,16 +97,18 @@ def validate_formal_operation_region(root: Path, unit: AslUnit) -> list[str]:
     """Require a mnemonic-local operation contract beyond handler selection."""
 
     owner = unit.source_path.as_posix()
-    text = (root / unit.source_path).read_text(encoding="utf-8")
-    begin_count = text.count(OPERATION_BEGIN)
-    end_count = text.count(OPERATION_END)
-    if begin_count != 1 or end_count != 1:
-        return [
-            f"{owner}: FORMAL-COMPLETE requires exactly one operation region; "
-            f"found {begin_count} begin and {end_count} end markers"
-        ]
-    operation = text.split(OPERATION_BEGIN, 1)[1].split(OPERATION_END, 1)[0]
-    functions = OPERATION_FUNCTION.findall(operation)
+    lines = (root / unit.source_path).read_text(encoding="utf-8").splitlines()
+    try:
+        regions = doc_regions(unit.source_path, lines)
+        execution = execution_doc_function(unit.source_path, lines, regions)
+    except ValueError as error:
+        return [str(error)]
+    region = regions.get("operation")
+    if region is None:
+        return [f"{owner}: FORMAL-COMPLETE requires an operation region"]
+    functions = (execution,) if execution is not None else OPERATION_FUNCTION.findall(
+        "\n".join(lines[region.start:region.end])
+    )
     meaningful = tuple(
         name for name in functions if not name.endswith("Handler")
     )

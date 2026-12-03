@@ -126,10 +126,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/HL.MADD.asl -->
 ```asl
-readonly func HLMADDOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_MADD;
-end;
+    let d0 = UInt(RegDst0);
+    let d1 = UInt(RegDst1);
+    let a = UInt(SrcD);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -137,29 +138,17 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/HL.MADD.asl -->
 ```asl
-readonly func HLMADDHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarMultiplyAddPair;
-end;
-pure func HLMADDAccumulator(
-    addend: Word,
-    left: Word,
-    right: Word)
-    => DoubleWord
-begin
-    let product = MultiplyWideSigned(left, right);
-    return product + SignExtend{PTO_XLEN * 2}(addend);
-end;
+    let addend = Reg5(a);
+    let left = Reg5(n);
+    let right = Reg5(m);
 
-pure func HLMADDLow(addend: Word, left: Word, right: Word) => Word
-begin
-    return HLMADDAccumulator(addend, left, right)[63:0];
-end;
+    let multiplicand: integer = SInt(left);
+    let multiplier: integer = SInt(right);
+    let product = multiplicand * multiplier;
+    let result: bits(2 * PTO_XLEN) = Zeros{2 * PTO_XLEN} + (product + SInt(addend));
 
-pure func HLMADDHigh(addend: Word, left: Word, right: Word) => Word
-begin
-    return HLMADDAccumulator(addend, left, right)[127:64];
-end;
+    Reg5(d0) = result[63:0];
+    Reg5(d1) = result[127:64];
 ```
 <!-- GENERATED-ASL-END: operation -->
 

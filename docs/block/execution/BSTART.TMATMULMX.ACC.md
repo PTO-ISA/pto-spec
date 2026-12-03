@@ -210,12 +210,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/execution/BSTART.TMATMULMX.ACC.asl -->
 ```asl
-readonly func BSTARTTMATMULMXACCEncodingMatches(
-    operation: CommandOperation) => boolean
-begin
-    return operation ==
-        CommandOperation_bstart_tmatmulmx_acc_32_70fa59b0ab4c;
-end;
+    // The matched form binds the operation selector and DataType in descriptor.
+    let kind = BundleKind_TileMatrix;
+    let bytes = length_bits DIV 8;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -239,29 +236,10 @@ BSTOP or the next BSTART completion boundary
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/execution/BSTART.TMATMULMX.ACC.asl -->
 ```asl
-readonly func BSTARTTMATMULMXACCTileOperation()
-    => TileOperation
-begin
-    return TileOperation_TMATMUL_MX_ACC;
-end;
-
-readonly func BSTARTTMATMULMXACCCubeFunction()
-    => integer {0..31}
-begin
-    return 6;
-end;
-
-readonly func BSTARTTMATMULMXACCSharedOperandsAllowed()
-    => boolean
-begin
-    return TRUE;
-end;
-
-readonly func BSTARTTMATMULMXACCHandler()
-    => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteBundleStart;
-end;
+    let start = ReadTPC();
+    let next = start + (Zeros{PTO_XLEN} + bytes);
+    return OpenBundleAfterPredecessor(rules, instruction, descriptor,
+        kind, BundleTransfer_Fallthrough, start, next, next, next);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

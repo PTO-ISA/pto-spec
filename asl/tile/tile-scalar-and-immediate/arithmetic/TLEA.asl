@@ -21,13 +21,10 @@
 // MUST remain a strict no-op. Direct S64/U64 aliasing MUST read the old source.
 // Indexed TLSU MUST retain its separately owned byte-displacement semantics.
 // NDF-END: PTO-TLEA-CONTRACT-001
-// DOC-BEGIN: decode
 readonly func TLEAOperation() => TileOperation
 begin
     return TileOperation_TLEA;
 end;
-// DOC-END: decode
-// DOC-BEGIN: operation
 pure func TLEADataTypeLegal(data_type: TileDataType)
     => boolean
 begin
@@ -45,4 +42,56 @@ begin
     assert TileOperandsLegal_TLEA(destination, source, element_bits);
     TLEA(destination, source, element_bits);
 end;
-// DOC-END: operation
+
+func TLEAToValue(destination: TileOutputValueTarget, source: TileIndex,
+                 element_bits: Word) => TileInfo
+begin
+    // DOC-BEGIN: decode
+    let source_tile = _Tiles[[source]];
+    // DOC-END: decode
+
+    // DOC-BEGIN: operation
+    var result = destination.value;
+
+    // Snapshot the complete source record before constructing the result.
+    // This gives direct S64/U64 destination aliases read-old/write-new behavior.
+    for row = 0 to source_tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to source_tile.valid_columns - 1 looplimit 65536 do
+            let destination_element = TileLogicalLinearIndex(
+                result, row as integer {0..65535},
+                column as integer {0..65535});
+            var value = Zeros{PTO_XLEN};
+            if BundleExecutionMaskActiveAt(
+                   source_tile.layout, row as integer {0..65535},
+                   column as integer {0..65535}) then
+                let source_element = TileLogicalLinearIndex(
+                    source_tile, row as integer {0..65535},
+                    column as integer {0..65535});
+                value = TileLEAByteOffset(
+                    TileReadLogicalElement(source_tile, source_element),
+                    source_tile.data_type, element_bits);
+            else
+                value = BundleExecutionMaskDestinationValue(
+                    result.layout, row as integer {0..65535},
+                    column as integer {0..65535}, Zeros{PTO_XLEN});
+            end;
+            result = TileInfoWithLogicalElement(
+                result, destination_element, value);
+        end;
+    end;
+
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, CurrentBundlePadValue());
+    return result;
+    // DOC-END: operation
+end;
+
+func TLEA(destination: TileIndex, source: TileIndex, element_bits: Word)
+begin
+    assert TileOperandsLegal_TLEA(destination, source, element_bits);
+    let target = TileOutputValueTarget {
+        destination = destination,
+        value = _Tiles[[destination]]
+    };
+    _Tiles[[destination]] = TLEAToValue(target, source, element_bits);
+end;

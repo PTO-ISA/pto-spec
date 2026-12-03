@@ -16,10 +16,5 @@ begin
     assert status == ScalarExecution_Executed;
     assert ReadTemporaryQueue(TRUE, 0) == Zeros{PTO_XLEN} + 0x0000000000000001;
     assert ReadTemporaryQueue(FALSE, 0) == Zeros{PTO_XLEN} + 0x0000000080000001;
-    assert ORResult(
-        Zeros{PTO_XLEN} + 0x0000000000000001,
-        Zeros{PTO_XLEN} + 1,
-        '11',
-        31) == Zeros{PTO_XLEN} + 0x0000000080000001;
     return 0;
 end;

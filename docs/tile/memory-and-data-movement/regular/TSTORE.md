@@ -162,10 +162,22 @@ Selects the Tile element data type carried by Block data attributes and typed Bl
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/memory-and-data-movement/regular/TSTORE.asl -->
 ```asl
-readonly func TSTOREOperation() => TileOperation
-begin
-    return TileOperation_TSTORE;
-end;
+    let tile = _Tiles[[source]];
+    var source_contents_defined = tile.contents_defined;
+    if _BundleExecutionMask.valid then
+        source_contents_defined =
+            TileElementwiseSourceContentsDefined(source);
+    end;
+    assert tile.allocated && source_contents_defined;
+    if TileLayoutIsCube(tile.layout) then
+        assert TileCubeDescriptorLegal(tile);
+    end;
+    let request_pc = ReadBPC();
+    let order = CurrentBundleMemoryOrder();
+    let tracked = _CurrentMemoryOrigin == MemoryEventOrigin_Kernel &&
+        _KernelInvocationActiveByCore[[_CurrentModelCore]] &&
+        _CurrentKernelInvocation != 0 &&
+        TileStoreHasActiveElements(tile, _BundleExecutionMask);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -181,57 +193,38 @@ The Local CUBE form uses Function 1, explicit B.DATR M322ND, M162ND, or N82ND wi
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/memory-and-data-movement/regular/TSTORE.asl -->
 ```asl
-pure func TSTOREDataTypeLegal(code: bits(5)) => boolean
-begin
-    if !TileDataTypeEncodingValid(code as TileDataTypeEncoding) then
-        return FALSE;
+    if !tracked then
+        let completed = ExecuteTileStoreSnapshot(tile,
+            base_address, row_stride_bytes,
+            request_pc, order, FALSE, _CurrentModelCore,
+            _CurrentMemoryAgent, 0 as GMObligationIndex);
+        return;
     end;
-    let data_type = TileDataTypeFromEncoding(code as TileDataTypeEncoding);
-    return TileRegularTLSUDataTypeSupported(data_type);
-end;
-
-readonly func TSTOREHandler() => TileSemanticHandler
-begin
-    return TileHandler_TSTORE;
-end;
-
-readonly func TSTOREGMAddress(
-    base_address: Word,
-    row: integer {0..65535},
-    column: integer {0..65535},
-    row_stride_bytes: Word,
-    data_type: TileDataType) => Word
-begin
-    return TileElementAddress(
-        base_address, row, column, row_stride_bytes, data_type);
-end;
-
-readonly func TSTOREDenseStride(
-    columns: integer {0..65535}, data_type: TileDataType) => Word
-begin
-    return TileDenseRowBytes(columns, data_type);
-end;
-
-pure func TSTORESharedMaskLegal(
-    function: integer {0..31}, pe_mask: bits(4)) => boolean
-begin
-    return SharedStorePEMaskLegal(function, pe_mask);
-end;
-
-pure func TSTOREZeroMaskNoEffect(
-    pe_mask: bits(4)) => boolean
-begin
-    return pe_mask == Zeros{4};
-end;
-
-pure func TSTORECubeDimensionsLegal(
-    lb0_present: boolean, lb0: integer {0..65535},
-    lb1_present: boolean, lb1: integer {0..65535},
-    lb2_present: boolean) => boolean
-begin
-    return lb0_present && lb0 != 0 &&
-           lb1_present && lb1 != 0 && !lb2_present;
-end;
+    let core = _CurrentModelCore;
+    let pe = _CurrentMemoryAgent;
+    let slot = RegisterKernelGMObligation(GMRequest_Tile,
+        _BundleStartEncodedInstruction, request_pc, _BundleOperation,
+        _BundleArgument, _BundleTileBindings, _BundleScalarBindings,
+        _BundleSharedBindings, _BundleDimensions, source,
+        TileStoreSourceGeneration(source), tile, _BundleExecutionMask,
+        base_address, row_stride_bytes, order, TRUE, FALSE, FALSE,
+        FALSE, TRUE);
+    if VerificationGMProgressIsDeferred() &&
+       TileStoreFootprintIsValidated(tile, base_address, row_stride_bytes,
+           _BundleExecutionMask) then
+        ResolveGMObligationFaultRisk(core, pe, slot);
+        MarkGMObligationCapturedTStoreProgress(core, pe, slot);
+        return;
+    end;
+    let obligation = _GMObligations[[core]][[pe]][[slot]];
+    IssueGMObligation(core, pe, slot);
+    if ExecuteTileStoreSnapshot(tile, base_address, row_stride_bytes,
+            request_pc, order, TRUE, core, pe, slot) then
+        CompleteGMObligationForIdentity(core, pe, slot,
+            obligation.invocation, obligation.identity);
+    else
+        FaultGMObligation(core, pe, slot);
+    end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

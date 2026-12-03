@@ -116,23 +116,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/CTZ.asl -->
 ```asl
-readonly func CTZOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_CTZ;
-end;
-
-pure func CTZWidth(encoded_imml: bits(6))
-    => integer {1..64}
-begin
-    return UInt(encoded_imml) + 1;
-end;
-
-pure func DecodeCTZOffset(encoded_imms: bits(6))
-    => integer {0..63}
-begin
-    return UInt(encoded_imms);
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let width = UInt(imml) + 1;
+    let offset = UInt(imms);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -140,25 +127,24 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/CTZ.asl -->
 ```asl
-readonly func CTZHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_CountBitfield;
-end;
+    let value = Reg5(n);
 
-pure func CTZResult(
-    value: Word,
-    width: integer {1..64},
-    offset: integer {0..63})
-    => Word
-begin
-    return CountBitfield(
-        value,
-        width,
-        offset,
-        FALSE,
-        FALSE);
-end;
+    var field: bits(PTO_XLEN) = Zeros{PTO_XLEN};
+    for i = 0 to width - 1 do
+        field[i] = value[(offset + i) MOD PTO_XLEN];
+    end;
+
+    var count : integer = 0;
+    var searching = TRUE;
+    for i = 0 to width - 1 do
+        if searching && field[i] == '0' then
+            count = count + 1;
+        else
+            searching = FALSE;
+        end;
+    end;
+
+    Reg5(d) = ToWord(count);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

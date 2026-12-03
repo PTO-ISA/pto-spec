@@ -166,10 +166,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/execution/BSTART.GMOV.asl -->
 ```asl
-readonly func BSTARTGMOVEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_bstart_gmov_32_6c21e223eaa7);
-end;
+    // Shared decode binds the GMOV memory descriptor; the bundle kind is Standard.
+    let kind = BundleKind_Standard;
+    let bytes = length_bits DIV 8;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -184,22 +183,10 @@ B.IOS and B.DIM are not members of a GMOV schema.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/execution/BSTART.GMOV.asl -->
 ```asl
-readonly func BSTARTGMOVHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteBundleStart;
-end;
-
-readonly func BSTARTGMOVStartedTileOperation()
-    => TileOperation
-begin
-    return TileOperation_GMOV;
-end;
-
-pure func BSTARTGMOVStartsTileBundle()
-    => boolean
-begin
-    return TRUE;
-end;
+    let start = ReadTPC();
+    let next = start + (Zeros{PTO_XLEN} + bytes);
+    return OpenBundleAfterPredecessor(rules, instruction, descriptor,
+        kind, BundleTransfer_Fallthrough, start, next, next, next);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

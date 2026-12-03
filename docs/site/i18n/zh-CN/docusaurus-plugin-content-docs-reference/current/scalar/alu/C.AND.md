@@ -110,10 +110,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/C.AND.asl -->
 ```asl
-readonly func CANDOperation() => ScalarOperation
-begin
-    return ScalarOperation_C_AND;
-end;
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let d = 31;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -121,21 +120,11 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/C.AND.asl -->
 ```asl
-readonly func CANDHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarBinary;
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
 
-pure func CANDResult(
-    left: Word,
-    right: Word)
-    => Word
-begin
-    return ScalarBinary(
-        ScalarBinary_AND,
-        left,
-        right);
-end;
+    let result: bits(PTO_XLEN) = left AND right;
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

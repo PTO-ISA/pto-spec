@@ -138,10 +138,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/amo/SWAPW.asl -->
 ```asl
-readonly func SWAPWOperation() => ScalarOperation
-begin
-    return ScalarOperation_SWAPW;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let order = MemOrder(aq == '1', rl == '1');
+    let far_hint = far == '1';
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -149,34 +150,16 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/amo/SWAPW.asl -->
 ```asl
-readonly func SWAPWHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_AtomicReadModifyWrite;
-end;
+    let address = AtomicAddress(Reg5(n), far_hint);
+    let desired = Reg5(m);
 
-pure func SWAPWAtomicOperation()
-    => AtomicOperation
-begin
-    return Atomic_SWAP;
-end;
+    let request = MemRequest(order, scope, MemoryRequestClass_Scalar);
+    let (ok, access) = ProbeAtomic(address, 4, request);
+    if !ok then return; end;
 
-pure func SWAPWAtomicSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 4;
-end;
-
-pure func SWAPWZeroExtendsOldValue()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func SWAPWSignExtendsOldValue()
-    => boolean
-begin
-    return TRUE;
-end;
+    let (txn, old) = BeginAtomic(access);
+    EndAtomic(txn, TRUE, ZeroExtend{PTO_XLEN}(desired[31:0]));
+    Reg5(d) = SignExtend{PTO_XLEN}(old[31:0]);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

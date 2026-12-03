@@ -38,9 +38,6 @@ begin
         NormalizeMemoryAccessValue(old_value, 2);
     assert _MemoryEvents[[0]].order == MemoryOrder_AcquireRelease;
 
-    assert LRHLoadSizeBytes() == 2;
-    assert LRHIgnoresSrcZero();
-    assert LRHReservationGranuleBytes() == 64;
 end;
 
 func main() => integer

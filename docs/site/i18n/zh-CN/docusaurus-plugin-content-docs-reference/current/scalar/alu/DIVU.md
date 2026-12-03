@@ -116,10 +116,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/DIVU.asl -->
 ```asl
-readonly func DIVUOperation() => ScalarOperation
-begin
-    return ScalarOperation_DIVU;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -127,19 +126,16 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/DIVU.asl -->
 ```asl
-readonly func DIVUHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarDivideUnsigned;
-end;
-pure func DIVUResult(
-    dividend: Word,
-    divisor: Word)
-    => Word
-begin
-    return ScalarDivideUnsigned(
-        dividend,
-        divisor);
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
+
+    let dividend: integer = UInt(left);
+    let divisor: integer = UInt(right);
+
+    let quotient = if divisor == 0 then 0 else dividend DIVRM divisor;
+
+    let result = ToWord(quotient);
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -177,10 +177,13 @@ Selects one absolute architectural GPR for B.IOR input or output binding.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/tile-scalar-and-immediate/arithmetic/TREMS.asl -->
 ```asl
-readonly func TREMSOperation() => TileOperation
-begin
-    return TileOperation_TREMS;
-end;
+    // Shared dispatch has checked the closed bundle and prepared the target.
+    let input = _Tiles[[source]];
+    let destination = target.value;
+    let data_type = destination.data_type;
+    let operand = TileRawElementValue(scalar, data_type);
+    let rows = input.valid_rows;
+    let columns = input.valid_columns;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -201,46 +204,33 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/tile-scalar-and-immediate/arithmetic/TREMS.asl -->
 ```asl
-pure func TREMSDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileBinaryDataTypeSupported(
-        TileBinary_REM,
-        data_type);
-end;
-
-readonly func TREMSOperandsLegal(
-    destination: TileIndex,
-    source: TileIndex,
-    scalar: Word) => boolean
-begin
-    return TileOperandsLegal_ExecuteTileScalar(
-        TileBinary_REM,
-        destination,
-        source,
-        scalar);
-end;
-
-readonly func TREMSHandler() => TileSemanticHandler
-begin
-    return TileHandler_ExecuteTileScalar;
-end;
-
-func ExecuteTREMS(
-    destination: TileIndex,
-    source: TileIndex,
-    scalar: Word)
-begin
-    assert TREMSOperandsLegal(
-        destination,
-        source,
-        scalar);
-    ExecuteTileScalar(
-        TileBinary_REM,
-        destination,
-        source,
-        scalar);
-end;
+    var result = destination;
+    var flags = Zeros{5};
+    for row = 0 to rows - 1 looplimit 65536 do
+        for column = 0 to columns - 1 looplimit 65536 do
+            let r = row as integer {0..65535};
+            let c = column as integer {0..65535};
+            let element = TileLogicalLinearIndex(input, r, c);
+            var value: Word;
+            if BundleExecutionMaskActiveAt(input.layout, r, c) then
+                let x = TileReadLogicalElement(input, element);
+                if TileDataTypeIsInteger(data_type) then
+                    value = TileIntegerDivRemValue(TileBinary_REM, data_type, x, operand);
+                else
+                    let (remainder, step_flags) = ReferenceTileFloatingModulo(data_type, x, operand);
+                    value = remainder;
+                    flags = flags OR step_flags;
+                end;
+            else
+                value = BundleExecutionMaskDestinationValue(input.layout, r, c, Zeros{PTO_XLEN});
+            end;
+            result = TileInfoWithLogicalElement(result, element, value);
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, CurrentBundlePadValue());
+    RecordNumericStatusFlags(flags);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

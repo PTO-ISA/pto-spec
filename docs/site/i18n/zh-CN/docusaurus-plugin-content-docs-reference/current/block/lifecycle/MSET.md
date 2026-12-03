@@ -129,17 +129,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/lifecycle/MSET.asl -->
 ```asl
-readonly func MSETEncodingMatches(operation: CommandOperation)
-    => boolean
-begin
-    return operation == CommandOperation_mset_32_0b932f291932;
-end;
-
-pure func MSETAbsoluteGPRSelectorLegal(
-    selector: Reg5Selector) => boolean
-begin
-    return selector <= 23;
-end;
+    // Shared decode restricts selectors to absolute GPRs.
+    let d = CommandDecodedReg5(instruction, form, CommandField_RegSrc0);
+    let v = CommandDecodedReg5(instruction, form, CommandField_RegSrc1);
+    let n = CommandDecodedReg5(instruction, form, CommandField_RegSrc2);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -153,28 +146,10 @@ MSET is a standalone template instruction and does not consume a BSTART/BSTOP bo
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/lifecycle/MSET.asl -->
 ```asl
-readonly func MSETHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteMemorySet;
-end;
-
-pure func MSETMemoryStepRestartable()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func MSETAcceptsCompleteXLENLength()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func MSETWritesMemory()
-    => boolean
-begin
-    return TRUE;
-end;
+    let destination = ReadReg5(d);
+    let value = ReadReg5(v);
+    let length = ReadReg5(n);
+    ExecuteMemorySet(destination, value, length);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

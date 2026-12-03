@@ -143,11 +143,8 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/matrix-and-matrix-vector/matrix-vector/TGEMV_MX_ACC.asl -->
 ```asl
-readonly func TGEMVMXACCOperation()
-    => TileOperation
-begin
-    return TileOperation_TGEMV_MX_ACC;
-end;
+    let accumulate = TRUE;
+    assert _Tiles[[left_vector]].valid_rows == 1;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -170,40 +167,9 @@ BSTOP or the next BSTART completion boundary
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/matrix-and-matrix-vector/matrix-vector/TGEMV_MX_ACC.asl -->
 ```asl
-readonly func TGEMVMXACCCubeFunction()
-    => integer {0..31}
-begin
-    return 22;
-end;
-
-readonly func TGEMVMXACCSharedOperandsAllowed()
-    => boolean
-begin
-    return FALSE;
-end;
-
-readonly func TGEMVMXACCOperandsLegal(
-    destination: TileIndex,
-    accumulator: TileIndex,
-    left_vector: TileIndex,
-    row_scale: TileIndex,
-    right_matrix: TileIndex,
-    column_scale: TileIndex) => boolean
-begin
-    return TileOperandsLegal_TGEMV_MX_ACC(
-        destination,
-        accumulator,
-        left_vector,
-        row_scale,
-        right_matrix,
-        column_scale);
-end;
-
-readonly func TGEMVMXACCHandler()
-    => TileSemanticHandler
-begin
-    return TileHandler_TGEMV_MX_ACC;
-end;
+    let result = MatrixMXProductResult(destination, accumulator,
+        left_vector, left_scale, right_matrix, right_scale, accumulate);
+    CommitMatrixResult(destination, result, TileDataType_FP32);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -103,18 +103,18 @@ class ScalarFsuValidationShardTest(unittest.TestCase):
         )
 
     def test_conversion_rejects_reserved_types_before_source_read(self) -> None:
-        dispatch = (ROOT / "asl/scalar/model/dispatch/fsu.asl").read_text(
-            encoding="utf-8"
-        )
-        start = dispatch.index("func ExecuteDecodedFPConvert(")
-        end = dispatch.index("func ExecuteDecodedFSUForm(", start)
-        conversion = dispatch[start:end]
-
-        source_read = conversion.index("let value = ReadDecodedReg5(")
-        legality_fault = conversion.index(
-            "SetFault(Fault_IllegalInstruction, ReadPC());"
-        )
-        self.assertLess(legality_fault, source_read)
+        for mnemonic in ("FCVT", "FCVTA", "FCVTM", "FCVTN", "FCVTP", "FCVTZ",
+                         "SCVTF", "UCVTF"):
+            with self.subTest(mnemonic=mnemonic):
+                owner = (ROOT / "asl/scalar/fsu" / f"{mnemonic}.asl").read_text(
+                    encoding="utf-8"
+                )
+                conversion = owner.split(f"func Execute{mnemonic}(", 1)[1]
+                source_read = conversion.index("let source = Reg5(n);")
+                legality_fault = conversion.index(
+                    "SetFault(Fault_IllegalInstruction, ReadPC());"
+                )
+                self.assertLess(legality_fault, source_read)
 
     def test_fadd_owns_short_semantic_entrypoints(self) -> None:
         generated = GENERATOR["partition_generated_asl"](

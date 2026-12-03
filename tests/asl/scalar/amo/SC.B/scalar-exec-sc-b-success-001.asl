@@ -36,9 +36,6 @@ begin
     assert _MemoryEvents[[0]].size_bytes == 1;
     assert _MemoryEvents[[0]].write_value == Zeros{PTO_XLEN} + 0x88;
     assert _MemoryEvents[[0]].order == MemoryOrder_AcquireRelease;
-    assert SCBStoreSizeBytes() == 1;
-    assert SCBReservationGranuleBytes() == 64;
-    assert SCBSuccessStatus() == Zeros{PTO_XLEN};
 end;
 
 func main() => integer

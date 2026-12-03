@@ -48,9 +48,6 @@ begin
     assert _MemoryEvents[[0]].write_performed;
     assert _MemoryEvents[[0]].order == MemoryOrder_Release;
 
-    assert SWANDAtomicOperation() == Atomic_AND;
-    assert SWANDAtomicSizeBytes() == 4;
-    assert !SWANDPublishesOldValue();
 end;
 
 func main() => integer

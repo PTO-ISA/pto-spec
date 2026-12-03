@@ -285,10 +285,12 @@ Selects one absolute architectural GPR for B.IOR input or output binding.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/irregular-and-complex/initialization/TTRI.asl -->
 ```asl
-readonly func TTRIOperation() => TileOperation
-begin
-    return TileOperation_TTRI;
-end;
+    var result = _Tiles[[destination]];
+    assert result.allocated;
+    assert result.valid_rows >= 1;
+    assert result.valid_columns >= 1;
+    assert TileTTRIDataTypeSupported(result.data_type);
+    let one = TileTTRIOneEncoding(result.data_type);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -309,53 +311,27 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/irregular-and-complex/initialization/TTRI.asl -->
 ```asl
-pure func TTRIDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileTTRIDataTypeSupported(data_type);
-end;
-
-pure func TTRIDefaultDiagonal()
-    => integer {-65535..65535}
-begin
-    return 0;
-end;
-
-pure func TTRIDefaultUpper() => boolean
-begin
-    return FALSE;
-end;
-
-readonly func TTRIOperandsLegal(
-    destination: TileIndex,
-    upper: boolean,
-    diagonal: integer {-65535..65535}) => boolean
-begin
-    return TileOperandsLegal_TTRI(
-        destination,
-        upper,
-        diagonal);
-end;
-
-readonly func TTRIHandler() => TileSemanticHandler
-begin
-    return TileHandler_TTRI;
-end;
-
-func ExecuteTTRI(
-    destination: TileIndex,
-    upper: boolean,
-    diagonal: integer {-65535..65535})
-begin
-    assert TTRIOperandsLegal(
-        destination,
-        upper,
-        diagonal);
-    TTRI(
-        destination,
-        upper,
-        diagonal);
-end;
+    for row = 0 to result.valid_rows - 1 looplimit 65536 do
+        for column = 0 to result.valid_columns - 1 looplimit 65536 do
+            let boundary: integer = row + diagonal;
+            let selected = if upper then
+                column >= boundary
+            else
+                column <= boundary;
+            let element = TileLogicalLinearIndex(
+                result,
+                row as integer {0..65535},
+                column as integer {0..65535});
+            result = TileInfoWithLogicalElement(result, element,
+                if selected then
+                one
+            else
+                Zeros{PTO_XLEN});
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, TilePad_Null);
+    _Tiles[[destination]] = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

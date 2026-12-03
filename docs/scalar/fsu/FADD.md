@@ -118,11 +118,12 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/fsu/FADD.asl -->
 ```asl
-readonly func FADDOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_FADD;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let t = ScalarFPSourceTypeCode(SrcType);
+    // Shared Decode admits SrcType '00' and '01'.
+    let width = if t == '00000' then 64 else 32;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -130,48 +131,13 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/fsu/FADD.asl -->
 ```asl
-readonly func FADDHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_FloatingBinary;
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
+    let (result, flags) = ScalarFPBinaryProfile(FloatingBinary_ADD, ScalarFPActiveRoundingMode(), t,
+        ZeroExtend{PTO_XLEN}(left[width-1:0]), ZeroExtend{PTO_XLEN}(right[width-1:0]));
 
-pure func FADDSourceTypeLegal(encoded: bits(2))
-    => boolean
-begin
-    return encoded == '00' || encoded == '01';
-end;
-
-pure func DecodeFADDSourceCarrier(encoded: bits(2))
-    => bits(5)
-begin
-    assert FADDSourceTypeLegal(encoded);
-    return ScalarFPSourceTypeCode(encoded);
-end;
-
-pure func FADDSourceArity()
-    => integer {1..3}
-begin
-    return 2;
-end;
-
-pure func FADDUsesProfileFlags()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FADDUsesActiveRounding()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FADDBinaryOperation()
-    => FloatingBinaryOperation
-begin
-    return FloatingBinary_ADD;
-end;
+    ScalarFPRecordFlags(flags);
+    Reg5(d) = NormalizeScalarFPResult(result, t);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

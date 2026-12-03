@@ -114,10 +114,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/HL.ADDI.asl -->
 ```asl
-readonly func HLADDIOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_ADDI;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let immediate = ZeroExtend{PTO_XLEN}(uimm24);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -125,40 +124,10 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/HL.ADDI.asl -->
 ```asl
-readonly func HLADDIHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarBinary;
-end;
+    let left = Reg5(n);
 
-pure func HLADDIImmediateWidth()
-    => integer {1..64}
-begin
-    return 24;
-end;
-
-pure func HLADDIImmediateIsUnsigned()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func HLADDIIsWordOperation()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func HLADDIResult(
-    left: Word,
-    immediate: bits(24))
-    => Word
-begin
-    let right = ZeroExtend{PTO_XLEN}(immediate);
-    return ScalarBinary(
-        ScalarBinary_ADD,
-        left,
-        right);
-end;
+    let result: bits(PTO_XLEN) = left + immediate;
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

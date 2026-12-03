@@ -116,11 +116,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/MIN.asl -->
 ```asl
-readonly func MINOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_MIN;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -128,27 +126,11 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/MIN.asl -->
 ```asl
-readonly func MINHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarBinary;
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
 
-pure func MINResult(left: Word, right: Word)
-    => Word
-begin
-    if SInt(left) < SInt(right) then
-        return left;
-    else
-        return right;
-    end;
-end;
-
-pure func MINUsesSignedComparison()
-    => boolean
-begin
-    return TRUE;
-end;
+    let result = if SInt(left) < SInt(right) then left else right;
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -1,4 +1,40 @@
-// PTO-UNIT: {"id":"PTO-TILE-MODEL-MEMORY-GM-ATOM-RED-EXECUTION","surface":"tile","classification":["model","memory","gm-atom-red-execution"],"depends_on":["PTO-TILE-MODEL-MEMORY-GM-ATOM-RED","PTO-TILE-MODEL-MEMORY-GATHER-SCATTER","PTO-TILE-MODEL-MEMORY-SHARED-MOVEMENT-TYPES","PTO-TILE-MODEL-EXECUTION-MASK-STATE"]}
+// PTO-UNIT: {"id":"PTO-TILE-MODEL-MEMORY-GM-ATOM-RED-EXECUTION","surface":"tile","classification":["model","memory","gm-atom-red-execution"],"depends_on":["PTO-TILE-MODEL-MEMORY-GM-ATOM-RED","PTO-TILE-MODEL-MEMORY-GATHER-SCATTER","PTO-TILE-MODEL-MEMORY-SHARED-MOVEMENT-TYPES","PTO-TILE-MODEL-EXECUTION-MASK-STATE","PTO-TILE-MGATHER-CAS","PTO-TILE-MGATHER-EXCH","PTO-TILE-MGATHER-ADD","PTO-TILE-MGATHER-INC","PTO-TILE-MGATHER-DEC","PTO-TILE-MGATHER-AND","PTO-TILE-MGATHER-OR","PTO-TILE-MGATHER-XOR","PTO-TILE-MGATHER-MAX","PTO-TILE-MGATHER-MIN","PTO-TILE-MSCATTER-ADD","PTO-TILE-MSCATTER-INC","PTO-TILE-MSCATTER-DEC","PTO-TILE-MSCATTER-AND","PTO-TILE-MSCATTER-OR","PTO-TILE-MSCATTER-XOR","PTO-TILE-MSCATTER-MAX","PTO-TILE-MSCATTER-MIN"]}
+
+readonly func GMReductionResult(operation: GMReductionOperation,
+    data_type: TileDataType, old: Word, input: Word) => Word
+begin
+    case operation of
+        when GMReduction_ADD => return MSCATTERADDLaneResult(data_type, old, input);
+        when GMReduction_INC => return MSCATTERINCLaneResult(data_type, old, input);
+        when GMReduction_DEC => return MSCATTERDECLaneResult(data_type, old, input);
+        when GMReduction_AND => return MSCATTERANDLaneResult(data_type, old, input);
+        when GMReduction_OR => return MSCATTERORLaneResult(data_type, old, input);
+        when GMReduction_XOR => return MSCATTERXORLaneResult(data_type, old, input);
+        when GMReduction_MAX => return MSCATTERMAXLaneResult(data_type, old, input);
+        when GMReduction_MIN => return MSCATTERMINLaneResult(data_type, old, input);
+        otherwise => return old;
+    end;
+end;
+
+func GMAtomicResult(operation: GMAtomicOperation,
+                         data_type: TileDataType, old: Word,
+                         value: Word, expected: Word,
+                         replacement: Word) => (Word, boolean)
+begin
+    case operation of
+        when GMAtomic_CAS => return MGATHERCASLaneResult(data_type, old, expected, replacement);
+        when GMAtomic_EXCH => return MGATHEREXCHLaneResult(data_type, value);
+        when GMAtomic_ADD => return MGATHERADDLaneResult(data_type, old, value);
+        when GMAtomic_INC => return MGATHERINCLaneResult(old, value);
+        when GMAtomic_DEC => return MGATHERDECLaneResult(old, value);
+        when GMAtomic_AND => return MGATHERANDLaneResult(old, value);
+        when GMAtomic_OR => return MGATHERORLaneResult(old, value);
+        when GMAtomic_XOR => return MGATHERXORLaneResult(old, value);
+        when GMAtomic_MAX => return MGATHERMAXLaneResult(data_type, old, value);
+        when GMAtomic_MIN => return MGATHERMINLaneResult(data_type, old, value);
+    end;
+end;
+
 func GMRunAtomicToValue(destination: TileOutputValueTarget,
                 base_address: Word, indices: TileIndex,
                 value: TileIndex, expected: TileIndex, replacement: TileIndex,
@@ -233,70 +269,6 @@ begin
         let old = DecodeTileMemoryElementRaw(old_raw, data_type, FALSE);
         let new_value = GMReductionResult(operation, data_type, old,
             values[[element]]);
-        - = StoreIndexedMemoryElement(original_addresses[[element]],
-            write_translated_addresses[[element]], data_type, FALSE, new_value);
-        RecordIndexedAtomicEvent(write_translated_addresses[[element]],
-            TileMemoryElementBytes(data_type), old_raw,
-            NormalizeMemoryAccessValue(new_value, TileMemoryElementBytes(data_type)),
-            CurrentBundleMemoryOrder(), TRUE);
-    end;
-end;
-
-func GM_RED_POPC(operation: GMReductionOperation, base_address: Word, indices: TileIndex)
-begin
-    let data_type = TileDataType_U32;
-    let index_tile = _Tiles[[indices]];
-    var translated_addresses: TilePayload;
-    var write_translated_addresses: TilePayload;
-    var original_addresses: TilePayload;
-    var lane_order: ScatterLaneOrder;
-    var lane_count: integer {0..PTO_MODEL_TILE_ELEMENTS} = 0;
-    assert IndexedTLSUExecutionMaskContentsDefined(indices);
-    for row = 0 to index_tile.valid_rows - 1 looplimit 65536 do
-        for column = 0 to index_tile.valid_columns - 1 looplimit 65536 do
-            if BundleExecutionMaskActiveAt(
-                   index_tile.layout, row as integer {0..65535},
-                   column as integer {0..65535}) then
-            let element = TileStorageIndex(index_tile,
-                row as integer {0..65535}, column as integer {0..65535});
-            let address = TileMemoryByteDisplacementAddress(base_address,
-                index_tile.payload[[element]], index_tile.data_type);
-            let read_probe = ProbeTileMemoryAccess(address, data_type, FALSE);
-            if RaiseDataAccessFault(read_probe, address) then return; end;
-            let write_probe = ProbeTileMemoryAccess(address, data_type, TRUE);
-            if RaiseDataAccessFault(write_probe, address) then return; end;
-            if read_probe.translated_address != write_probe.translated_address then
-                SetFault(Fault_DataPage, address);
-                return;
-            end;
-            original_addresses[[element]] = address;
-            translated_addresses[[element]] = read_probe.translated_address;
-            write_translated_addresses[[element]] = write_probe.translated_address;
-            lane_order[[lane_count]] = NaturalToWord(element);
-            lane_count = (lane_count + 1) as integer {0..PTO_MODEL_TILE_ELEMENTS};
-            end;
-        end;
-    end;
-    for position = 0 to lane_count - 1 looplimit PTO_MODEL_TILE_ELEMENTS do
-        var selected_position: integer {0..PTO_MODEL_TILE_ELEMENTS-1} =
-            position as integer {0..PTO_MODEL_TILE_ELEMENTS-1};
-        var selected = FALSE;
-        for candidate_position = position to lane_count - 1
-            looplimit PTO_MODEL_TILE_ELEMENTS do
-            if !selected && ARBITRARY: boolean then
-                selected_position = candidate_position as
-                    integer {0..PTO_MODEL_TILE_ELEMENTS-1};
-                selected = TRUE;
-            end;
-        end;
-        let selected_element = lane_order[[selected_position]];
-        lane_order[[selected_position]] = lane_order[[position]];
-        lane_order[[position]] = selected_element;
-        let element = UInt(lane_order[[position]]) as ModelTileElementIndex;
-        let old_raw = LoadTranslatedUnsigned(translated_addresses[[element]],
-            TileMemoryElementBytes(data_type));
-        let old = DecodeTileMemoryElementRaw(old_raw, data_type, FALSE);
-        let new_value = old + Zeros{PTO_XLEN} + 1;
         - = StoreIndexedMemoryElement(original_addresses[[element]],
             write_translated_addresses[[element]], data_type, FALSE, new_value);
         RecordIndexedAtomicEvent(write_translated_addresses[[element]],

@@ -23,13 +23,10 @@
 // CUBE physical tails are Null/undefined, and all schema, tuple, step,
 // representability, TSize, and capacity rejection MUST occur before effects.
 // NDF-END: PTO-TCI-CONTRACT-001
-// DOC-BEGIN: decode
 readonly func TCIOperation() => TileOperation
 begin
     return TileOperation_TCI;
 end;
-// DOC-END: decode
-// DOC-BEGIN: operation
 pure func TCIDataTypeLegal(
     data_type: TileDataType) => boolean
 begin
@@ -76,4 +73,95 @@ begin
         start,
         descending);
 end;
-// DOC-END: operation
+
+func TCI(destination: TileIndex, start: Word, descending: boolean)
+begin
+    var result = _Tiles[[destination]];
+    assert result.allocated;
+    assert result.valid_rows == 1;
+    assert TileTCIDataTypeSupported(result.data_type);
+    let normalized_start = TileRawElementValue(
+        start,
+        result.data_type);
+    for column = 0 to result.valid_columns - 1 looplimit 65536 do
+        let element = TileLogicalLinearIndex(
+            result,
+            0,
+            column as integer {0..65535});
+        let offset = NaturalToWord(column as integer {0..65535});
+        let value = if descending then
+            normalized_start - offset
+        else
+            normalized_start + offset;
+        result = TileInfoWithLogicalElement(result, element,
+            TileRawElementValue(
+            value,
+            result.data_type));
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, TilePad_Null);
+    _Tiles[[destination]] = result;
+end;
+
+func TCICubeToValue(destination: TileInfo, start: Word,
+                    step2d: Word) => TileInfo
+begin
+    // DOC-BEGIN: decode
+    var result = destination;
+    assert result.allocated;
+    assert (result.layout == TileLayout_CUBE_M16 ||
+            result.layout == TileLayout_CUBE_M32);
+    assert result.valid_rows >= 1 && result.valid_columns >= 1;
+    assert TileTCIDataTypeSupported(result.data_type);
+    let row_step = SInt(step2d[63:32]);
+    let column_step = SInt(step2d[31:0]);
+    assert (row_step == -1 || row_step == 0 || row_step == 1) &&
+           (column_step == -1 || column_step == 0 || column_step == 1);
+    // DOC-END: decode
+
+    // DOC-BEGIN: operation
+    for row = 0 to result.valid_rows - 1 looplimit 65536 do
+        for column = 0 to result.valid_columns - 1 looplimit 65536 do
+            let element = TileLogicalLinearIndex(result,
+                row as integer {0..65535},
+                column as integer {0..65535});
+            if BundleExecutionMaskActiveAt(
+                   result.layout, row as integer {0..65535},
+                   column as integer {0..65535}) then
+                let row_offset = if row_step == -1 then
+                    Zeros{PTO_XLEN} - NaturalToWord(
+                        row as integer {0..65535})
+                else if row_step == 1 then
+                    NaturalToWord(row as integer {0..65535})
+                else
+                    Zeros{PTO_XLEN};
+                let column_offset = if column_step == -1 then
+                    Zeros{PTO_XLEN} - NaturalToWord(
+                        column as integer {0..65535})
+                else if column_step == 1 then
+                    NaturalToWord(column as integer {0..65535})
+                else
+                    Zeros{PTO_XLEN};
+                result = TileInfoWithLogicalElement(result, element,
+                    TileRawElementValue(
+                        start + row_offset + column_offset,
+                        result.data_type));
+            else
+                result = TileInfoWithLogicalElement(result, element,
+                    BundleExecutionMaskDestinationValue(
+                        result.layout, row as integer {0..65535},
+                        column as integer {0..65535}, Zeros{PTO_XLEN}));
+            end;
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    return TileWithPadding(result, TilePad_Null);
+    // DOC-END: operation
+end;
+
+func TCICube(destination: TileIndex, start: Word, step2d: Word)
+begin
+    assert TileOperandsLegal_TCICube(destination, start, step2d);
+    _Tiles[[destination]] = TCICubeToValue(
+        _Tiles[[destination]], start, step2d);
+end;

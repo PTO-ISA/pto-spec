@@ -166,10 +166,9 @@ Selects one absolute architectural GPR for B.IOR input or output binding.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/memory-and-data-movement/irregular/MGATHER_CAS.asl -->
 ```asl
-readonly func MGATHERCASEncodingMatches(operation: TileOperation) => boolean
-begin
-    return operation == TileOperation_MGATHER_CAS;
-end;
+    let observed = old;
+    let comparison = expected;
+    let desired = replacement;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -191,14 +190,10 @@ When a GPR ExecutionMask is combined with a descriptor: B.IOR MaskLoGPR, MaskHiG
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/memory-and-data-movement/irregular/MGATHER_CAS.asl -->
 ```asl
-readonly func MGATHERCASHandler() => TileSemanticHandler
-begin
-    return TileHandler_GM_ATOM_CAS;
-end;
-readonly func MGATHERCASOperation() => TileOperation
-begin
-    return TileOperation_MGATHER_CAS;
-end;
+    let matched = GMRawElementValue(observed, data_type) ==
+        GMRawElementValue(comparison, data_type);
+    if matched then return (GMRawElementValue(desired, data_type), TRUE); end;
+    return (observed, FALSE);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

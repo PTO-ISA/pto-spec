@@ -12,8 +12,5 @@ begin
     assert status == ScalarExecution_Executed;
     assert ReadGPR(1) == Zeros{PTO_XLEN};
     assert ReadTPC() == Zeros{PTO_XLEN} + 0x44;
-    assert XORIImmediateWidth() == 12;
-    assert XORIImmediateIsSigned();
-    assert !XORIIsWordOperation();
     return 0;
 end;

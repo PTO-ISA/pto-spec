@@ -120,12 +120,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/attributes/C.B.DIMI.asl -->
 ```asl
-readonly func CBDIMIEncodingMatches(
-    operation: CommandOperation)
-    => boolean
-begin
-    return operation == CommandOperation_c_b_dimi_16_3f1b113c76ce;
-end;
+    let d = UInt(LoopNest);
+    let immediate = imm8;
+    // Shared Decode rejects slot 3.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -139,26 +136,8 @@ Header command after BSTART and before the first body instruction. C.B.DIMI and 
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/attributes/C.B.DIMI.asl -->
 ```asl
-pure func CBDIMIDimension(
-    loop_nest: bits(2))
-    => BundleDimensionIndex
-begin
-    assert loop_nest != '11';
-    return UInt(loop_nest) as BundleDimensionIndex;
-end;
-
-pure func CBDIMIValue(
-    immediate: bits(8))
-    => Word
-begin
-    return ZeroExtend{PTO_XLEN}(immediate);
-end;
-
-readonly func CBDIMIHandler()
-    => CommandSemanticHandler
-begin
-    return CommandHandler_SetBundleDimension;
-end;
+    let value : bits(PTO_XLEN) = ZeroExtend{PTO_XLEN}(immediate);
+    SetBundleDimension(d as BundleDimensionIndex, value);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

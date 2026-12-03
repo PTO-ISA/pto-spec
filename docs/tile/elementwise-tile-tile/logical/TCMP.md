@@ -118,16 +118,7 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/elementwise-tile-tile/logical/TCMP.asl -->
 ```asl
-readonly func TCMPOperation() => TileOperation
-begin
-    return TileOperation_TCMP;
-end;
-
-pure func TCMPComparisonCodeLegal(
-    comparison_code: bits(3)) => boolean
-begin
-    return UInt(comparison_code) <= 5;
-end;
+    let left_tile = _Tiles[[source_left]];
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -148,47 +139,30 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/elementwise-tile-tile/logical/TCMP.asl -->
 ```asl
-pure func TCMPDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileCompareDataTypeSupported(data_type);
-end;
-
-readonly func TCMPOperandsLegal(
-    destination: TileIndex,
-    source_left: TileIndex,
-    source_right: TileIndex,
-    comparison: TileComparison) => boolean
-begin
-    return TileOperandsLegal_ExecuteTileCompare(
-        destination,
-        source_left,
-        source_right,
-        comparison);
-end;
-
-readonly func TCMPHandler() => TileSemanticHandler
-begin
-    return TileHandler_ExecuteTileCompare;
-end;
-
-func ExecuteTCMP(
-    destination: TileIndex,
-    source_left: TileIndex,
-    source_right: TileIndex,
-    comparison: TileComparison)
-begin
-    assert TCMPOperandsLegal(
-        destination,
-        source_left,
-        source_right,
-        comparison);
-    ExecuteTileCompare(
-        destination,
-        source_left,
-        source_right,
-        comparison);
-end;
+    if TileLayoutIsCube(left_tile.layout) then
+        return ExecuteTileCompareCellAsToValue(
+            destination, source_left, source_right, comparison, operation_type);
+    end;
+    let right_tile = _Tiles[[source_right]];
+    var result = destination.value;
+    var flags = Zeros{5};
+    for row = 0 to left_tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to left_tile.valid_columns - 1 looplimit 65536 do
+            let element = TileLogicalLinearIndex(left_tile,
+                row as integer {0..65535}, column as integer {0..65535});
+            let (predicate, element_flags) = TileCompareElement(
+                comparison, operation_type,
+                TileReadLogicalElement(left_tile, element),
+                TileReadLogicalElement(right_tile, element));
+            result = TileInfoWithPredicateBit(result,
+                row as integer {0..65535}, column as integer {0..65535},
+                predicate);
+            flags = flags OR element_flags;
+        end;
+    end;
+    result = PredicateTileWithPadding(result, CurrentBundlePadValue());
+    RecordNumericStatusFlags(flags);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

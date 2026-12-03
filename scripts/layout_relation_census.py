@@ -3962,7 +3962,201 @@ def _issue422_shared_nd_to_cube_closure(
     return errors
 
 
-def _helper_deltas(before: dict[str, Any], after: dict[str, Any], before_defs: dict[str, list[dict[str, Any]]], after_defs: dict[str, list[dict[str, Any]]], authorized_helper_names: set[str], allow_texpdif_changes: bool = False, allow_tlea_changes: bool = False) -> tuple[list[dict[str, Any]], list[str]]:
+# Each relocation preserves its historical before-side owner and layout domain.
+# Caller paths below apply only to the mnemonic-local execution implementation.
+READER_HELPER_OWNERS = {
+    'ExecuteTileCompareAsToValue': 'asl/tile/elementwise-tile-tile/logical/TCMP.asl',
+    'ExecuteTileCompareScalarAsToValue': 'asl/tile/tile-scalar-and-immediate/logical/TCMPS.asl',
+    'ExecuteTileExpdifToValue': 'asl/tile/elementwise-tile-tile/transcendental/TEXPDIF.asl',
+    'ExecuteTileFillScalarToValue': 'asl/tile/tile-scalar-and-immediate/initialization/TEXPANDS.asl',
+    'ExecuteTileSelectCUBEGPRAsToValue': 'asl/tile/elementwise-tile-tile/logical/TSEL.asl',
+    'ExecuteTileSelectScalarCUBEGPRAsToValue': 'asl/tile/tile-scalar-and-immediate/logical/TSELS.asl',
+    'ExecuteTileSelectScalarToValue': 'asl/tile/tile-scalar-and-immediate/logical/TSELS.asl',
+    'ExecuteTileSelectToValue': 'asl/tile/elementwise-tile-tile/logical/TSEL.asl',
+    'ExecuteTileStoreSnapshot': 'asl/tile/memory-and-data-movement/regular/TSTORE.asl',
+    'ExecuteTileStoreSnapshotProgress': 'asl/tile/memory-and-data-movement/regular/TSTORE.asl',
+    'TCICubeToValue': 'asl/tile/irregular-and-complex/initialization/TCI.asl',
+    'TCVTToValue': 'asl/tile/elementwise-tile-tile/format-conversion/TCVT.asl',
+    'TFMAWithDestinationValue': 'asl/tile/elementwise-tile-tile/arithmetic/TFMA.asl',
+    'TGPR2TToValue': 'asl/tile/layout-and-rearrangement/layout/TGPR2T.asl',
+    'TLEAToValue': 'asl/tile/tile-scalar-and-immediate/arithmetic/TLEA.asl',
+    'TLOADToValue': 'asl/tile/memory-and-data-movement/regular/TLOAD.asl',
+}
+READER_CALLER_PATHS = {
+    ("ExecuteTileStoreSnapshotProgress", "asl/tile/model/memory/load-store.asl"):
+        "asl/tile/memory-and-data-movement/regular/TSTORE.asl",
+    ("TLOADShared", "asl/tile/model/memory/shared-movement.asl"):
+        "asl/tile/memory-and-data-movement/regular/TLOAD.asl",
+    ("TSTOREShared", "asl/tile/model/memory/shared-movement.asl"):
+        "asl/tile/memory-and-data-movement/regular/TSTORE.asl",
+    ("TSTORESharedPerPE", "asl/tile/model/memory/shared-movement.asl"):
+        "asl/tile/memory-and-data-movement/regular/TSTORE.asl",
+    ("TLOADToValue", "asl/tile/model/memory/load-store.asl"):
+        "asl/tile/memory-and-data-movement/regular/TLOAD.asl",
+    ('ExecuteTileCompareAsToValue', 'asl/tile/model/execution/comparison-value.asl'): 'asl/tile/elementwise-tile-tile/logical/TCMP.asl',
+    ('ExecuteTileCompareScalarAsToValue', 'asl/tile/model/execution/comparison-value.asl'): 'asl/tile/tile-scalar-and-immediate/logical/TCMPS.asl',
+    ('ExecuteTileExpdif', 'asl/tile/model/execution/expdif.asl'): 'asl/tile/elementwise-tile-tile/transcendental/TEXPDIF.asl',
+    ('ExecuteTileFillScalar', 'asl/tile/model/execution/elementwise.asl'): 'asl/tile/tile-scalar-and-immediate/initialization/TEXPANDS.asl',
+    ('ExecuteTileSelectCUBEGPR', 'asl/tile/model/execution/predicate-carriers.asl'): 'asl/tile/elementwise-tile-tile/logical/TSEL.asl',
+    ('ExecuteTileSelectCUBEGPRAs', 'asl/tile/model/execution/predicate-carriers.asl'): 'asl/tile/elementwise-tile-tile/logical/TSEL.asl',
+    ('ExecuteTileSelectCUBEGPRAsToValue', 'asl/tile/model/execution/predicate-carriers-value.asl'): 'asl/tile/elementwise-tile-tile/logical/TSEL.asl',
+    ('ExecuteTileSelectScalarCUBEGPR', 'asl/tile/model/execution/predicate-carriers.asl'): 'asl/tile/tile-scalar-and-immediate/logical/TSELS.asl',
+    ('ExecuteTileSelectScalarCUBEGPRAs', 'asl/tile/model/execution/predicate-carriers.asl'): 'asl/tile/tile-scalar-and-immediate/logical/TSELS.asl',
+    ('ExecuteTileSelectScalarCUBEGPRAsToValue', 'asl/tile/model/execution/predicate-carriers-value.asl'): 'asl/tile/tile-scalar-and-immediate/logical/TSELS.asl',
+    ('ExecuteTileStoreSnapshot', 'asl/tile/model/memory/load-store.asl'): 'asl/tile/memory-and-data-movement/regular/TSTORE.asl',
+    ('MGATHER_MASKToValue', 'asl/tile/model/memory/gather-scatter-values.asl'): 'asl/tile/memory-and-data-movement/irregular/MGATHER_MASK.asl',
+    ('TCICube', 'asl/tile/model/execution/generation.asl'): 'asl/tile/irregular-and-complex/initialization/TCI.asl',
+    ('TCVT', 'asl/tile/model/numeric/formats.asl'): 'asl/tile/elementwise-tile-tile/format-conversion/TCVT.asl',
+    ('TFMA', 'asl/tile/model/execution/fused-multiply-add.asl'): 'asl/tile/elementwise-tile-tile/arithmetic/TFMA.asl',
+    ('TLEA', 'asl/tile/model/execution/lea.asl'): 'asl/tile/tile-scalar-and-immediate/arithmetic/TLEA.asl',
+    ('TLOAD', 'asl/tile/model/memory/load-store.asl'): 'asl/tile/memory-and-data-movement/regular/TLOAD.asl',
+    ('TSTORE', 'asl/tile/model/memory/load-store.asl'): 'asl/tile/memory-and-data-movement/regular/TSTORE.asl',
+}
+READER_REMOVED_CALLS = {
+    'ExecuteTileBinaryToValue': ('ExecuteTileInstructionWithoutTimeWithDestinationValue', 'generated/scripts/generate-asl-decoders:decoder'),
+    'ExecuteTileExpandToValue': ('ExecuteTileInstructionWithoutTimeWithDestinationValue', 'generated/scripts/generate-asl-decoders:decoder'),
+    'ExecuteTileReductionToValue': ('ExecuteTileInstructionWithoutTimeWithDestinationValue', 'generated/scripts/generate-asl-decoders:decoder'),
+    'ExecuteTileScalarToValue': ('ExecuteTileInstructionWithoutTimeWithDestinationValue', 'generated/scripts/generate-asl-decoders:decoder'),
+    'ExecuteTileUnaryToValue': ('ExecuteTileInstructionWithoutTimeWithDestinationValue', 'generated/scripts/generate-asl-decoders:decoder'),
+    'TGATHERToValue': ('TGATHER', 'asl/tile/model/execution/indexed-rearrangement.asl'),
+}
+READER_MOVED_COMPARISON_AND_FILL = {
+    'ExecuteTileCompare': (
+        'asl/tile/model/execution/comparison.asl',
+        'asl/tile/elementwise-tile-tile/logical/TCMP.asl',
+        {
+            ('InstructionContractExecute_TCMP', 'asl/tile/elementwise-tile-tile/logical/TCMP.asl'),
+        },
+        {
+            ('ExecuteTCMP', 'asl/tile/elementwise-tile-tile/logical/TCMP.asl'),
+        },
+    ),
+    'ExecuteTileCompareAs': (
+        'asl/tile/model/execution/comparison.asl',
+        'asl/tile/elementwise-tile-tile/logical/TCMP.asl',
+        {
+            ('ExecuteTileCompare', 'asl/tile/model/execution/comparison.asl'),
+        },
+        {
+            ('ExecuteTileCompare', 'asl/tile/elementwise-tile-tile/logical/TCMP.asl'),
+        },
+    ),
+    'ExecuteTileCompareScalar': (
+        'asl/tile/model/execution/comparison.asl',
+        'asl/tile/tile-scalar-and-immediate/logical/TCMPS.asl',
+        {
+            ('InstructionContractExecute_TCMPS', 'asl/tile/tile-scalar-and-immediate/logical/TCMPS.asl'),
+        },
+        {
+            ('ExecuteTCMPS', 'asl/tile/tile-scalar-and-immediate/logical/TCMPS.asl'),
+        },
+    ),
+    'ExecuteTileCompareScalarAs': (
+        'asl/tile/model/execution/comparison.asl',
+        'asl/tile/tile-scalar-and-immediate/logical/TCMPS.asl',
+        {
+            ('ExecuteTileCompareScalar', 'asl/tile/model/execution/comparison.asl'),
+        },
+        {
+            ('ExecuteTileCompareScalar', 'asl/tile/tile-scalar-and-immediate/logical/TCMPS.asl'),
+        },
+    ),
+    'ExecuteTileFillScalar': (
+        'asl/tile/model/execution/elementwise.asl',
+        'asl/tile/tile-scalar-and-immediate/initialization/TEXPANDS.asl',
+        {
+            ('InstructionContractExecute_TEXPANDS', 'asl/tile/tile-scalar-and-immediate/initialization/TEXPANDS.asl'),
+        },
+        {
+            ('ExecuteTEXPANDS', 'asl/tile/tile-scalar-and-immediate/initialization/TEXPANDS.asl'),
+        },
+    ),
+    'ExecuteTileSelect': (
+        'asl/tile/model/execution/comparison.asl',
+        'asl/tile/elementwise-tile-tile/logical/TSEL.asl',
+        {
+            ('InstructionContractExecute_TSEL', 'asl/tile/elementwise-tile-tile/logical/TSEL.asl'),
+        },
+        {
+            ('ExecuteTSEL', 'asl/tile/elementwise-tile-tile/logical/TSEL.asl'),
+        },
+    ),
+    'ExecuteTileSelectAs': (
+        'asl/tile/model/execution/comparison.asl',
+        'asl/tile/elementwise-tile-tile/logical/TSEL.asl',
+        {
+            ('ExecuteTileSelect', 'asl/tile/model/execution/comparison.asl'),
+        },
+        {
+            ('ExecuteTileSelect', 'asl/tile/elementwise-tile-tile/logical/TSEL.asl'),
+        },
+    ),
+    'ExecuteTileSelectScalar': (
+        'asl/tile/model/execution/comparison.asl',
+        'asl/tile/tile-scalar-and-immediate/logical/TSELS.asl',
+        {
+            ('InstructionContractExecute_TSELS', 'asl/tile/tile-scalar-and-immediate/logical/TSELS.asl'),
+        },
+        {
+            ('ExecuteTSELS', 'asl/tile/tile-scalar-and-immediate/logical/TSELS.asl'),
+        },
+    ),
+    'ExecuteTileSelectScalarAs': (
+        'asl/tile/model/execution/comparison.asl',
+        'asl/tile/tile-scalar-and-immediate/logical/TSELS.asl',
+        {
+            ('ExecuteTileSelectScalar', 'asl/tile/model/execution/comparison.asl'),
+        },
+        {
+            ('ExecuteTileSelectScalar', 'asl/tile/tile-scalar-and-immediate/logical/TSELS.asl'),
+        },
+    ),
+    'TileCompareCUBEScalarToGPRAs': (
+        'asl/tile/model/execution/predicate-carriers.asl',
+        'asl/tile/tile-scalar-and-immediate/logical/TCMPS.asl',
+        {
+            ('ExecuteBundleComparisonGPRCarrier', 'asl/block/model/dispatch/tile-execution.asl'),
+            ('TileCompareCUBEScalarToGPR', 'asl/tile/model/execution/predicate-carriers.asl'),
+        },
+        {
+            ('ExecuteBundleComparisonGPRCarrier', 'asl/block/model/dispatch/predicate-destination.asl'),
+            ('TileCompareCUBEScalarToGPR', 'asl/tile/tile-scalar-and-immediate/logical/TCMPS.asl'),
+        },
+    ),
+    'TileCompareCUBEToGPRAs': (
+        'asl/tile/model/execution/comparison.asl',
+        'asl/tile/elementwise-tile-tile/logical/TCMP.asl',
+        {
+            ('ExecuteBundleComparisonGPRCarrier', 'asl/block/model/dispatch/tile-execution.asl'),
+            ('TileCompareCUBEToGPR', 'asl/tile/model/execution/comparison.asl'),
+        },
+        {
+            ('ExecuteBundleComparisonGPRCarrier', 'asl/block/model/dispatch/predicate-destination.asl'),
+            ('TileCompareCUBEToGPR', 'asl/tile/elementwise-tile-tile/logical/TCMP.asl'),
+        },
+    ),
+}
+READER_EXECUTION_CLASSIFICATION = "mnemonic-local Tile execution relocation"
+
+
+def _reader_caller_paths(callers: set[tuple[str, str]]) -> set[tuple[str, str]]:
+    return {(name, READER_CALLER_PATHS.get((name, path), path))
+            for name, path in callers}
+
+
+def _reader_helper_spec(name: str, spec: dict[str, Any]) -> dict[str, Any]:
+    callers = set(spec["after_callers"])
+    if name in READER_REMOVED_CALLS:
+        callers.remove(READER_REMOVED_CALLS[name])
+    return {
+        **spec,
+        "after": [(READER_HELPER_OWNERS.get(name, path), layouts)
+                  for path, layouts in spec["after"]],
+        "after_callers": _reader_caller_paths(callers),
+    }
+
+
+def _helper_deltas(before: dict[str, Any], after: dict[str, Any], before_defs: dict[str, list[dict[str, Any]]], after_defs: dict[str, list[dict[str, Any]]], authorized_helper_names: set[str], allow_texpdif_changes: bool = False, allow_tlea_changes: bool = False, reader_execution: bool = False) -> tuple[list[dict[str, Any]], list[str]]:
     rows: list[dict[str, Any]] = []
     errors: list[str] = []
     issue371_b64_active = "TileCubeM32B64DataType" in after["helpers"]
@@ -4013,6 +4207,11 @@ def _helper_deltas(before: dict[str, Any], after: dict[str, Any], before_defs: d
             removed, added = READABLE_TLSU_CALLER_CHANGES.get(name, (set(), set()))
             if removed <= expected_callers:
                 expected_callers = (expected_callers - removed) | added
+            if reader_execution and renamed == "TileElementAddress":
+                expected_callers = _reader_caller_paths(expected_callers) | {
+                    ("TLOADGMAddress", "asl/tile/memory-and-data-movement/regular/TLOAD.asl"),
+                    ("TSTOREGMAddress", "asl/tile/memory-and-data-movement/regular/TSTORE.asl"),
+                }
             valid = (
                 [(row["path"], row["layouts"]) for row in old_defs] ==
                 [(row["path"], row["layouts"]) for row in new_defs] and
@@ -4146,6 +4345,8 @@ def _helper_deltas(before: dict[str, Any], after: dict[str, Any], before_defs: d
                 helper_classification = ISSUE422_SHARED_ND_TO_CUBE_CLASSIFICATION
                 helper_issue = "Issue #422 reverse Shared ND-to-CUBE TMOV"
             if helper_spec is not None:
+                if reader_execution:
+                    helper_spec = _reader_helper_spec(name, helper_spec)
                 old_shape = sorted(
                     (row["path"], tuple(sorted(row["layouts"])))
                     for row in old_defs
@@ -4303,6 +4504,25 @@ def _helper_deltas(before: dict[str, Any], after: dict[str, Any], before_defs: d
                                  "before": old_defs, "after": new_defs,
                                  "owner_decision": classification})
                 continue
+            if reader_execution and name in READER_MOVED_COMPARISON_AND_FILL:
+                old_path, new_path, old_callers, new_callers = READER_MOVED_COMPARISON_AND_FILL[name]
+                valid = (
+                    len(old_defs) == len(new_defs) == 1
+                    and old_defs[0]["path"] == old_path and new_defs[0]["path"] == new_path
+                    and not old_defs[0]["layouts"] and not new_defs[0]["layouts"]
+                    and _direct_callers(before_defs, name) == old_callers
+                    and _direct_callers(after_defs, name) == new_callers
+                )
+                if not valid:
+                    errors.append(f"mnemonic-local Tile helper owner/layout/caller mismatch: {name}")
+                classification = (
+                    EXECUTION_MASK_HELPER_CLASSIFICATION
+                    if name in EXECUTION_MASK_HELPER_BODY_CHANGES
+                    else READER_EXECUTION_CLASSIFICATION
+                )
+                rows.append({"name": name, "before": old_defs, "after": new_defs,
+                             "classification": classification if valid else "UNCLASSIFIED"})
+                continue
             if allow_texpdif_changes and name in TEXPDIF_COMMON_HELPERS:
                 valid_change = False
                 if name == "TileExpandExpdifTypePairLegal":
@@ -4310,7 +4530,11 @@ def _helper_deltas(before: dict[str, Any], after: dict[str, Any], before_defs: d
                 elif name in TEXPDIF_COMMON_HELPER_PATHS:
                     valid_change = (
                         len(new_defs) == 1 and
-                        new_defs[0]["path"] == TEXPDIF_COMMON_HELPER_PATHS[name] and
+                        new_defs[0]["path"] == (
+                            "asl/tile/elementwise-tile-tile/transcendental/TEXPDIF.asl"
+                            if reader_execution and name == "ExecuteTileExpdif"
+                            else TEXPDIF_COMMON_HELPER_PATHS[name]
+                        ) and
                         len(old_defs) <= 1
                     )
                 if not valid_change:
@@ -4454,7 +4678,9 @@ def _helper_deltas(before: dict[str, Any], after: dict[str, Any], before_defs: d
                     set(old["layouts"]) == set(spec["layouts"]) and
                     set(new["layouts"]) == set(spec["layouts"]) and
                     before_callers == set(spec["before_callers"]) and
-                    after_callers == set(spec["after_callers"])
+                    after_callers == (set() if reader_execution else spec["after_callers"])
+                    and (not reader_execution or _reader_local_value_owners(
+                        after_defs, ISSUE356_REDUCTION_OPERATION_CALLERS))
                 )
                 if not valid:
                     errors.append(
@@ -4497,6 +4723,14 @@ def _helper_deltas(before: dict[str, Any], after: dict[str, Any], before_defs: d
             if (classification is None and allow_tlea_changes and
                     name in TLEA_COMMON_HELPERS):
                 classification = TLEA_LAYOUT_CLASSIFICATION
+            if reader_execution and name == "TileInfoWithCellByte":
+                # The migration exposes the pre-existing b64-aware helper to
+                # additional call-graph roots. Its body is identical to 7c0e64883.
+                if (old["path"] == new["path"] == "asl/tile/model/execution/rearrangement.asl"
+                        and not old["layouts"] and not new["layouts"]
+                        and new["sha256"] ==
+                        "f25baac6f9cb609960bd36c00fe7866c2ec392f8b485e93d006bce56ef322355"):
+                    classification = READER_EXECUTION_CLASSIFICATION
             if classification is None and name in authorized_helper_names:
                 classification = "operation-scoped accepted layout/relation owner"
             if name == R4_EXECUTION_HELPER["name"]:
@@ -4549,12 +4783,26 @@ def _operation_key_rows(inventory: dict[str, Any]) -> dict[tuple[str, str], dict
                          "bundle_owner": op["form_owners"].get("bundle")}]}
 
 
+def _reader_local_value_owners(
+    definitions: dict[str, list[dict[str, Any]]], operations: set[tuple[str, str]],
+) -> bool:
+    for entry, path in operations:
+        direct = definitions.get(entry, [])
+        prepared = definitions.get(entry + "ToValue", [])
+        if (len(direct) != 1 or len(prepared) != 1
+                or direct[0]["path"] != path or prepared[0]["path"] != path
+                or not any(name == entry + "ToValue" for name, _ in direct[0]["calls"])):
+            return False
+    return True
+
+
 def _r4_layout_relation_closure(
     before_inventory: dict[str, Any], after_inventory: dict[str, Any],
     before_reach: dict[str, Any], after_reach: dict[str, Any],
     before_defs: dict[str, list[dict[str, Any]]], after_defs: dict[str, list[dict[str, Any]]],
     operation_models_before: dict[tuple[str, str], dict[str, Any]],
     operation_models_after: dict[tuple[str, str], dict[str, Any]],
+    reader_execution: bool,
 ) -> tuple[list[str], set[str]]:
     """Check the frozen r4 layout/relation and operation-helper owner contract."""
     available = set(after_inventory["operations"])
@@ -4664,7 +4912,9 @@ def _r4_layout_relation_closure(
     new_execution_helpers = after_reach.get("helpers", {}).get(R4_EXECUTION_HELPER["name"], [])
     execution_valid = (
         handled_expansions == R4_EXPANSION_OPERATIONS and
-        _direct_callers(after_defs, R4_EXECUTION_HELPER["name"]) == expected_execution_callers and
+        _direct_callers(after_defs, R4_EXECUTION_HELPER["name"]) ==
+        (set() if reader_execution else expected_execution_callers) and
+        (not reader_execution or _reader_local_value_owners(after_defs, expected_execution_callers)) and
         handled_before_expansions == R4_EXPANSION_OPERATIONS and
         _direct_callers(before_defs, R4_EXECUTION_HELPER["name"]) == expected_before_callers and
         len(old_execution_defs) == 1 and len(new_execution_defs) == 1 and
@@ -4818,9 +5068,12 @@ def _census_texts(before_map: dict[str, str], after_map: dict[str, str], baselin
                 f"for {mnemonic}/{form}"
             )
 
+    reader_execution = "func ExecuteTADDToValue(" in after_map.get(
+        "asl/tile/elementwise-tile-tile/arithmetic/TADD.asl", ""
+    )
     r4_errors, r4_authorized_helpers = _r4_layout_relation_closure(
         before_inventory, after_inventory, before_reach, after_reach,
-        before_defs, after_defs, operation_models_before, operation_models_after,
+        before_defs, after_defs, operation_models_before, operation_models_after, reader_execution,
     )
     errors.extend(r4_errors)
     r4_contract_valid = not r4_errors
@@ -4918,6 +5171,7 @@ def _census_texts(before_map: dict[str, str], after_map: dict[str, str], baselin
         before_reach, after_reach, before_defs, after_defs, authorized_helpers,
         allow_texpdif_changes=after_has_texpdif and not before_has_texpdif,
         allow_tlea_changes=after_has_tlea and not before_has_tlea,
+        reader_execution=reader_execution,
     )
     errors.extend(helper_errors)
     if enforce_closure:

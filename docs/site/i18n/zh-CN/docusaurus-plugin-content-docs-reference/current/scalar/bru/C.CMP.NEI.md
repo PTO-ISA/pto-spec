@@ -114,10 +114,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/bru/C.CMP.NEI.asl -->
 ```asl
-readonly func CCMPNEIOperation() => ScalarOperation
-begin
-    return ScalarOperation_C_CMP_NEI;
-end;
+    let d = 31;
+    let n = 24;
+    let immediate = SignExtend{PTO_XLEN}(simm5);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -125,27 +124,11 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/bru/C.CMP.NEI.asl -->
 ```asl
-readonly func CCMPNEIHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteCompare;
-end;
+    let left = Reg5(n);
+    let condition = left != immediate;
 
-pure func CCMPNEICondition()
-    => ScalarCondition
-begin
-    return ScalarCondition_NE;
-end;
-
-pure func CCMPNEIResult(
-    left: Word,
-    right: Word)
-    => boolean
-begin
-    return ConditionHolds(
-        CCMPNEICondition(),
-        left,
-        right);
-end;
+    let result = if condition then Zeros{PTO_XLEN} + 1 else Zeros{PTO_XLEN};
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

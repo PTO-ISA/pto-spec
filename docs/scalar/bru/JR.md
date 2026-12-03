@@ -112,10 +112,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/bru/JR.asl -->
 ```asl
-readonly func JROperation() => ScalarOperation
-begin
-    return ScalarOperation_JR;
-end;
+    let n = UInt(SrcL);
+    let offset = SignExtend{PTO_XLEN}(simm12);
+    // SrcZero has no operand or readiness role.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -123,24 +122,13 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/bru/JR.asl -->
 ```asl
-readonly func JRHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_JumpRegister;
-end;
-
-pure func JRRequiresEvenTarget()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func JRTarget(
-    register_value: Word,
-    halfword_offset: Word)
-    => Word
-begin
-    return register_value + LSL(halfword_offset, 1);
-end;
+    let base = Reg5(n);
+    let target = base + LSL(offset, 1);
+    if target[0] == '1' then
+        SetFault(Fault_InstructionPC, target);
+        return;
+    end;
+    WriteTPC(target);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

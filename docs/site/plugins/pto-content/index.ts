@@ -45,7 +45,7 @@ import {legacyReferenceRoute, unitRoute} from './routes';
 import {inlineUnitSource} from './unitSource';
 import {manualSectionPath, type ManualIndexData} from '../../src/manual/sections';
 import {buildManualIndexes, manualSection, manualTileAssembly, type ManualCatalogs} from './manualCatalog';
-import {projectManualAsl} from './manualAsl';
+import {projectManualAsl, regionLines} from './manualAsl';
 
 const TLOAD_ROUTE =
   '/instructions/tile/memory-and-data-movement/regular/TLOAD/';
@@ -3442,14 +3442,16 @@ export default function ptoContentPlugin(context: LoadContext): Plugin<LoadedPto
       const instructionCoverage = content.units
         .filter(({data}) => typeof data.unit.mnemonic === 'string')
         .map(({data, route}) => {
-          const docRegion = (name: string): string | null => {
-            const match = data.source.text.match(
-              new RegExp(`^// DOC-BEGIN: ${name}\\s*$\\n([\\s\\S]*?)^// DOC-END: ${name}\\s*$`, 'm'),
-            );
-            return match?.[1]?.trim() ?? null;
+          const sourceLines = data.source.text.replace(/\r\n?/g, '\n').split('\n');
+          const docRegion = (phase: 'decode' | 'operation'): string | null => {
+            const region = regionLines(sourceLines, phase);
+            return region === null ? null : sourceLines.slice(region.start, region.end).join('\n');
           };
           const decode = docRegion('decode');
           const operation = docRegion('operation');
+          const hasExecutionBody = (phase: 'decode' | 'operation') =>
+            data.manual?.asl.functions.some((region) =>
+              region.phase === phase && region.sourceKind === 'body') ?? false;
           const contract = data.metadata.contract !== null &&
             typeof data.metadata.contract === 'object' &&
             !Array.isArray(data.metadata.contract)
@@ -3480,9 +3482,11 @@ export default function ptoContentPlugin(context: LoadContext): Plugin<LoadedPto
             0,
           );
           const decodeStatus = decode === null ? 'missing' :
-            /\bDecode_[A-Za-z0-9_]+\s*\(/.test(decode) ? 'complete' : 'source-binding';
+            (hasExecutionBody('decode') || /\bDecode_[A-Za-z0-9_]+\s*\(/.test(decode))
+              ? 'complete' : 'source-binding';
           const operationStatus = operation === null ? 'missing' :
-            /\bExecuteDecoded_[A-Za-z0-9_]+\s*\(/.test(operation) ? 'complete' : 'source-binding';
+            (hasExecutionBody('operation') || /\bExecuteDecoded_[A-Za-z0-9_]+\s*\(/.test(operation))
+              ? 'complete' : 'source-binding';
           const explainedGaps: string[] = [];
           const unexplainedGaps: string[] = [];
           if (data.encoding.catalogForms.length === 0) {

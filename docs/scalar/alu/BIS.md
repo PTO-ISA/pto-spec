@@ -118,23 +118,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/BIS.asl -->
 ```asl
-readonly func BISOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_BIS;
-end;
-
-pure func BISWidth(encoded_imml: bits(6))
-    => integer {1..64}
-begin
-    return UInt(encoded_imml) + 1;
-end;
-
-pure func DecodeBISOffset(encoded_imms: bits(6))
-    => integer {0..63}
-begin
-    return UInt(encoded_imms);
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let width = UInt(imml) + 1;
+    let offset = UInt(imms);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -142,24 +129,14 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/BIS.asl -->
 ```asl
-readonly func BISHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ModifyBitfield;
-end;
+    let value = Reg5(n);
 
-pure func BISResult(
-    value: Word,
-    width: integer {1..64},
-    offset: integer {0..63})
-    => Word
-begin
-    return ModifyBitfield(
-        value,
-        width,
-        offset,
-        TRUE);
-end;
+    var result = value;
+    for i = 0 to width - 1 do
+        result[(offset + i) MOD PTO_XLEN] = '1';
+    end;
+
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

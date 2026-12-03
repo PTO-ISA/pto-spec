@@ -175,10 +175,11 @@ Carries the operation-selected PadValue or ByteId union field.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/elementwise-tile-tile/transcendental/TEXPDIF.asl -->
 ```asl
-readonly func TEXPDIFOperation() => TileOperation
-begin
-    return TileOperation_TEXPDIF;
-end;
+    let (operation_type_valid, operation_type) =
+        TileExpdifSourceOperationType(source0);
+    assert operation_type_valid;
+    let left_tile = _Tiles[[source0]];
+    let right_tile = _Tiles[[source1]];
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -197,35 +198,50 @@ B.IOT SrcTile0, SrcTile1, mask=PE_MASK, <last>, ->DstTile<TSize>; BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/elementwise-tile-tile/transcendental/TEXPDIF.asl -->
 ```asl
-pure func TEXPDIFDataTypeLegal(
-    source_operation_type: TileDataType,
-    destination_type: TileDataType) => boolean
-begin
-    return TileExpdifTypePairLegal(
-        source_operation_type, destination_type);
-end;
+    var result_tile = destination.value;
+    var accumulated_flags = Zeros{5};
 
-readonly func TEXPDIFOperandsLegal(
-    destination: TileIndex,
-    source0: TileIndex,
-    source1: TileIndex) => boolean
-begin
-    return TileOperandsLegal_ExecuteTileExpdif(
-        destination, source0, source1);
-end;
+    // Capture both complete source records before constructing any result.
+    // The destination may name either old source in the rename model.
+    for row = 0 to result_tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to result_tile.valid_columns - 1 looplimit 65536 do
+            let destination_element = TileLogicalLinearIndex(
+                result_tile,
+                row as integer {0..65535},
+                column as integer {0..65535});
+            if BundleExecutionMaskActiveAt(
+                   result_tile.layout, row as integer {0..65535},
+                   column as integer {0..65535}) then
+                let left_element = TileLogicalLinearIndex(
+                    left_tile,
+                    row as integer {0..65535},
+                    column as integer {0..65535});
+                let right_element = TileLogicalLinearIndex(
+                    right_tile,
+                    row as integer {0..65535},
+                    column as integer {0..65535});
+                let (value, element_flags) = TileExpdifValueWithTypesAndFlags(
+                    operation_type,
+                    result_tile.data_type,
+                    TileReadLogicalElement(left_tile, left_element),
+                    TileReadLogicalElement(right_tile, right_element));
+                result_tile = TileInfoWithLogicalElement(
+                    result_tile, destination_element, value);
+                accumulated_flags = accumulated_flags OR element_flags;
+            else
+                let value = BundleExecutionMaskDestinationValue(
+                    result_tile.layout, row as integer {0..65535},
+                    column as integer {0..65535}, Zeros{PTO_XLEN});
+                result_tile = TileInfoWithLogicalElement(
+                    result_tile, destination_element, value);
+            end;
+        end;
+    end;
 
-readonly func TEXPDIFHandler() => TileSemanticHandler
-begin
-    return TileHandler_ExecuteTileExpdif;
-end;
-
-func ExecuteTEXPDIF(
-    destination: TileIndex,
-    source0: TileIndex,
-    source1: TileIndex)
-begin
-    ExecuteTileExpdif(destination, source0, source1);
-end;
+    result_tile = TileWithValidRegionDefined(result_tile);
+    result_tile = TileWithPadding(result_tile, CurrentBundlePadValue());
+    RecordNumericStatusFlags(accumulated_flags);
+    return result_tile;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

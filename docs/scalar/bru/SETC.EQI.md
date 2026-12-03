@@ -122,10 +122,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/bru/SETC.EQI.asl -->
 ```asl
-readonly func SETCEQIOperation() => ScalarOperation
-begin
-    return ScalarOperation_SETC_EQI;
-end;
+    // Shared preflight requires an active Conditional body with its condition unset.
+    let n = UInt(SrcL);
+    let immediate = SignExtend{PTO_XLEN}(simm12);
+    let shift = UInt(shamt);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -139,27 +139,11 @@ Applicable only in the body of an active block whose BARG.TYPE is Conditional. A
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/bru/SETC.EQI.asl -->
 ```asl
-readonly func SETCEQIHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteSetCommit;
-end;
+    let operand = LSL(immediate, shift);
+    let left = Reg5(n);
+    let condition = left == operand;
 
-pure func SETCEQICondition()
-    => ScalarCondition
-begin
-    return ScalarCondition_EQ;
-end;
-
-pure func CommitSETCEQIResult(
-    left: Word,
-    right: Word)
-    => boolean
-begin
-    return ConditionHolds(
-        SETCEQICondition(),
-        left,
-        right);
-end;
+    SetCommitCondition(condition);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -86,11 +86,7 @@ This instruction has no explicit operand fields.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/TLB.IALL.asl -->
 ```asl
-readonly func TLBIALLOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_TLB_IALL;
-end;
+    let operand = Zeros{PTO_XLEN};
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -104,35 +100,13 @@ TLB.IALL executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/TLB.IALL.asl -->
 ```asl
-readonly func TLBIALLHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteMaintenance;
-end;
+    if CurrentACR() != 0 then
+        SetFault(Fault_IllegalInstruction, ReadPC());
+        return;
+    end;
 
-pure func TLBIALLRequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func TLBIALLMaintenanceOperation()
-    => MaintenanceOperation
-begin
-    return Maintenance_TLB_IALL;
-end;
-
-pure func TLBIALLMaintenanceUsesOperand()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func TLBIALLMaintenanceRequiresRootRing()
-    => boolean
-begin
-    return TRUE;
-end;
+    _TLBEpoch = _TLBEpoch + 1;
+    RecordMaintenance(Maintenance_TLB_IALL, operand);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

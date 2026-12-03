@@ -251,10 +251,9 @@ test('representative mnemonic, model, and architecture units use the generic wor
   expect(encodingPosition).toBeLessThan(aslPosition);
   expect(aslPosition).toBeLessThan(guidePosition);
   expect(sourcePosition).toBeGreaterThan(encodingPosition);
-  await expect(page.getByRole('heading', {name: 'ADD Operation', level: 3})).toBeVisible();
-  await expect(page.getByRole('heading', {name: 'ADD Right Operand', level: 3})).toBeVisible();
-  await expect(page.getByLabel(/ADDOperation/)).toContainText('ADDOperation');
-  await expect(page.getByLabel(/ADDRightOperand/)).toContainText('ADDRightOperand');
+  await expect(page.locator('#decode-pseudocode pre')).toContainText('let d = UInt(RegDst);');
+  await expect(page.locator('#operation-pseudocode pre')).toContainText('left + shifted');
+  await expect(page.locator('#operation-pseudocode pre')).toContainText('Reg5(d) = result;');
   await expect(page.getByText(/non-normative|unpublished release preview/i)).toHaveCount(0);
   const addEncoding = page.getByRole('heading', {name: 'Instruction encoding', level: 2}).locator('..');
   await expect(addEncoding.getByRole('region', {name: /add SrcL.*word 1/})).toBeVisible();
