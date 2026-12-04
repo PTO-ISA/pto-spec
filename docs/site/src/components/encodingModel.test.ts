@@ -21,9 +21,9 @@ function range(bits: string): {lsb: number; msb: number} {
   return {msb: first, lsb: second ?? first};
 }
 
-test('all released catalog encodings have exact exhaustive WaveDrom segments', () => {
+test('all current catalog encodings have exact exhaustive WaveDrom segments', () => {
   const forms = catalogForms();
-  assert.equal(forms.length, 578);
+  assert.equal(forms.length, 574);
   const lengthCounts = new Map<number, number>();
   let encodingWordCount = 0;
   let multiwordCount = 0;
@@ -77,9 +77,9 @@ test('all released catalog encodings have exact exhaustive WaveDrom segments', (
     }
   }
 
-  assert.equal(encodingWordCount, 579);
+  assert.equal(encodingWordCount, 575);
   assert.equal(multiwordCount, 1);
-  assert.deepEqual(Object.fromEntries(lengthCounts), {16: 34, 32: 353, 48: 190, 64: 1});
+  assert.deepEqual(Object.fromEntries(lengthCounts), {16: 34, 32: 349, 48: 190, 64: 1});
 });
 
 test('B.FPATR retains names for mask-fixed operand pieces', () => {
