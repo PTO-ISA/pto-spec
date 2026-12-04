@@ -16,7 +16,7 @@ verified PTO ISA release.
 
 ## Local commands
 
-Use Node.js 22 or newer and install from the repository's locked dependency
+Use Node.js 22.19.0 or newer and install from the repository's locked dependency
 manifest. From this directory:
 
 ```bash
