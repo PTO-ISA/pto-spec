@@ -8768,7 +8768,7 @@ def _emit_monolithic() -> None:
         for row in scalar_sys_register_transfer_rows
     )
     expected_sys_register_transfer_cases = (
-        1882 + msgb_register_count * msgb_addressable_transfer_rows
+        1917 + msgb_register_count * msgb_addressable_transfer_rows
     )
     if len(scalar_sys_register_transfer_cases) != expected_sys_register_transfer_cases:
         raise ValueError(
@@ -8850,7 +8850,7 @@ def _emit_monolithic() -> None:
         + scalar_sys_control_totality_case_count
     )
     expected_scalar_sys_stage4_case_count = (
-        4346 + msgb_register_count * msgb_addressable_transfer_rows
+        4381 + msgb_register_count * msgb_addressable_transfer_rows
     )
     if scalar_sys_stage4_case_count != expected_scalar_sys_stage4_case_count:
         raise ValueError(
@@ -11534,6 +11534,11 @@ def _emit_monolithic() -> None:
                 write_value = 0x100
             else:
                 write_value = 0x100000 + case_index
+            stored_write_value = (
+                write_value & ~0x3f
+                if behavior["write"] == "store-value-clearing-low-six-bits"
+                else write_value
+            )
             if is_msgb_register(register):
                 print(f"    WriteGPR(5, {write_value});")
             else:
@@ -11624,7 +11629,7 @@ def _emit_monolithic() -> None:
                     )
                     print(
                         f"    assert scalar_sys_transfer_after_{case_index} == "
-                        f"Zeros{{PTO_XLEN}} + {write_value};"
+                        f"Zeros{{PTO_XLEN}} + {stored_write_value};"
                     )
 
         elif class_id == "scalar-system-register-swap":
@@ -11634,6 +11639,11 @@ def _emit_monolithic() -> None:
                 write_value = 0x100
             else:
                 write_value = 0x200000 + case_index
+            stored_write_value = (
+                write_value & ~0x3f
+                if behavior["write"] == "store-value-clearing-low-six-bits"
+                else write_value
+            )
             print(f"    WriteGPR(5, Zeros{{PTO_XLEN}} + {write_value});")
             print(f"    WriteGPR(3, {bit_literal(destination_sentinel, 64)});")
             if access != "WO" and not is_msgb_register(register):
@@ -11661,7 +11671,7 @@ def _emit_monolithic() -> None:
                 )
                 print(
                     f"    assert scalar_sys_transfer_after_{case_index} == "
-                    f"Zeros{{PTO_XLEN}} + {write_value};"
+                    f"Zeros{{PTO_XLEN}} + {stored_write_value};"
                 )
             else:
                 print(
@@ -12749,6 +12759,11 @@ def _emit_monolithic() -> None:
                 write_value = 4
             else:
                 write_value = 0x100 + row_index
+            stored_write_value = (
+                write_value & ~0x3f
+                if behavior["write"] == "store-value-clearing-low-six-bits"
+                else write_value
+            )
             print(
                 f"    WriteSystemRegisterAddress({bit_literal(canonical_address, 24)}, "
                 f"Zeros{{PTO_XLEN}} + {write_value});"
@@ -12766,7 +12781,7 @@ def _emit_monolithic() -> None:
                         f"{re.sub(r'[^a-z0-9]+', '-', effect.lower()).strip('-')}"
                     )
             print(
-                f"    assert written_value_{row_index} == Zeros{{PTO_XLEN}} + {write_value};"
+                f"    assert written_value_{row_index} == Zeros{{PTO_XLEN}} + {stored_write_value};"
             )
             print("    assert _LastFault == Fault_None;")
         if first_behavior_access:

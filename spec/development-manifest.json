@@ -1,6 +1,6 @@
 {
   "catalog_counts": {
-    "command_forms": 105,
+    "command_forms": 106,
     "reservations": 50,
     "scalar_forms": 473,
     "scoped_scalar_forms": 705,
@@ -9,7 +9,7 @@
   "catalogs": {
     "command_forms": {
       "path": "spec/catalog/command-forms.json",
-      "sha256": "d131aa62391c5e3afdfc4ab24c064d7c2daf27d27e200d8f000af26e16fde4f2"
+      "sha256": "12f7ccd01928108d5df4e9a23ae12d01734bfd12e46f6e1311610e616f03b93b"
     },
     "reservations": {
       "path": "spec/catalog/extension-encoding-reservations.json",
@@ -21,7 +21,7 @@
     },
     "system_registers": {
       "path": "spec/catalog/system-registers.json",
-      "sha256": "b8b3a9b4e6a7764671636fda1142c9612bff1628e6135ad49f9e84c5e3f9c85d"
+      "sha256": "d85a4f7ffbac6ede9d000f210ee4cce0d01ada235d7a469b703809186179980a"
     },
     "tile_operations": {
       "path": "spec/catalog/tile-operations.json",
@@ -30,11 +30,11 @@
   },
   "identity": {
     "encoding_abi": "pto-isa-0.59.1-mode-function-v1",
-    "encoding_projection_sha256": "be4d660987088f32bd875ee324bc75fd9171512ea0ffaa439ed4aad1397bbb4f",
+    "encoding_projection_sha256": "b407364882306a5e466ed9e1aea149e4779f21a67814b825a3e6b39d63046f5b",
     "release": "0.59.1"
   },
   "normative_source_count": 960,
-  "normative_sources_sha256": "b1e87e7c8e7de2af2e07dd45eb9cc3d6d1a20c01039b4299d3e7c2545c3f4160",
+  "normative_sources_sha256": "ca4dce4a5ecf36815d63856432540f92221c192bdc14692239cd7b0b6660400a",
   "publication": null,
   "schema": "pto.development-manifest.v1",
   "status": "development-not-published"

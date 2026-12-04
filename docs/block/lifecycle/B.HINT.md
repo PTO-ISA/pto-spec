@@ -82,6 +82,7 @@ In the header of an active block, this hint sets `V` to 1, `L/UL` to 1, `temp` t
 ```asm
 B.HINT {BR.{likely, unlikely}, TEMP.{hot, warm, cool, none}, PRFSIZE}
 B.HINT TRACE.{begin, end}
+B.HINT BR.LIKELY <simm16>
 ```
 
 ## Encoding
@@ -90,6 +91,7 @@ B.HINT TRACE.{begin, end}
 | --- | --- | ---: | --- | --- |
 | b_hint_32_69d942ff1583 | L32 | 32 | 0x00000033 / 0x00087fff | [] |
 | b_hint_32_f7d01d734925 | L32 | 32 | 0x00001033 / 0xffff7fff | [] |
+| b_hint_32_br_likely | L32 | 32 | 0x00002033 / 0x00007fff | [] |
 
 ### Fields
 
@@ -100,6 +102,8 @@ B.HINT TRACE.{begin, end}
 | b_hint_32_69d942ff1583 | prefetch_size | 12 | encoding-defined | [{"instruction_lsb":20,"value_lsb":0,"width":12}] |
 | b_hint_32_69d942ff1583 | temp | 2 | encoding-defined | [{"instruction_lsb":17,"value_lsb":0,"width":2}] |
 | b_hint_32_f7d01d734925 | B/E | 1 | encoding-defined | [{"instruction_lsb":15,"value_lsb":0,"width":1}] |
+| b_hint_32_br_likely | simm16 | 16 | signed | [{"instruction_lsb":16,"value_lsb":0,"width":16}] |
+| b_hint_32_br_likely | V | 1 | encoding-defined | [{"instruction_lsb":15,"value_lsb":0,"width":1}] |
 
 ## Encoding class
 
@@ -117,6 +121,8 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 | b_hint_32_69d942ff1583 | prefetch_size | 12 | 0–4095 | none | none | number of cache lines to prefetch beginning with the cache line containing the current block instruction | no cache-line prefetch |
 | b_hint_32_69d942ff1583 | temp | 2 | 0–3 | none | none | temperature: 0 none, 1 cool, 2 warm, 3 hot | none |
 | b_hint_32_f7d01d734925 | B/E | 1 | 0–1 | none | none | trace boundary: 0 begin, 1 end | TRACE.begin |
+| b_hint_32_br_likely | simm16 | 16 | 0–65535 | none | none | advisory signed halfword target displacement from the block BPC | predicted target equals the block BPC |
+| b_hint_32_br_likely | V | 1 | 0–1 | none | none | branch-hint validity: 0 invalid, 1 valid | branch hint invalid; implementation predicts normally |
 
 ## Operands and results
 
@@ -127,19 +133,25 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 | temp | temperature: 0 none, 1 cool, 2 warm, 3 hot |
 | prefetch_size | number of cache lines to prefetch beginning with the cache line containing the current block instruction |
 | B/E | trace boundary: 0 begin, 1 end |
+| simm16 | advisory signed halfword target displacement from the block BPC |
 
 ## Decode
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/lifecycle/B.HINT.asl -->
 ```asl
     let trace = CommandOperandPresent(form, CommandField_B_E);
+    let target = !trace && CommandOperandPresent(form, CommandField_simm16);
     let trace_end = trace && CommandDecodedBool(instruction, form, CommandField_B_E);
-    let valid = !trace && CommandDecodedBool(instruction, form, CommandField_V);
-    let likely = !trace && CommandDecodedBool(instruction, form, CommandField_L_UL);
-    let temperature = if trace then Zeros{2}
+    let valid = !trace && !target && CommandDecodedBool(instruction, form, CommandField_V);
+    let likely = !trace && !target && CommandDecodedBool(instruction, form, CommandField_L_UL);
+    let temperature = if trace || target then Zeros{2}
         else DecodeCommandOperandRaw(instruction, form, CommandField_temp)[1:0];
-    let lines = if trace then Zeros{12}
+    let lines = if trace || target then Zeros{12}
         else DecodeCommandOperandRaw(instruction, form, CommandField_prefetch_size)[11:0];
+    let target_valid = target && CommandDecodedBool(instruction, form, CommandField_V);
+    let target_offset = if target_valid then
+        DecodeCommandOperandRaw(instruction, form, CommandField_simm16)[15:0]
+    else Zeros{16};
     let payload = instruction;
 ```
 <!-- GENERATED-ASL-END: decode -->
@@ -149,6 +161,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 ```asm
 Ordinary form: optional once after BSTART and before the block body.
 TRACE form: acts as a block start only when predecessor commit selects the fetched TRACE PC, and an installed trace block must later be terminated by BSTOP or the next block start.
+BR.LIKELY form: optional once in an ordinary block header; its target prediction is meaningful only for an indirect transfer.
 ```
 
 ## Operation
@@ -188,6 +201,8 @@ TRACE form: acts as a block start only when predecessor commit selects the fetch
     _BundleHint.branch_likely = likely;
     _BundleHint.temperature = temperature;
     _BundleHint.prefetch_size = lines;
+    _BundleHint.target_valid = target_valid;
+    _BundleHint.target_offset = target_offset;
     BundleTransformHint();
 
     if _LastFault != Fault_None then return CommandExecution_Rejected; end;
@@ -201,17 +216,20 @@ TRACE form: acts as a block start only when predecessor commit selects the fetch
 - An ordinary block may omit B.HINT; omission supplies no branch, temperature, or prefetch guidance.
 - For the ordinary form V=0 disables branch guidance, L/UL=0 denotes unlikely/fallthrough, temp=0 denotes none, and prefetch_size=0 requests no cache-line prefetch.
 - For TRACE, B/E=0 denotes begin and B/E=1 denotes end.
+- For BR.LIKELY, V=0 makes the target prediction unusable and simm16=0 predicts the block BPC.
 
 ## Legality
 
 - An ordinary B.HINT is legal only after BSTART and before the block body, and at most one B.HINT may belong to that block header.
 - A second ordinary B.HINT raises Illegal Block Exception before replacing the first hint.
 - B.HINT TRACE is a special block-start operation. It first retires any active predecessor block and opens a new empty fallthrough block only when the committed TPC equals the fetched TRACE PC.
+- BR.LIKELY is legal only in an ordinary block header and shares the one-hint limit. Its target is advisory: an unavailable, unaligned, or non-selected target changes only prediction, never a functional target or fault.
 
 ## State effects
 
 - Decode and retain the selected hint fields as pending state of the active block and increment the non-functional hint epoch.
 - TRACE.begin or TRACE.end opens an empty block and records its boundary kind only at a predecessor-selected boundary; skipped TRACE changes no hint state. An installed TRACE does not complete its new block.
+- BR.LIKELY retains V and simm16 as advisory per-block target-prediction state.
 
 ## Memory effects and ordering
 
@@ -222,6 +240,7 @@ TRACE form: acts as a block start only when predecessor commit selects the fetch
 ### Ordering
 
 - Ordinary hints update the active header in place. TRACE first commits any active predecessor, verifies that its selected TPC is the fetched TRACE PC, and only then installs and records the empty trace block.
+- BR.LIKELY records only pending prediction state; it does not affect decode, legality, control flow, or commit.
 
 ## Exceptions
 
@@ -232,3 +251,4 @@ TRACE form: acts as a block start only when predecessor commit selects the fetch
 
 - B.HINT {BR.likely, TEMP.hot, 64}
 - B.HINT TRACE.begin
+- B.HINT BR.LIKELY 8

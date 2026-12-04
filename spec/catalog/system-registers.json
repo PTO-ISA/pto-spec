@@ -2,7 +2,7 @@
   "system_register_address_bits": 24,
   "system_register_file_index_bits": 16,
   "isa": "PTO Instruction Set Architecture",
-  "register_definition_count": 102,
+  "register_definition_count": 103,
   "registers": [
     {
       "access": "RW",
@@ -122,6 +122,12 @@
       "access": "RW",
       "low_index": "0xF03",
       "name": "TRAPARG0_ACRn",
+      "scope": "context-family"
+    },
+    {
+      "access": "RW",
+      "low_index": "0xF04",
+      "name": "EBSTATEP_ACRn",
       "scope": "context-family"
     },
     {
@@ -1109,6 +1115,17 @@
         "selects-and-binds-message-context"
       ],
       "write": "message-config"
+    },
+    {
+      "id": "exception-status-pointer-storage",
+      "behavior_status": "storage-only",
+      "read": "stored-value-with-low-six-bits-zero",
+      "registers": [
+        "EBSTATEP_ACRn"
+      ],
+      "reset": "zero",
+      "side_effects": [],
+      "write": "store-value-clearing-low-six-bits"
     }
   ],
   "schema_version": 1,

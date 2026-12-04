@@ -403,7 +403,9 @@ type BundleHintAttributes of record {
     branch_valid: boolean,
     branch_likely: boolean,
     temperature: bits(2),
-    prefetch_size: bits(12)
+    prefetch_size: bits(12),
+    target_valid: boolean,
+    target_offset: bits(16)
 };
 
 // B.FPATR is a complete-bundle post-processing descriptor.  `valid` tracks

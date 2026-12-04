@@ -160,6 +160,8 @@ begin
     _BundleHint.branch_likely = FALSE;
     _BundleHint.temperature = Zeros{2};
     _BundleHint.prefetch_size = Zeros{12};
+    _BundleHint.target_valid = FALSE;
+    _BundleHint.target_offset = Zeros{16};
     _BundleFixedPointAttributes.valid = FALSE;
     _BundleFixedPointAttributes.pre_quant_mode = Zeros{6};
     _BundleFixedPointAttributes.relu_mode = Zeros{3};

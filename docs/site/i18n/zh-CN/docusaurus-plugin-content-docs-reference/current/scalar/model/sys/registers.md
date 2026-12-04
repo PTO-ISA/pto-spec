@@ -85,6 +85,12 @@ SSR 地址是 24 位的 `SystemRegisterAddress`。分派器识别三条路由：
 // PTO-UNIT: {"id":"PTO-SCALAR-MODEL-SYS-REGISTERS","surface":"scalar","classification":["model","sys","registers"],"depends_on":["PTO-SCALAR-MODEL-SYS-SEMANTICS","PTO-ARCH-SYSTEM-REGISTERS-MAINTENANCE","PTO-ARCH-STATE-MESSAGE-BUFFER"]}
 // PTO-REQ-SCALAR-SSR-001, PTO-REQ-RESET-001: canonical 24-bit
 // system-register addressing with explicit Access Control Ring checks.
+// NDF-BEGIN: PTO-SCALAR-EBSTATEP-STORAGE-001
+// ndf: kind=contract level=L1 layer=state status=accepted
+// EBSTATEP_ACRn MUST be manager-only, per-ACR pure pointer storage. A write
+// MUST clear bits [5:0] before storing the value. Reads MUST return those bits
+// as zero, and neither read nor write MUST perform an implicit memory access.
+// NDF-END: PTO-SCALAR-EBSTATEP-STORAGE-001
 
 readonly func SystemRegisterAccessPermitted(
     address: SystemRegisterAddress, write: boolean,
@@ -218,7 +224,10 @@ begin
         if low_index == 0x0f0a then
             EndOfInterrupt(ring, value);
         else
-            _ExtendedSystemRegisters[[SystemRegisterFileIndexOf(address)]] = value;
+            let stored_value = if low_index == 0x0f04 then
+                value AND NOT (Zeros{PTO_XLEN} + 0x3f)
+                else value;
+            _ExtendedSystemRegisters[[SystemRegisterFileIndexOf(address)]] = stored_value;
             if low_index == 0x0f21 then RefreshTimerPending(ring); end;
         end;
     end;
