@@ -51,9 +51,9 @@ Reading a queue entry does not remove it. In this unit, only a push changes a qu
 
 Design point: queue reads are non-consuming. The same entry can feed several instructions, and an instruction that faults after reading a queue has not changed it. In this unit an entry leaves a queue only when four newer pushes shift it out.
 
-`C.SDI`, `C.SLLI`, `C.SRLI`, and `C.SWI` read T#1 without naming it in a field, and `ScalarImplicitSourceOperandsLegal` requires T#1 to be valid for them. `C.CMP.EQI` and `C.CMP.NEI` also read T#1 implicitly, but this function does not check them.
+`C.CMP.EQI`, `C.CMP.NEI`, `C.SDI`, `C.SLLI`, `C.SRLI`, and `C.SWI` read `T#1` implicitly. `ScalarImplicitSourceOperandsLegal` checks its availability.
 
-Design point: for those four operations, availability is checked during top-level legality, before the family handler runs. If T#1 is empty, the instruction raises `Fault_IllegalInstruction` before any handler effect instead of reading a stale value.
+The [scalar dispatcher](../dispatch/top-level.md) calls the availability check before the family handler runs.
 
 `WriteCompressedTResult` always pushes to T. Compressed forms that use it, such as `C.LDI` and `C.SLLI`, have no destination field; `C.MOVI` and `C.MOVR` instead write an encoded `RegDst`.
 
@@ -119,7 +119,9 @@ readonly func ScalarImplicitSourceOperandsLegal(
     => boolean
 begin
     case operation of
-        when ScalarOperation_C_SDI,
+        when ScalarOperation_C_CMP_EQI,
+             ScalarOperation_C_CMP_NEI,
+             ScalarOperation_C_SDI,
              ScalarOperation_C_SLLI,
              ScalarOperation_C_SRLI =>
             return TemporaryQueueSourceAvailable(TRUE, 0);

@@ -3,9 +3,12 @@
 // NDF-BEGIN: PTO-B-IOT-STREAM-001
 // ndf: kind=contract level=L1 layer=block status=accepted
 // A participating B.IOT sequence MUST use one common decoded PE mask, MUST
-// terminate exactly once with L, and MUST allocate a new descriptor for each
-// destination. PEMode=000 MUST decode to zero and suppress every placement,
-// schema, and effect check. Destination SizeCode 1..10 MUST encode 128 B
+// terminate exactly once with L, MUST reject a fifth effective record before
+// binding, and MUST allocate a new descriptor for each destination. PEMode=000
+// MUST decode to zero, contribute no effective record, and suppress placement,
+// schema, and effect checks. A participating TGPR2T B.IOT MUST raise
+// Fault_BundleControl before binding if its required B.IOR records are
+// physically separated. Destination SizeCode 1..10 MUST encode 128 B
 // through 64 KiB and MUST charge the encoded capacity independently to each
 // selected PE's 256 KiB Local pool; codes 11..15 MUST remain reserved.
 // Every source selector MUST resolve newest-first within its encoded T/U/M/N
@@ -153,7 +156,8 @@ begin
         return TRUE;
     end;
 
-    if BundleTGPR2TSelected() && !BundleTGPR2TScalarBindingsComplete() then
+    if BundleTGPR2TSelected() &&
+       !BundleTGPR2TScalarBindingsReadyForDestination() then
         SetFault(Fault_BundleControl, ReadTPC());
         return FALSE;
     end;
@@ -161,7 +165,8 @@ begin
         SetFault(Fault_BundleControl, ReadTPC());
         return FALSE;
     end;
-    if !BundleTileMaskCanAppend(mask) || (has_dst && size == 0) then
+    if !BundleTileMaskCanAppend(mask) || (has_dst && size == 0) ||
+       BundleTileBindingCount() >= 4 then
         SetFault(Fault_TileLegality, ReadTPC());
         return FALSE;
     end;

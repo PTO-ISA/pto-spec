@@ -72,7 +72,7 @@ A `TLOAD` bundle has one `B.IOT` with a destination and one `B.IOR` whose `RegSr
 
 <!-- GENERATED-ASL-BEGIN: unit source=asl/block/model/dispatch/tile-instruction-operands.asl -->
 ```asl
-// PTO-UNIT: {"id":"PTO-BLOCK-MODEL-DISPATCH-TILE-INSTRUCTION-OPERANDS","surface":"block","classification":["model","dispatch","tile-instruction-operands"],"depends_on":["PTO-BLOCK-MODEL-DISPATCH-COMMAND-DATA-ATTRIBUTES","PTO-BLOCK-MODEL-DISPATCH-EXECUTION-MASK-SCHEMA","PTO-BLOCK-MODEL-DISPATCH-SCALAR-SCHEMA","PTO-BLOCK-MODEL-OPERANDS-SUBVIEW-DESCRIPTOR","PTO-TILE-MODEL-EXECUTION-UNARY"]}
+// PTO-UNIT: {"id":"PTO-BLOCK-MODEL-DISPATCH-TILE-INSTRUCTION-OPERANDS","surface":"block","classification":["model","dispatch","tile-instruction-operands"],"depends_on":["PTO-BLOCK-MODEL-DISPATCH-COMMAND-DATA-ATTRIBUTES","PTO-BLOCK-MODEL-DISPATCH-EXECUTION-MASK-SCHEMA","PTO-BLOCK-MODEL-DISPATCH-SCALAR-SCHEMA","PTO-BLOCK-MODEL-OPERANDS-SUBVIEW-DESCRIPTOR","PTO-TILE-MODEL-DEFINEDNESS-ELEMENTS","PTO-TILE-MODEL-EXECUTION-UNARY","PTO-TILE-MODEL-LEGALITY-MEMORY-SCHEMA","PTO-TILE-MODEL-MEMORY-LOAD-STORE"]}
 func BundleTileInstructionOperands(
     operation: integer {0..PTO_TILE_OPERATION_COUNT-1})
     => TileInstructionOperands
@@ -171,10 +171,14 @@ begin
             // Regular TLSU omission derives a byte pitch from the resolved
             // physical column count and transfer data type. TPREFETCH retains
             // its separately owned logical-element stride contract.
-            let tstore = TileOperationOfIndex(operation) ==
+            let is_tstore = TileOperationOfIndex(operation) ==
                 TileOperation_TSTORE;
-            let columns = BundleDestinationPhysicalColumns(
-                tstore, operands.source0);
+            let columns = if is_tstore &&
+                CurrentBundleTileLayout() == TileLayout_RowMajor &&
+                _Tiles[[operands.source0]].layout == TileLayout_RowMajor then
+                    BundleEffectiveTStoreColumns()
+                else BundleDestinationPhysicalColumns(
+                    is_tstore, operands.source0);
             operands.scalar0 = TileDenseRowBytes(
                 columns,
                 TileDataTypeFromEncoding(
@@ -269,6 +273,50 @@ begin
         _BundleDataAttributes.rounding_mode);
     operands.numeric_control.saturating = _BundleDataAttributes.saturating;
     return operands;
+end;
+
+readonly func BundleEffectiveTStoreColumns() => integer {0..65535}
+begin
+    let columns = UInt(_BundleDimensions[[2]]);
+    if columns > 65535 then return 0; end;
+    return columns as integer {0..65535};
+end;
+
+func ExecuteBundleNormalLocalTSTORE(operands: TileInstructionOperands)
+    => boolean
+begin
+    let source = operands.source0;
+    var tile = _Tiles[[source]];
+    let valid_rows = UInt(_BundleDimensions[[1]]);
+    let valid_columns = UInt(_BundleDimensions[[0]]);
+    let (type_valid, data_type) = ResolveBundleEffectiveDataType();
+    if !type_valid ||
+       !TileOperandsLegal_TSTORE(operands.address, operands.scalar0, source) ||
+       CurrentBundleTileLayout() != TileLayout_RowMajor ||
+       tile.layout != TileLayout_RowMajor || tile.data_type != data_type ||
+       valid_rows == 0 || valid_rows > tile.valid_rows ||
+       valid_columns == 0 || valid_columns > tile.valid_columns ||
+       valid_columns > BundleEffectiveTStoreColumns() then
+        SetFault(Fault_TileLegality, ReadTPC());
+        return FALSE;
+    end;
+    for row = 0 to valid_rows - 1 looplimit 65536 do
+        for column = 0 to valid_columns - 1 looplimit 65536 do
+            let r = row as integer {0..65535};
+            let c = column as integer {0..65535};
+            let element = TileLogicalLinearIndex(tile, r, c);
+            if !TileElementDefined(source, r, c) ||
+               !TileNumericEncodingValid(data_type,
+                   TileReadLogicalElement(tile, element)) then
+                SetFault(Fault_TileLegality, ReadTPC());
+                return FALSE;
+            end;
+        end;
+    end;
+    tile.valid_rows = valid_rows as integer {1..65535};
+    tile.valid_columns = valid_columns as integer {1..65535};
+    TSTOREFromValue(operands.address, operands.scalar0, source, tile);
+    return _LastFault == Fault_None;
 end;
 ```
 <!-- GENERATED-ASL-END: unit -->

@@ -17,8 +17,9 @@
 // NDF-BEGIN: PTO-TLOAD-CUBE-001
 // ndf: kind=contract level=L1 layer=tile status=accepted
 // CUBE TLOAD MUST derive persistent CELL geometry from explicit Layout,
-// BSTART DataType, LB1 valid rows, and LB0 valid columns; MUST use TSize only
-// as capacity; and MUST apply the encoded PadValue only after all valid GM
+// BSTART DataType, effective LB1 valid rows, and effective LB0 valid columns.
+// It MUST require positive effective LB0/LB1 and effective LB2=1, use TSize only
+// as capacity, and apply the encoded PadValue only after all valid GM
 // reads complete without a fault. A first fault may leave prior valid reads
 // defined but MUST NOT publish complete readiness.
 // NDF-END: PTO-TLOAD-CUBE-001
@@ -72,12 +73,10 @@ begin
 end;
 
 pure func TLOADCubeDimensionsLegal(
-    lb0_present: boolean, lb0: integer {0..65535},
-    lb1_present: boolean, lb1: integer {0..65535},
-    lb2_present: boolean) => boolean
+    lb0: integer {0..65535}, lb1: integer {0..65535},
+    lb2: integer {0..65535}) => boolean
 begin
-    return lb0_present && lb0 != 0 &&
-           lb1_present && lb1 != 0 && !lb2_present;
+    return lb0 != 0 && lb1 != 0 && lb2 == 1;
 end;
 
 func TLOADToValue(tile: TileInfo, base_address: Word,

@@ -24,17 +24,10 @@
 // transpose combination. Valid M/group_M and N have no added parity rule.
 // This restriction MUST not affect Local-only TMATMUL, TGEMV, generic Shared
 // allocation, or Local packed A when Shared B is not packed.
-// Each matrix side independently requires an E8M0 scale exactly when its MX
-// input type is not FP16 or BF16. Published Shared operands may replace the
+// Each side MUST independently bind scales according to
+// PTO-CUBE-MATRIX-SCALE-001. Published Shared operands may replace the
 // right group or both matrix groups; supplementary operands and destinations
 // remain Local.
-// Local A/B/C scales use one physical CUBE_M32 row block, so their valid major
-// dimension is at most 32; a Local B-scale with N>32 is illegal without a
-// replacement representation. Shared scales remain ordinary Tiles.
-// For Shared Matrix-MX, ScaleA MUST have exact stored-valid shape
-// [group_M,G_A] and ScaleB [N,G_B], where each G is ceil(K/group_size)
-// for its own primary type (group-32 E8M0 or group-64 U32). Transpose MUST
-// not change scale shape or indexing; each valid k selects floor(k/group_size).
 // Shared primaries MUST satisfy hardware-maintained whole-parent readiness and publication before payload access; fixed-quarter allocation or initialization masks are not prerequisites.
 // TransA/TransB MUST apply only to the corresponding Shared primary. Every
 // cooperative nonzero PE mask MUST be 1111; zero-row PEs MUST have no Local effect.
@@ -50,6 +43,8 @@
 // publication remain mandatory.
 // CCTRL[1] MUST be zero for this init=1 form.
 // Cache behavior MUST NOT alter results, faults, source lifetime, or ordering.
+// Contraction and Bias MUST follow PTO-CUBE-MATRIX-CONTRACTION-001.
+// Primary scaling MUST follow PTO-CUBE-MATRIX-SCALE-NUMERIC-001.
 // NDF-END: PTO-TMATMUL-MX-CONTRACT-001
 readonly func TMATMULMXOperation()
     => TileOperation

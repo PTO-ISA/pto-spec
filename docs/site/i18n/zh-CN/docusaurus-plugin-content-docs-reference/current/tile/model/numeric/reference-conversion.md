@@ -278,57 +278,18 @@ begin
             value, source_type, destination_type, control.saturating),
         Zeros{5});
 end;
-pure func ReferenceMatrixOrdinaryFloatingInputSupported(
-    data_type: TileDataType) => boolean
-begin
-    return data_type == TileDataType_FP32 ||
-           data_type == TileDataType_TF32 ||
-           data_type == TileDataType_HF32 ||
-           data_type == TileDataType_FP16 ||
-           data_type == TileDataType_BF16;
-end;
-pure func ReferenceMatrixOrdinaryFloatingValue(
-    value: Word, data_type: TileDataType) => real
-begin
-    assert ReferenceMatrixOrdinaryFloatingInputSupported(data_type);
-    if data_type == TileDataType_FP16 ||
-       data_type == TileDataType_BF16 then
-        return ReferenceBinary16FiniteValue(value, data_type);
-    end;
-    return ReferenceFP32FiniteValue(value[31:0]);
-end;
 
-pure func ReferenceMatrixOrdinaryFloatingCarrierFinite(
-    value: Word, data_type: TileDataType) => boolean
-begin
-    if !ReferenceMatrixOrdinaryFloatingInputSupported(data_type) then
-        return FALSE;
-    end;
-    let value_class = TileNumericValueClass(data_type, value);
-    return value_class == NumericValue_PositiveZero ||
-           value_class == NumericValue_NegativeZero ||
-           value_class == NumericValue_PositiveSubnormal ||
-           value_class == NumericValue_NegativeSubnormal ||
-           value_class == NumericValue_PositiveNormal ||
-           value_class == NumericValue_NegativeNormal;
-end;
-
-func ReferenceMatrixOrdinaryFloatingAccumulate(
-    accumulator: Word, left: Word, right: Word,
-    left_type: TileDataType, right_type: TileDataType,
-    control: NumericExecutionControl) => Word
-begin
-    let left_value = ReferenceMatrixOrdinaryFloatingValue(left, left_type);
-    let right_value = ReferenceMatrixOrdinaryFloatingValue(right, right_type);
-    let (product, -) = ReferenceMatrixFloatingEncoding(
-        left_value * right_value, TileDataType_FP32, control);
-    let accumulator_value = ReferenceFP32FiniteValue(accumulator[31:0]);
-    let product_value = ReferenceFP32FiniteValue(product[31:0]);
-    let (result, -) = ReferenceMatrixFloatingEncoding(
-        accumulator_value + product_value, TileDataType_FP32, control);
-    return result;
-end;
-
+// NDF-BEGIN: PTO-TILE-FLOAT-MODULO-001
+// ndf: kind=executable level=L3 layer=tile status=accepted
+// TREM and TREMS MUST use the same floating modulo rule. For ordinary
+// finite nonzero operands, form the exact integer floor of the quotient,
+// subtract its exact product with the divisor from the dividend, and round
+// the exact result once under RNE in the selected format, producing its flags.
+// A NaN operand, infinite dividend, or zero divisor produces canonical quiet
+// NaN. The operation raises NV if either operand is a signaling NaN, the
+// dividend is infinite, or the divisor is zero. Otherwise, an infinite
+// divisor or zero dividend returns the dividend encoding with no flags.
+// NDF-END: PTO-TILE-FLOAT-MODULO-001
 func ReferenceTileFloatingModulo(
     data_type: TileDataType, left: Word, right: Word) => (Word, bits(5))
 begin
@@ -355,12 +316,63 @@ begin
     end;
     let left_value = ReferenceCommonFloatingFiniteValue(left, data_type);
     let right_value = ReferenceCommonFloatingFiniteValue(right, data_type);
-    let quotient = FloatingToInteger(
-        left_value / right_value, NumericRound_RTZ);
+    let quotient = RoundDown(left_value / right_value);
     return ReferenceMatrixFloatingEncoding(
         left_value - Real(quotient) * right_value,
         data_type,
         DefaultNumericExecutionControl());
+end;
+
+// NDF-BEGIN: PTO-TILE-NARROW-ARITHMETIC-001
+// ndf: kind=executable level=L3 layer=tile status=accepted
+// For TF32, HF32, E4M3 and E5M2, TADD, TDIV, TROWPROD, TCOLPROD,
+// TROWEXPANDMUL, TCOLEXPANDMUL, TROWEXPANDSUB and TCOLEXPANDSUB MUST
+// apply their existing arithmetic special cases and round each exact finite
+// step once under RNE in the selected format. TEXP MUST apply the existing
+// Tile finite exponential algorithm and encode its result in that format
+// under RNE. Each step contributes its numeric flags. E4M3 finite nonzero
+// division by zero MUST produce canonical quiet NaN with DZ. E4M3 finite
+// overflow MUST produce canonical quiet NaN with OF and NX.
+// NDF-END: PTO-TILE-NARROW-ARITHMETIC-001
+pure func TileNarrowArithmeticDataType(data_type: TileDataType) => boolean
+begin
+    return data_type == TileDataType_TF32 ||
+           data_type == TileDataType_HF32 ||
+           data_type == TileDataType_E4M3 ||
+           data_type == TileDataType_E5M2;
+end;
+
+func ReferenceTileNarrowArithmeticEncoding(
+    value: real, data_type: TileDataType) => (Word, bits(5))
+begin
+    let control = DefaultNumericExecutionControl();
+    if data_type == TileDataType_E4M3 then
+        return ReferenceFP8Encoding(value, data_type, control);
+    end;
+    return ReferenceCommonReducedFloatingEncoding(value, data_type, control);
+end;
+
+func ReferenceTileNarrowBinary(
+    operation: FloatingBinaryOperation, data_type: TileDataType,
+    left: Word, right: Word) => (Word, bits(5))
+begin
+    assert TileNarrowArithmeticDataType(data_type);
+    let left_class = TileNumericValueClass(data_type, left);
+    let right_class = TileNumericValueClass(data_type, right);
+    let (handled, result, flags) = ReferenceFloatingBinarySpecial(
+        operation, data_type, left_class, right_class);
+    if handled then return (result, flags); end;
+
+    let exact_value = FloatingBinary(
+        operation, ReferenceCommonFloatingFiniteValue(left, data_type),
+        ReferenceCommonFloatingFiniteValue(right, data_type));
+    if (operation == FloatingBinary_ADD ||
+        operation == FloatingBinary_SUB) && exact_value == 0.0 then
+        let zero = ReferenceFloatingAddSubExactZero(
+            operation, NumericRound_RNE, data_type, left_class, right_class);
+        return (zero, Zeros{5});
+    end;
+    return ReferenceTileNarrowArithmeticEncoding(exact_value, data_type);
 end;
 
 pure func ReferenceTileExponentialFinite(value: real) => real
@@ -465,6 +477,12 @@ func ReferenceTileUnaryFinite(
     data_type: TileDataType,
     value: Word) => (Word, bits(5))
 begin
+    if operation == TileUnary_EXP &&
+       TileNarrowArithmeticDataType(data_type) then
+        let input = ReferenceCommonFloatingFiniteValue(value, data_type);
+        return ReferenceTileNarrowArithmeticEncoding(
+            ReferenceTileExponentialFinite(input), data_type);
+    end;
     assert data_type == TileDataType_FP64 ||
            data_type == TileDataType_FP32 ||
            data_type == TileDataType_FP16 ||

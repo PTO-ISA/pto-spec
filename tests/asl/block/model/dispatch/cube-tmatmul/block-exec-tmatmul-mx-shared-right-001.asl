@@ -13,16 +13,16 @@ begin
     ConfigureTileForMask(11, 128, 128, 1, 4, 1, TileDataType_E8M0,
         TileLayout_RowMajor, '1111');
     for inner = 0 to 31 looplimit 32 do
-        WriteTileElement(0, 0, inner, Zeros{PTO_XLEN} + 1);
+        WriteTileElement(0, 0, inner, Zeros{PTO_XLEN} + 0x38);
         for column = 0 to 3 looplimit 4 do
-            WriteTileElement(10, inner, column, Zeros{PTO_XLEN} + 1);
+            WriteTileElement(10, inner, column, Zeros{PTO_XLEN} + 0x3c);
         end;
     end;
-    WriteTileElement(1, 0, 0, Zeros{PTO_XLEN} + 1);
-    WriteTileElement(11, 0, 0, Zeros{PTO_XLEN} + 1);
-    WriteTileElement(11, 1, 0, Zeros{PTO_XLEN} + 1);
-    WriteTileElement(11, 2, 0, Zeros{PTO_XLEN} + 1);
-    WriteTileElement(11, 3, 0, Zeros{PTO_XLEN} + 1);
+    WriteTileElement(1, 0, 0, Zeros{PTO_XLEN} + 0x7f);
+    WriteTileElement(11, 0, 0, Zeros{PTO_XLEN} + 0x7f);
+    WriteTileElement(11, 1, 0, Zeros{PTO_XLEN} + 0x7f);
+    WriteTileElement(11, 2, 0, Zeros{PTO_XLEN} + 0x7f);
+    WriteTileElement(11, 3, 0, Zeros{PTO_XLEN} + 0x7f);
     MarkTileValidRegionDefined(1);
     InstallSharedTile((Zeros{6} + 42) as SharedTileID, _Tiles[[10]], '1111');
     InstallSharedTile((Zeros{6} + 43) as SharedTileID, _Tiles[[11]], '1111');
@@ -64,10 +64,10 @@ begin
     let destination = BundleMatrixDestinationAt(0);
     assert _Tiles[[destination]].valid_rows == 1;
     assert _Tiles[[destination]].valid_columns == 4;
-    assert ReadTileElement(destination, 0, 0) == Zeros{PTO_XLEN} + 32;
-    assert ReadTileElement(destination, 0, 1) == Zeros{PTO_XLEN} + 32;
-    assert ReadTileElement(destination, 0, 2) == Zeros{PTO_XLEN} + 32;
-    assert ReadTileElement(destination, 0, 3) == Zeros{PTO_XLEN} + 32;
+    assert ReadTileElement(destination, 0, 0) == Zeros{PTO_XLEN} + 0x42000000;
+    assert ReadTileElement(destination, 0, 1) == Zeros{PTO_XLEN} + 0x42000000;
+    assert ReadTileElement(destination, 0, 2) == Zeros{PTO_XLEN} + 0x42000000;
+    assert ReadTileElement(destination, 0, 3) == Zeros{PTO_XLEN} + 0x42000000;
     let scale_parent_after = SharedTileRecord(
         (Zeros{6} + 43) as SharedTileID);
     assert scale_parent_after.tile.capacity_bytes ==

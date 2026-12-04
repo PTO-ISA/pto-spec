@@ -24,6 +24,8 @@
 // status, padding, and descriptor publication.
 // Layout 29 selects direct Local CUBE_M32 and Layout 31 selects direct Local CUBE_M16. Omitted B.DATR and Layout=NORM retain RowMajor; all Tile operands in one operation MUST use the same layout.
 // For CUBE_M16/M32, destination Columns MUST equal source Columns and destination Rows MUST be the minimum legal physical Rows covering destination ValidRows (16 for M16, 32 for M32).
+// An all-NaN floating axis MUST return index zero and accumulate its
+// typed step flags as required by PTO-TILE-ARG-REDUCTION-NAN-001.
 // NDF-END: PTO-TROWARGMAX-CONTRACT-001
 readonly func TROWARGMAXOperation() => TileOperation
 begin

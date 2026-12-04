@@ -7692,7 +7692,7 @@
         "assembly_aliases": [],
         "block_composition": [
           "BSTART.GMOV DataType; optional B.DATR Layout; one terminating B.IOT with one Local source and one Local destination; optional B.IOR peer_tid; BSTOP",
-          "B.IOS and B.DIM are not members of a GMOV schema."
+          "GMOV uses Local operands and requires every effective B.DIM value to equal one."
         ],
         "canonical_assembly": [
           "BSTART.GMOV DataType"
@@ -7746,7 +7746,7 @@
           "BSTART.GMOV U8; B.IOT T#1, mask=0011, size=1, ->T; B.IOR zero, a0; BSTOP"
         ],
         "exceptions": [
-          "Reserved DataType, malformed bindings, any Shared binding or B.DIM, incompatible descriptors, non-ready Core4 source, or any PE peer_tid outside 0..3 raises an Illegal Block exception before requests, allocation, destination writes, or events.",
+          "Reserved DataType, malformed bindings, any Shared binding or effective B.DIM value other than one, incompatible descriptors, non-ready Core4 source, or any PE peer_tid outside 0..3 raises an Illegal Block exception before requests, allocation, destination writes, or events.",
           "Core4 convergence and source readiness are one combined preflight; a failed attempt exposes no partial destination."
         ],
         "field_domains": [
@@ -8131,8 +8131,8 @@
           "BSTART.MGATHER DataType"
         ],
         "defaults": [
-          "B.IOR is required: RegSrc0 selects the per-PE BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
-          "LB0 supplies DataTile ValidCol, LB1 supplies ValidRow, and LB2 supplies DataTile or destination physical Col; omitted LB1 and LB2 default to one and LB0 respectively.",
+          "An explicit B.IOR is required. The first B.IOR binds the per-PE GM base at RegSrc0 and writes no GPR.",
+          "LB0, LB1, and LB2 describe ValidCol, ValidRow, and physical Col; each omitted physical command field has effective value one. Canonical TileOp syntax requires Col and defaults its ValidCol to Col.",
           "IndexTile entries are S32, U32, S64, or U64 byte displacements and are not scaled or decomposed.",
           "For indexed TLSU, RegSrc0 is the unsigned per-PE GM base. When the first B.IOR is not a legacy GPR ExecutionMask record, the selector pair (RegSrc1, RegSrc2)=(0,0) means no range descriptor; any other pair selects full-width S64 MinIndexGPR and MaxIndexGPR relative byte displacements. The one-record ExecMaskPresent form keeps its legacy Base-plus-mask meaning. A descriptor with a GPR ExecutionMask uses an unflagged Base/Min/Max first record and one final contiguous mask record with ExecMaskPresent=1."
         ],
@@ -8541,7 +8541,7 @@
           "Non-packed transfer shapes match IndexTile; packed four-bit uses Data.ValidCol == 2 * Index.ValidCol and rejects incomplete pairs.",
           "ROWMAJOR, CUBE_M16, and CUBE_M32 are accepted; CUBE_N8 is rejected.",
           "Participating Local Tiles share the layout class and logical coordinates while retaining independent DataType, TSize, LB2, physical columns, and capacity.",
-          "B.IOR RegSrc0 supplies BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
+          "A Local CUBE PredicateCell ExecutionMask occupies the second source of the terminating destination B.IOT.",
           "A present range descriptor supplies signed 64-bit relative byte-displacement bounds, read from the current participating PE. The current request faults with Fault_TileLegality when MinIndex > MaxIndex, before its indexed memory or Tile destination effects; committed peer effects remain. Software certifies that every participating active indexed access start byte is within the inclusive bounds and that [Base+Min, Base+Max+AccessBytes) is nonwrapping in the 64-bit GM address domain; hardware does not validate each IndexTile value against the certificate."
         ],
         "memory_effects": [
@@ -9763,8 +9763,8 @@
           "BSTART.MGATHER.CAS DataType"
         ],
         "defaults": [
-          "B.IOR is required: RegSrc0 selects the per-PE BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
-          "LB0 supplies DataTile ValidCol, LB1 supplies ValidRow, and LB2 supplies DataTile or destination physical Col; omitted LB1 and LB2 default to one and LB0 respectively.",
+          "An explicit B.IOR is required. The first B.IOR binds the per-PE GM base at RegSrc0 and writes no GPR.",
+          "LB0, LB1, and LB2 describe ValidCol, ValidRow, and physical Col; each omitted physical command field has effective value one. Canonical TileOp syntax requires Col and defaults its ValidCol to Col.",
           "IndexTile entries are S32, U32, S64, or U64 byte displacements and are not scaled or decomposed.",
           "For indexed TLSU, RegSrc0 is the unsigned per-PE GM base. When the first B.IOR is not a legacy GPR ExecutionMask record, the selector pair (RegSrc1, RegSrc2)=(0,0) means no range descriptor; any other pair selects full-width S64 MinIndexGPR and MaxIndexGPR relative byte displacements. The one-record ExecMaskPresent form keeps its legacy Base-plus-mask meaning. A descriptor with a GPR ExecutionMask uses an unflagged Base/Min/Max first record and one final contiguous mask record with ExecMaskPresent=1."
         ],
@@ -10174,7 +10174,7 @@
           "Index, Expected, Replacement, and destination have equal logical valid shape and layout class.",
           "ROWMAJOR, CUBE_M16, and CUBE_M32 are accepted; CUBE_N8 is rejected.",
           "Participating Local Tiles share the layout class and logical coordinates while retaining independent DataType, TSize, LB2, physical columns, and capacity.",
-          "B.IOR RegSrc0 supplies BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
+          "A Local CUBE PredicateCell ExecutionMask occupies the second source of the terminating replacement/destination B.IOT.",
           "A present range descriptor supplies signed 64-bit relative byte-displacement bounds, read from the current participating PE. The current request faults with Fault_TileLegality when MinIndex > MaxIndex, before its indexed memory or Tile destination effects; committed peer effects remain. Software certifies that every participating active indexed access start byte is within the inclusive bounds and that [Base+Min, Base+Max+AccessBytes) is nonwrapping in the 64-bit GM address domain; hardware does not validate each IndexTile value against the certificate."
         ],
         "memory_effects": [
@@ -11938,8 +11938,8 @@
           "BSTART.MGATHER.MASK DataType"
         ],
         "defaults": [
-          "B.IOR is required: RegSrc0 selects the per-PE BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
-          "LB0 supplies DataTile ValidCol, LB1 supplies ValidRow, and LB2 supplies DataTile or destination physical Col; omitted LB1 and LB2 default to one and LB0 respectively.",
+          "An explicit B.IOR is required. The first B.IOR binds the per-PE GM base at RegSrc0 and writes no GPR.",
+          "LB0, LB1, and LB2 describe ValidCol, ValidRow, and physical Col; each omitted physical command field has effective value one. Canonical TileOp syntax requires Col and defaults its ValidCol to Col.",
           "IndexTile entries are S32, U32, S64, or U64 byte displacements and are not scaled or decomposed.",
           "For indexed TLSU, RegSrc0 is the unsigned per-PE GM base. When the first B.IOR is not a legacy GPR ExecutionMask record, the selector pair (RegSrc1, RegSrc2)=(0,0) means no range descriptor; any other pair selects full-width S64 MinIndexGPR and MaxIndexGPR relative byte displacements. The one-record ExecMaskPresent form keeps its legacy Base-plus-mask meaning. A descriptor with a GPR ExecutionMask uses an unflagged Base/Min/Max first record and one final contiguous mask record with ExecMaskPresent=1."
         ],
@@ -12345,12 +12345,12 @@
           }
         ],
         "legality": [
-          "PredicateTile is an ordinary Local U8 predicate carrier with one 0x00 or 0x01 element per indexed transaction; every other value rejects before effects.",
-          "PredicateTile valid shape equals IndexTile valid shape and its producer DataType does not constrain the transfer DataType.",
+          "On eligible Local CUBE forms, apply the independent ExecutionMask before reading or validating the operation MaskTile. Its active U8 predicates must be 0x00 or 0x01. ExecutionMask-inactive destination lanes use ZERO or MERGE; active lanes with operation predicate zero use PadValue.",
+          "Operation MaskTile uses numeric U8 in RowMajor and numeric U8 or U8 PredicateCell in Local CUBE. Its valid shape matches IndexTile.",
           "Packed four-bit uses Data.ValidCol == 2 * Index.ValidCol and one predicate controls the complete byte pair.",
           "ROWMAJOR, CUBE_M16, and CUBE_M32 are accepted; CUBE_N8 is rejected.",
           "Participating Local Tiles share the layout class and logical coordinates while retaining independent DataType, TSize, LB2, physical columns, and capacity.",
-          "B.IOR RegSrc0 supplies BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
+          "With a Local CUBE PredicateCell ExecutionMask, the first B.IOT binds IndexTile and MaskTile without a destination, and the second binds the ExecutionMask and destination and terminates.",
           "A present range descriptor supplies signed 64-bit relative byte-displacement bounds, read from the current participating PE. The current request faults with Fault_TileLegality when MinIndex > MaxIndex, before its indexed memory or Tile destination effects; committed peer effects remain. Software certifies that every participating active indexed access start byte is within the inclusive bounds and that [Base+Min, Base+Max+AccessBytes) is nonwrapping in the 64-bit GM address domain; hardware does not validate each IndexTile value against the certificate."
         ],
         "memory_effects": [
@@ -14657,8 +14657,8 @@
           "BSTART.MSCATTER DataType"
         ],
         "defaults": [
-          "B.IOR is required: RegSrc0 selects the per-PE BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
-          "LB0 supplies DataTile ValidCol, LB1 supplies ValidRow, and LB2 supplies DataTile or destination physical Col; omitted LB1 and LB2 default to one and LB0 respectively.",
+          "An explicit B.IOR is required. The first B.IOR binds the per-PE GM base at RegSrc0 and writes no GPR.",
+          "LB0, LB1, and LB2 describe ValidCol, ValidRow, and physical Col; each omitted physical command field has effective value one. Canonical TileOp syntax requires Col and defaults its ValidCol to Col.",
           "IndexTile entries are S32, U32, S64, or U64 byte displacements and are not scaled or decomposed.",
           "For indexed TLSU, RegSrc0 is the unsigned per-PE GM base. When the first B.IOR is not a legacy GPR ExecutionMask record, the selector pair (RegSrc1, RegSrc2)=(0,0) means no range descriptor; any other pair selects full-width S64 MinIndexGPR and MaxIndexGPR relative byte displacements. The one-record ExecMaskPresent form keeps its legacy Base-plus-mask meaning. A descriptor with a GPR ExecutionMask uses an unflagged Base/Min/Max first record and one final contiguous mask record with ExecMaskPresent=1."
         ],
@@ -15067,7 +15067,7 @@
           "Non-packed transfer shapes match IndexTile; packed four-bit uses Data.ValidCol == 2 * Index.ValidCol and rejects incomplete pairs.",
           "ROWMAJOR, CUBE_M16, and CUBE_M32 are accepted; CUBE_N8 is rejected.",
           "Participating Local Tiles share the layout class and logical coordinates while retaining independent DataType, TSize, LB2, physical columns, and capacity.",
-          "B.IOR RegSrc0 supplies BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
+          "With a Local CUBE PredicateCell ExecutionMask, the data/index B.IOT is nonterminal and a second source-only B.IOT binds the mask and terminates.",
           "A present range descriptor supplies signed 64-bit relative byte-displacement bounds, read from the current participating PE. The current request faults with Fault_TileLegality when MinIndex > MaxIndex, before its indexed memory or Tile destination effects; committed peer effects remain. Software certifies that every participating active indexed access start byte is within the inclusive bounds and that [Base+Min, Base+Max+AccessBytes) is nonwrapping in the 64-bit GM address domain; hardware does not validate each IndexTile value against the certificate."
         ],
         "memory_effects": [
@@ -17375,8 +17375,8 @@
           "BSTART.MSCATTER.MASK DataType"
         ],
         "defaults": [
-          "B.IOR is required: RegSrc0 selects the per-PE BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
-          "LB0 supplies DataTile ValidCol, LB1 supplies ValidRow, and LB2 supplies DataTile or destination physical Col; omitted LB1 and LB2 default to one and LB0 respectively.",
+          "An explicit B.IOR is required. The first B.IOR binds the per-PE GM base at RegSrc0 and writes no GPR.",
+          "LB0, LB1, and LB2 describe ValidCol, ValidRow, and physical Col; each omitted physical command field has effective value one. Canonical TileOp syntax requires Col and defaults its ValidCol to Col.",
           "IndexTile entries are S32, U32, S64, or U64 byte displacements and are not scaled or decomposed.",
           "For indexed TLSU, RegSrc0 is the unsigned per-PE GM base. When the first B.IOR is not a legacy GPR ExecutionMask record, the selector pair (RegSrc1, RegSrc2)=(0,0) means no range descriptor; any other pair selects full-width S64 MinIndexGPR and MaxIndexGPR relative byte displacements. The one-record ExecMaskPresent form keeps its legacy Base-plus-mask meaning. A descriptor with a GPR ExecutionMask uses an unflagged Base/Min/Max first record and one final contiguous mask record with ExecMaskPresent=1."
         ],
@@ -17782,12 +17782,12 @@
           }
         ],
         "legality": [
-          "PredicateTile is an ordinary Local U8 predicate carrier with one 0x00 or 0x01 element per indexed transaction; every other value rejects before effects.",
-          "PredicateTile valid shape equals IndexTile valid shape and its producer DataType does not constrain the transfer DataType.",
+          "On eligible Local CUBE forms, apply the independent ExecutionMask before reading or validating the operation MaskTile. Its active U8 predicates must be 0x00 or 0x01.",
+          "Operation MaskTile uses numeric U8 in RowMajor and numeric U8 or U8 PredicateCell in Local CUBE. Its valid shape matches IndexTile.",
           "Packed four-bit uses Data.ValidCol == 2 * Index.ValidCol and one predicate controls the complete byte pair.",
           "ROWMAJOR, CUBE_M16, and CUBE_M32 are accepted; CUBE_N8 is rejected.",
           "Participating Local Tiles share the layout class and logical coordinates while retaining independent DataType, TSize, LB2, physical columns, and capacity.",
-          "B.IOR RegSrc0 supplies BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
+          "A Local CUBE PredicateCell ExecutionMask occupies the second source of the terminating MaskTile B.IOT.",
           "A present range descriptor supplies signed 64-bit relative byte-displacement bounds, read from the current participating PE. The current request faults with Fault_TileLegality when MinIndex > MaxIndex, before its indexed memory or Tile destination effects; committed peer effects remain. Software certifies that every participating active indexed access start byte is within the inclusive bounds and that [Base+Min, Base+Max+AccessBytes) is nonwrapping in the 64-bit GM address domain; hardware does not validate each IndexTile value against the certificate."
         ],
         "memory_effects": [
@@ -22168,7 +22168,7 @@
           "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize.",
           "C and D are both mandatory. In decoded blocks C's six-bit relative selector must differ from zero-extended DstTile before rename; direct Tile calls require destination TileIndex to differ from accumulator TileIndex.",
           "TGEMV is Local-only: TransA and TransB are zero and every effective Shared binding rejects before effects.",
-          "AType and BType must be supported ordinary Matrix types from one numeric class. C is one explicit Local MxN accumulator source and D is a distinct newly published destination; C's encoded relative selector and D's zero-extended DstTile hand must differ before rename. M is fixed to one and every Shared binding is illegal.",
+          "AType and BType must be supported ordinary Matrix types from one numeric class. C is one explicit Local MxN accumulator source and D is a distinct newly published destination; C's encoded relative selector and D's zero-extended DstTile must differ before rename. M is fixed to one and every Shared binding is illegal.",
           "Every common nonzero four-bit PE_MASK is legal; all four PEs complete cooperative Shared readiness while only selected PEs allocate and publish. Mask zero is a strict no-op before descriptor reads, faults, allocation, readiness checks, or lifetime effects.",
           "B.DATR permits BType, matrix CCTRL via PadValueOrByteId, RMode, and Sat. Exactly one B.FPATR is mandatory and closes the conditional postprocess schema.",
           "For init=1 forms CCTRL[1] must be zero. CCTRL[0]=1 selects raw accumulator-type D and forbids final-output post-processing and auxiliary outputs except legal CScale; CCTRL[1] is an ACC-only non-binding explicit-C cache-use or prefetch hint. Every successful form allocates and publishes D."
@@ -22624,7 +22624,7 @@
           "Encoded DataType is always AType. Omitted B.DATR preserves AType as BType, selects RNE, and disables saturation.",
           "Omitted LB0, LB1, and LB2 default M, N, and K independently to one; TGEMV fixes M to one.",
           "Exactly one all-zero B.FPATR selects no conversion, activation, or reduction; B.IOR and auxiliary B.IOT operands exist only when a selected postprocess mode requires them.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Required E8M0 scales remain ordinary row-major Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Each required scale is a Local E8M0 Tile in one CUBE_M32 row block. ScaleA has stored-valid shape [1,G_A] and ScaleB [N,G_B]. Each G is ceil(K/32) and a bound ScaleB requires N<=32.",
           "TransA=0 and TransB=0 select no logical transpose. TGEMV requires both controls to remain zero.",
           "Omitted CCTRL selects 00: final D output and no transparent-cache hint."
         ],
@@ -22807,9 +22807,9 @@
         ],
         "legality": [
           "The carrier selects exactly CUBE Function 20 and TileOperation_TGEMV_MX.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Required E8M0 scales remain ordinary row-major Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Each required scale is a Local E8M0 Tile in one CUBE_M32 row block. ScaleA has stored-valid shape [1,G_A] and ScaleB [N,G_B]. Each G is ceil(K/32) and a bound ScaleB requires N<=32.",
           "TGEMV is Local-only: TransA and TransB are zero and every effective Shared binding rejects before effects.",
-          "Each matrix side independently requires an E8M0 scale exactly when its MX input type is not FP16 or BF16. M is fixed to one and every Shared binding is illegal.",
+          "AType and BType each admit FP16, BF16, E4M3, E5M2, E2M1X2, and E1M2X2. FP16 and BF16 omit their scale. Each other admitted type independently requires a group-32 E8M0 scale in Local CUBE_M32. M is fixed to one and every Shared binding is illegal.",
           "Every common nonzero four-bit PE_MASK is legal; all four PEs complete cooperative Shared readiness while only selected PEs allocate and publish. Mask zero is a strict no-op before descriptor reads, faults, allocation, readiness checks, or lifetime effects.",
           "B.DATR permits BType, matrix CCTRL via PadValueOrByteId, RMode, and Sat. Exactly one B.FPATR is mandatory and closes the conditional postprocess schema.",
           "For init=1 forms CCTRL[1] must be zero. CCTRL[0]=1 selects raw accumulator-type D and forbids final-output post-processing and auxiliary outputs except legal CScale; CCTRL[1] is an ACC-only non-binding explicit-C cache-use or prefetch hint. Every successful form allocates and publishes D."
@@ -22944,7 +22944,7 @@
           "Encoded DataType is always AType. Omitted B.DATR preserves AType as BType, selects RNE, and disables saturation.",
           "Omitted LB0, LB1, and LB2 default M, N, and K independently to one; TGEMV fixes M to one.",
           "Exactly one all-zero B.FPATR selects no conversion, activation, or reduction; B.IOR and auxiliary B.IOT operands exist only when a selected postprocess mode requires them.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Required E8M0 scales remain ordinary row-major Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Each required scale is a Local E8M0 Tile in one CUBE_M32 row block. ScaleA has stored-valid shape [1,G_A] and ScaleB [N,G_B]. Each G is ceil(K/32) and a bound ScaleB requires N<=32.",
           "TransA=0 and TransB=0 select no logical transpose. TGEMV requires both controls to remain zero.",
           "C and D are both mandatory. In decoded blocks C's six-bit relative selector must differ from zero-extended DstTile before rename; direct Tile calls require destination TileIndex to differ from accumulator TileIndex.",
           "Omitted CCTRL selects 00: final D output and no transparent-cache hint."
@@ -23128,10 +23128,10 @@
         ],
         "legality": [
           "The carrier selects exactly CUBE Function 22 and TileOperation_TGEMV_MX_ACC.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Required E8M0 scales remain ordinary row-major Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Each required scale is a Local E8M0 Tile in one CUBE_M32 row block. ScaleA has stored-valid shape [1,G_A] and ScaleB [N,G_B]. Each G is ceil(K/32) and a bound ScaleB requires N<=32.",
           "C and D are both mandatory. In decoded blocks C's six-bit relative selector must differ from zero-extended DstTile before rename; direct Tile calls require destination TileIndex to differ from accumulator TileIndex.",
           "TGEMV is Local-only: TransA and TransB are zero and every effective Shared binding rejects before effects.",
-          "Each matrix side independently requires an E8M0 scale exactly when its MX input type is not FP16 or BF16. C is one explicit Local MxN accumulator source and D is a distinct newly published destination; C's encoded relative selector and D's zero-extended DstTile hand must differ before rename. M is fixed to one and every Shared binding is illegal.",
+          "AType and BType each admit FP16, BF16, E4M3, E5M2, E2M1X2, and E1M2X2. FP16 and BF16 omit their scale. Each other admitted type independently requires a group-32 E8M0 scale in Local CUBE_M32. C is one explicit Local MxN accumulator source and D is a distinct newly published destination; C's encoded relative selector and D's zero-extended DstTile must differ before rename. M is fixed to one and every Shared binding is illegal.",
           "Every common nonzero four-bit PE_MASK is legal; all four PEs complete cooperative Shared readiness while only selected PEs allocate and publish. Mask zero is a strict no-op before descriptor reads, faults, allocation, readiness checks, or lifetime effects.",
           "B.DATR permits BType, matrix CCTRL via PadValueOrByteId, RMode, and Sat. Exactly one B.FPATR is mandatory and closes the conditional postprocess schema.",
           "For init=1 forms CCTRL[1] must be zero. CCTRL[0]=1 selects raw accumulator-type D and forbids final-output post-processing and auxiliary outputs except legal CScale; CCTRL[1] is an ACC-only non-binding explicit-C cache-use or prefetch hint. Every successful form allocates and publishes D."
@@ -23267,7 +23267,7 @@
           "Encoded DataType is always AType. Omitted B.DATR preserves AType as BType, selects RNE, and disables saturation.",
           "Omitted LB0, LB1, and LB2 default M, N, and K independently to one; TGEMV fixes M to one.",
           "Exactly one all-zero B.FPATR selects no conversion, activation, or reduction; B.IOR and auxiliary B.IOT operands exist only when a selected postprocess mode requires them.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Bias uses Local CUBE_N8; it is a logical 1xN accumulator-type source (FP32 for MX) broadcast by logical output column. Required E8M0 scales remain ordinary row-major Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Bias uses Local CUBE_N8; it is a logical 1xN accumulator-type source (FP32 for MX) broadcast by logical output column. Each required scale is a Local E8M0 Tile in one CUBE_M32 row block. ScaleA has stored-valid shape [1,G_A] and ScaleB [N,G_B]. Each G is ceil(K/32) and a bound ScaleB requires N<=32.",
           "TransA=0 and TransB=0 select no logical transpose. TGEMV requires both controls to remain zero.",
           "Omitted CCTRL selects 00: final D output and no transparent-cache hint."
         ],
@@ -23450,9 +23450,9 @@
         ],
         "legality": [
           "The carrier selects exactly CUBE Function 21 and TileOperation_TGEMV_MX_BIAS.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Bias uses Local CUBE_N8; it is a logical 1xN accumulator-type source (FP32 for MX) broadcast by logical output column. Required E8M0 scales remain ordinary row-major Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Bias uses Local CUBE_N8; it is a logical 1xN accumulator-type source (FP32 for MX) broadcast by logical output column. Each required scale is a Local E8M0 Tile in one CUBE_M32 row block. ScaleA has stored-valid shape [1,G_A] and ScaleB [N,G_B]. Each G is ceil(K/32) and a bound ScaleB requires N<=32.",
           "TGEMV is Local-only: TransA and TransB are zero and every effective Shared binding rejects before effects.",
-          "Each matrix side independently requires an E8M0 scale exactly when its MX input type is not FP16 or BF16. Bias uses one Local CUBE_N8 logical 1xN accumulator-type source (FP32 for MX), broadcast by logical output column. M is fixed to one and every Shared binding is illegal.",
+          "AType and BType each admit FP16, BF16, E4M3, E5M2, E2M1X2, and E1M2X2. FP16 and BF16 omit their scale. Each other admitted type independently requires a group-32 E8M0 scale in Local CUBE_M32. Bias uses one Local CUBE_N8 logical 1xN accumulator-type source (FP32 for MX), broadcast by logical output column. M is fixed to one and every Shared binding is illegal.",
           "Every common nonzero four-bit PE_MASK is legal; all four PEs complete cooperative Shared readiness while only selected PEs allocate and publish. Mask zero is a strict no-op before descriptor reads, faults, allocation, readiness checks, or lifetime effects.",
           "B.DATR permits BType, matrix CCTRL via PadValueOrByteId, RMode, and Sat. Exactly one B.FPATR is mandatory and closes the conditional postprocess schema.",
           "For init=1 forms CCTRL[1] must be zero. CCTRL[0]=1 selects raw accumulator-type D and forbids final-output post-processing and auxiliary outputs except legal CScale; CCTRL[1] is an ACC-only non-binding explicit-C cache-use or prefetch hint. Every successful form allocates and publishes D."
@@ -23887,7 +23887,7 @@
         "block_composition": [
           "Local destination: BSTART.TLOAD DataType; optional B.DATR Layout; B.DIM supplies ValidCol, ValidRow, and physical Col; optional B.IOR supplies per-PE base and byte row stride; exactly one terminating destination B.IOT allocates the Local result; BSTOP commits.",
           "Shared destination: replace destination B.IOT with one destination B.IOS naming S0..S63, SizeCode, and PE_MASK. One participating issuer loads the complete parent; multiple issuers require B.ASSEMBLE with explicit writer ranges.",
-          "Local CUBE destination: encode B.DATR Layout ND2M32, ND2M16, or ND2N8 with DataType=DTYPE_NONE; require LB0=valid columns and LB1=valid rows, omit LB2, and use one terminating destination B.IOT.",
+          "Local CUBE destination: encode B.DATR Layout ND2M32, ND2M16, or ND2N8 with DataType=DTYPE_NONE; use positive effective LB0=valid columns and LB1=valid rows and effective LB2=1, and use one terminating destination B.IOT.",
           "Weight-mode Shared destination: explicit B.DATR OHWI2NK or OIHW2NK; LB0=ValidK, LB1=ValidN, LB2=TotalK; exactly one three-source B.IOR binds GMBase, ShapeGPR, StartGPR -> zero; singleton publication omits B.ASSEMBLE and multi-participant publication uses contiguous N-row B.ASSEMBLE ranges."
         ],
         "canonical_assembly": [
@@ -24083,8 +24083,9 @@
           "Exactly one destination domain is used: a terminating destination B.IOT for Local or one destination B.IOS for Shared. Source Tile bindings and mixed Local/Shared destinations are illegal.",
           "ValidCol and ValidRow must be nonzero and no greater than derived physical Col and Rows; Col and Rows are powers of two under the common Tile descriptor contract.",
           "PE_MASK=0000 is a strict no-op before GPR reads, allocation, memory access, faults, or descriptor changes.",
-          "CUBE conversion accepts only Layout codes 21 through 23, requires explicit DTYPE_NONE, explicit nonzero LB0/LB1, absent LB2, one Local destination B.IOT, a supported non-64-bit non-HiF4X2 dtype, and no B.IOS.",
-          "Weight mode accepts only OHWI2NK code 10 and OIHW2NK code 11, requires the exact fixed B.DATR fields, exactly one three-source B.IOR, equal participating-PE GMBase/ShapeGPR/StartGPR values, wide-checked Cin/Cout/kernel bounds, and aligned ValidK/KStart windows; codes 12 and 13 remain reserved for future KN forms."
+          "CUBE conversion accepts only Layout codes 21 through 23, requires explicit DTYPE_NONE, positive effective LB0/LB1, effective LB2=1, one Local destination B.IOT, a supported transfer DataType excluding HiF4X2, and no B.IOS.",
+          "Weight mode accepts only OHWI2NK code 10 and OIHW2NK code 11, requires the exact fixed B.DATR fields, exactly one three-source B.IOR, equal participating-PE GMBase/ShapeGPR/StartGPR values, wide-checked Cin/Cout/kernel bounds, and aligned ValidK/KStart windows; codes 12 and 13 remain reserved for future KN forms.",
+          "ND2M32 admits FP64, S64, and U64 under the #371 double-CELL storage contract. ND2N8 also admits U64."
         ],
         "memory_effects": [
           "For every selected PE and every element in ValidRow x ValidCol, read GM at base + row * row_stride_bytes + column * element_size, with packed four-bit columns adding floor(column / 2) to the byte-strided row base and selecting low/high by column parity.",
@@ -24114,7 +24115,7 @@
           },
           {
             "field": "B.DIM.LB2",
-            "role": "ordinary physical Col; forbidden for CUBE conversion"
+            "role": "ordinary physical Col; effective one for Normal CUBE conversion"
           },
           {
             "field": "B.IOT/B.IOS",
@@ -24756,7 +24757,7 @@
           "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize.",
           "C and D are both mandatory. CScaleEn accepts one final U8 CUBE_M32 [M,1] Local mathematical source only with FP32 C; omission defaults CScaleEn to zero. In decoded blocks C's six-bit relative selector must differ from zero-extended DstTile before rename; direct Tile calls require destination TileIndex to differ from accumulator TileIndex.",
           "A Shared primary must satisfy hardware-maintained whole-parent readiness and publication before payload access; fixed-quarter allocation or initialization masks are not a prerequisite. Any cooperative Local-A/Shared-B or Shared-A/Shared-B TMATMUL interprets LB0 as Core-total group_M in 1..128; Shared A has exact physical valid shape [group_M,K] with physical index m*pitch+k (K-major) for TransA=0 or [K,group_M] with physical index k*pitch+m (M-major) for TransA=1; Shared B has exact physical valid shape [N,K] with physical index n*pitch+k (K-major, ordinary dense column-major/DN-equivalent) for TransB=0 or [K,N] with physical index k*pitch+n (N-major, ordinary dense row-major) for TransB=1; physical columns may be legally padded, and PE i uses valid_M=clamp(group_M-i*M_per_PE,0,M_per_PE) with M_per_PE 16 for group_M<=64 and 32 for group_M>=65. TransA and TransB apply only to their corresponding Shared primary. Right-only Shared inherits Local A layout; all-Shared ACC inherits C layout; all-Shared non-ACC selects M16 through M=16 and M32 through M=32.",
-          "AType and BType must be supported ordinary Matrix types from one numeric class. C is one explicit Local MxN accumulator source and D is a distinct newly published destination; C's encoded relative selector and D's zero-extended DstTile hand must differ before rename. Published Shared operands may replace the right group or both matrix groups; supplementary operands and destinations remain Local.",
+          "AType and BType must be supported ordinary Matrix types from one numeric class. C is one explicit Local MxN accumulator source and D is a distinct newly published destination; C's encoded relative selector and D's zero-extended DstTile must differ before rename. Published Shared operands may replace the right group or both matrix groups; supplementary operands and destinations remain Local.",
           "Every cooperative nonzero PE_MASK must be 1111; all four PEs complete Shared readiness, while zero-row PEs suppress every compute-only Local resolution and effect. Mask zero is a strict no-op before descriptor reads, faults, allocation, readiness checks, or lifetime effects.",
           "B.DATR permits BType, matrix CCTRL via PadValueOrByteId, RMode, and Sat. Exactly one B.FPATR is mandatory and closes the conditional postprocess schema.",
           "For init=1 forms CCTRL[1] must be zero. CCTRL[0]=1 selects raw accumulator-type D and forbids final-output post-processing and auxiliary outputs except legal CScale; CCTRL[1] is an ACC-only non-binding explicit-C cache-use or prefetch hint. Every successful form allocates and publishes D.",
@@ -25220,7 +25221,7 @@
           "Encoded DataType is always AType. Omitted B.DATR preserves AType as BType, selects RNE, and disables saturation.",
           "Omitted LB0 defaults Local M or cooperative group_M to one; omitted LB1 and LB2 default N and K to one.",
           "Exactly one all-zero B.FPATR selects no conversion, activation, or reduction; B.IOR and auxiliary B.IOT operands exist only when a selected postprocess mode requires them.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Each side uses group-32 E8M0 or HiF4X2 group-64 U32 scale; Local scales use CUBE_M32 and Shared scales remain ordinary Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Each FP16 or BF16 side omits its scale. Other sides select group-32 E8M0 for E4M3, E5M2, E2M1X2, or E1M2X2, or group-64 raw U32 for HiF4X2. Local ScaleA and ScaleB use stored-valid shapes [M,G_A] and [N,G_B].",
           "TransA=0 and TransB=0 select no logical transpose. Each nonzero control is legal only when the corresponding primary is Shared.",
           "Omitted CCTRL selects 00: final D output and no transparent-cache hint."
         ],
@@ -25403,7 +25404,7 @@
         ],
         "legality": [
           "The carrier selects exactly CUBE Function 4 and TileOperation_TMATMUL_MX.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Each side uses group-32 E8M0 or HiF4X2 group-64 U32 scale; Local scales use CUBE_M32 and Shared scales remain ordinary Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Each FP16 or BF16 side omits its scale. Other sides select group-32 E8M0 for E4M3, E5M2, E2M1X2, or E1M2X2, or group-64 raw U32 for HiF4X2. Local ScaleA and ScaleB use stored-valid shapes [M,G_A] and [N,G_B].",
           "A Shared primary must satisfy hardware-maintained whole-parent readiness and publication before payload access; fixed-quarter allocation or initialization masks are not a prerequisite. Any cooperative Local-A/Shared-B or Shared-A/Shared-B TMATMUL interprets LB0 as Core-total group_M in 1..128; Shared A has exact physical valid shape [group_M,K] with physical index m*pitch+k (K-major) for TransA=0 or [K,group_M] with physical index k*pitch+m (M-major) for TransA=1; Shared B has exact physical valid shape [N,K] with physical index n*pitch+k (K-major, ordinary dense column-major/DN-equivalent) for TransB=0 or [K,N] with physical index k*pitch+n (N-major, ordinary dense row-major) for TransB=1; physical columns may be legally padded, and PE i uses valid_M=clamp(group_M-i*M_per_PE,0,M_per_PE) with M_per_PE 16 for group_M<=64 and 32 for group_M>=65. TransA and TransB apply only to their corresponding Shared primary. Right-only Shared inherits Local A layout; all-Shared ACC inherits C layout; all-Shared non-ACC selects M16 through M=16 and M32 through M=32.",
           "Each non-FP16/BF16 side requires its assigned scale: group-32 E8M0 for MX FP8/FP4 or group-64 U32 for HiF4X2. Published Shared operands may replace the right group or both matrix groups; supplementary operands and destinations remain Local.",
           "Every cooperative nonzero PE_MASK must be 1111; all four PEs complete Shared readiness, while zero-row PEs suppress every compute-only Local resolution and effect. Mask zero is a strict no-op before descriptor reads, faults, allocation, readiness checks, or lifetime effects.",
@@ -25545,7 +25546,7 @@
           "Encoded DataType is always AType. Omitted B.DATR preserves AType as BType, selects RNE, and disables saturation.",
           "Omitted LB0 defaults Local M or cooperative group_M to one; omitted LB1 and LB2 default N and K to one.",
           "Exactly one all-zero B.FPATR selects no conversion, activation, or reduction; B.IOR and auxiliary B.IOT operands exist only when a selected postprocess mode requires them.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Each side uses group-32 E8M0 or HiF4X2 group-64 U32 scale; Local scales use CUBE_M32 and Shared scales remain ordinary Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Each FP16 or BF16 side omits its scale. Other sides select group-32 E8M0 for E4M3, E5M2, E2M1X2, or E1M2X2, or group-64 raw U32 for HiF4X2. Local ScaleA and ScaleB use stored-valid shapes [M,G_A] and [N,G_B].",
           "TransA=0 and TransB=0 select no logical transpose. Each nonzero control is legal only when the corresponding primary is Shared.",
           "C and D are both mandatory. CScaleEn accepts one final U8 CUBE_M32 [M,1] Local mathematical source only with FP32 C; omission defaults CScaleEn to zero. In decoded blocks C's six-bit relative selector must differ from zero-extended DstTile before rename; direct Tile calls require destination TileIndex to differ from accumulator TileIndex.",
           "Omitted CCTRL selects 00: final D output and no transparent-cache hint."
@@ -25729,10 +25730,10 @@
         ],
         "legality": [
           "The carrier selects exactly CUBE Function 6 and TileOperation_TMATMUL_MX_ACC.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Each side uses group-32 E8M0 or HiF4X2 group-64 U32 scale; Local scales use CUBE_M32 and Shared scales remain ordinary Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Each FP16 or BF16 side omits its scale. Other sides select group-32 E8M0 for E4M3, E5M2, E2M1X2, or E1M2X2, or group-64 raw U32 for HiF4X2. Local ScaleA and ScaleB use stored-valid shapes [M,G_A] and [N,G_B].",
           "C and D are both mandatory. CScaleEn accepts one final U8 CUBE_M32 [M,1] Local mathematical source only with FP32 C; omission defaults CScaleEn to zero. In decoded blocks C's six-bit relative selector must differ from zero-extended DstTile before rename; direct Tile calls require destination TileIndex to differ from accumulator TileIndex.",
           "A Shared primary must satisfy hardware-maintained whole-parent readiness and publication before payload access; fixed-quarter allocation or initialization masks are not a prerequisite. Any cooperative Local-A/Shared-B or Shared-A/Shared-B TMATMUL interprets LB0 as Core-total group_M in 1..128; Shared A has exact physical valid shape [group_M,K] with physical index m*pitch+k (K-major) for TransA=0 or [K,group_M] with physical index k*pitch+m (M-major) for TransA=1; Shared B has exact physical valid shape [N,K] with physical index n*pitch+k (K-major, ordinary dense column-major/DN-equivalent) for TransB=0 or [K,N] with physical index k*pitch+n (N-major, ordinary dense row-major) for TransB=1; physical columns may be legally padded, and PE i uses valid_M=clamp(group_M-i*M_per_PE,0,M_per_PE) with M_per_PE 16 for group_M<=64 and 32 for group_M>=65. TransA and TransB apply only to their corresponding Shared primary. Right-only Shared inherits Local A layout; all-Shared ACC inherits C layout; all-Shared non-ACC selects M16 through M=16 and M32 through M=32.",
-          "Each non-FP16/BF16 side requires its assigned scale: group-32 E8M0 for MX FP8/FP4 or group-64 U32 for HiF4X2. C is one explicit Local MxN accumulator source and D is a distinct newly published destination; C's encoded relative selector and D's zero-extended DstTile hand must differ before rename. Published Shared operands may replace the right group or both matrix groups; supplementary operands and destinations remain Local.",
+          "Each non-FP16/BF16 side requires its assigned scale: group-32 E8M0 for MX FP8/FP4 or group-64 U32 for HiF4X2. C is one explicit Local MxN accumulator source and D is a distinct newly published destination; C's encoded relative selector and D's zero-extended DstTile must differ before rename. Published Shared operands may replace the right group or both matrix groups; supplementary operands and destinations remain Local.",
           "Every cooperative nonzero PE_MASK must be 1111; all four PEs complete Shared readiness, while zero-row PEs suppress every compute-only Local resolution and effect. Mask zero is a strict no-op before descriptor reads, faults, allocation, readiness checks, or lifetime effects.",
           "B.DATR permits BType, matrix CCTRL via PadValueOrByteId, RMode, and Sat. Exactly one B.FPATR is mandatory and closes the conditional postprocess schema.",
           "For init=1 forms CCTRL[1] must be zero. CCTRL[0]=1 selects raw accumulator-type D and forbids final-output post-processing and auxiliary outputs except legal CScale; CCTRL[1] is an ACC-only non-binding explicit-C cache-use or prefetch hint. Every successful form allocates and publishes D.",
@@ -25873,7 +25874,7 @@
           "Encoded DataType is always AType. Omitted B.DATR preserves AType as BType, selects RNE, and disables saturation.",
           "Omitted LB0 defaults Local M or cooperative group_M to one; omitted LB1 and LB2 default N and K to one.",
           "Exactly one all-zero B.FPATR selects no conversion, activation, or reduction; B.IOR and auxiliary B.IOT operands exist only when a selected postprocess mode requires them.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Bias uses Local CUBE_N8; it is a logical 1xN accumulator-type source (FP32 for MX) broadcast by logical output column. Each side uses group-32 E8M0 or HiF4X2 group-64 U32 scale; Local scales use CUBE_M32 and Shared scales remain ordinary Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Bias uses Local CUBE_N8; it is a logical 1xN accumulator-type source (FP32 for MX) broadcast by logical output column. Each FP16 or BF16 side omits its scale. Other sides select group-32 E8M0 for E4M3, E5M2, E2M1X2, or E1M2X2, or group-64 raw U32 for HiF4X2. Local ScaleA and ScaleB use stored-valid shapes [M,G_A] and [N,G_B].",
           "TransA=0 and TransB=0 select no logical transpose. Each nonzero control is legal only when the corresponding primary is Shared.",
           "Omitted CCTRL selects 00: final D output and no transparent-cache hint."
         ],
@@ -26056,7 +26057,7 @@
         ],
         "legality": [
           "The carrier selects exactly CUBE Function 5 and TileOperation_TMATMUL_MX_BIAS.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Bias uses Local CUBE_N8; it is a logical 1xN accumulator-type source (FP32 for MX) broadcast by logical output column. Each side uses group-32 E8M0 or HiF4X2 group-64 U32 scale; Local scales use CUBE_M32 and Shared scales remain ordinary Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Bias uses Local CUBE_N8; it is a logical 1xN accumulator-type source (FP32 for MX) broadcast by logical output column. Each FP16 or BF16 side omits its scale. Other sides select group-32 E8M0 for E4M3, E5M2, E2M1X2, or E1M2X2, or group-64 raw U32 for HiF4X2. Local ScaleA and ScaleB use stored-valid shapes [M,G_A] and [N,G_B].",
           "A Shared primary must satisfy hardware-maintained whole-parent readiness and publication before payload access; fixed-quarter allocation or initialization masks are not a prerequisite. Any cooperative Local-A/Shared-B or Shared-A/Shared-B TMATMUL interprets LB0 as Core-total group_M in 1..128; Shared A has exact physical valid shape [group_M,K] with physical index m*pitch+k (K-major) for TransA=0 or [K,group_M] with physical index k*pitch+m (M-major) for TransA=1; Shared B has exact physical valid shape [N,K] with physical index n*pitch+k (K-major, ordinary dense column-major/DN-equivalent) for TransB=0 or [K,N] with physical index k*pitch+n (N-major, ordinary dense row-major) for TransB=1; physical columns may be legally padded, and PE i uses valid_M=clamp(group_M-i*M_per_PE,0,M_per_PE) with M_per_PE 16 for group_M<=64 and 32 for group_M>=65. TransA and TransB apply only to their corresponding Shared primary. Right-only Shared inherits Local A layout; all-Shared ACC inherits C layout; all-Shared non-ACC selects M16 through M=16 and M32 through M=32.",
           "Each non-FP16/BF16 side requires its assigned scale: group-32 E8M0 for MX FP8/FP4 or group-64 U32 for HiF4X2. Bias uses one Local CUBE_N8 logical 1xN accumulator-type source (FP32 for MX), broadcast by logical output column. Published Shared operands may replace the right group or both matrix groups; supplementary operands and destinations remain Local.",
           "Every cooperative nonzero PE_MASK must be 1111; all four PEs complete Shared readiness, while zero-row PEs suppress every compute-only Local resolution and effect. Mask zero is a strict no-op before descriptor reads, faults, allocation, readiness checks, or lifetime effects.",
@@ -26687,7 +26688,7 @@
         "block_composition": [
           "Local source: BSTART.TSTORE DataType; optional B.DATR Layout; optional B.DIM; optional B.IOR; exactly one terminating source B.IOT; BSTOP commits.",
           "Shared source: BSTART.TSTORE DataType; optional B.DATR/B.DIM/B.IOR; exactly one source B.IOS with any nonzero consumer PE_MASK; optional B.SUBVIEW selects an explicit per-PE source range; BSTOP commits.",
-          "Local CUBE source: Function 1 encodes B.DATR Layout M322ND, M162ND, or N82ND with DataType=DTYPE_NONE; requires LB0=valid columns and LB1=valid rows, omits LB2, and uses one terminating source B.IOT."
+          "Local CUBE source: Function 1 encodes B.DATR Layout M322ND, M162ND, or N82ND with DataType=DTYPE_NONE; uses positive effective LB0=valid columns and LB1=valid rows and effective LB2=1 for Normal CUBE, and uses one terminating source B.IOT."
         ],
         "canonical_assembly": [
           "BSTART.TSTORE DataType"
@@ -26882,7 +26883,10 @@
           "DataType accepts 0..14, 16..20, and 24..28; codes 15, 21..23, and 29..31 are reserved and reject before effects.",
           "The completed block has exactly one source domain. Function 1 accepts one Local B.IOT or one Shared B.IOS. Shared PE_MASK selects participating consumer PEs and does not infer quarters or ranges; B.SUBVIEW carries explicit source geometry.",
           "PE_MASK=0000 is a strict no-op before schema, descriptor, GPR, memory, fault, or source-consumption effects.",
-          "ValidCol and ValidRow are nonzero, ValidCol does not exceed physical Col, and the valid rectangle fits the persistent source descriptor."
+          "ValidCol and ValidRow are nonzero, ValidCol does not exceed physical Col, and the valid rectangle fits the persistent source descriptor.",
+          "Normal Local NORM stores the top-left ValidRow by ValidCol rectangle of a matching RowMajor source. Effective Col bounds ValidCol and derives the omitted dense GM byte stride independently of source physical pitch.",
+          "Atomic Local NORM uses effective Col=1 when LB2 is omitted and requires explicit LB2 matching a multi-column source. Atomic CUBE uses explicit positive LB0/LB1 and absent LB2 under PTO-TSTORE-STRIDED-ATOMIC-RED-001.",
+          "M322ND admits FP64, S64, and U64 under the #371 double-CELL storage contract. N82ND excludes U64."
         ],
         "memory_effects": [
           "Normal TSTORE writes every selected element at base + row * row_stride_bytes + column * element_size; packed four-bit columns add floor(column / 2) to each byte-strided row base and select low/high by column parity.",
@@ -26911,7 +26915,7 @@
           },
           {
             "field": "B.DIM.LB2",
-            "role": "ordinary physical Col; forbidden for CUBE conversion"
+            "role": "ordinary physical Col; effective one for Normal CUBE conversion"
           },
           {
             "field": "B.IOT/B.IOS",
@@ -130117,8 +130121,8 @@
           "MGATHER <bundle operands>"
         ],
         "defaults": [
-          "B.IOR is required: RegSrc0 selects the per-PE BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
-          "LB0 supplies DataTile ValidCol, LB1 supplies ValidRow, and LB2 supplies the independent physical Col; canonical macros require Col and default ValidCol to Col. Physical B.DIM omission defaults remain owned by the B.DIM contract.",
+          "An explicit B.IOR is required. The first B.IOR binds the per-PE GM base at RegSrc0 and writes no GPR.",
+          "LB0, LB1, and LB2 describe ValidCol, ValidRow, and physical Col; each omitted physical command field has effective value one. Canonical TileOp syntax requires Col and defaults its ValidCol to Col.",
           "IndexTile entries are S32, U32, S64, or U64 byte displacements and are not scaled or decomposed.",
           "For indexed TLSU, RegSrc0 is the unsigned per-PE GM base. When the first B.IOR is not a legacy GPR ExecutionMask record, the selector pair (RegSrc1, RegSrc2)=(0,0) means no range descriptor; any other pair selects full-width S64 MinIndexGPR and MaxIndexGPR relative byte displacements. The one-record ExecMaskPresent form keeps its legacy Base-plus-mask meaning. A descriptor with a GPR ExecutionMask uses an unflagged Base/Min/Max first record and one final contiguous mask record with ExecMaskPresent=1."
         ],
@@ -130254,7 +130258,7 @@
           "Non-packed transfer shapes match IndexTile; packed four-bit uses Data.ValidCol == 2 * Index.ValidCol and rejects incomplete pairs.",
           "ROWMAJOR, CUBE_M16, and CUBE_M32 are accepted; CUBE_N8 is rejected.",
           "Participating Local Tiles share the layout class and logical coordinates while retaining independent DataType, TSize, LB2, physical columns, and capacity.",
-          "B.IOR RegSrc0 supplies BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
+          "A Local CUBE PredicateCell ExecutionMask occupies the second source of the terminating destination B.IOT.",
           "A present range descriptor supplies signed 64-bit relative byte-displacement bounds, read from the current participating PE. The current request faults with Fault_TileLegality when MinIndex > MaxIndex, before its indexed memory or Tile destination effects; committed peer effects remain. Software certifies that every participating active indexed access start byte is within the inclusive bounds and that [Base+Min, Base+Max+AccessBytes) is nonwrapping in the 64-bit GM address domain; hardware does not validate each IndexTile value against the certificate."
         ],
         "memory_effects": [
@@ -130699,8 +130703,8 @@
           "MGATHER_CAS <bundle operands>"
         ],
         "defaults": [
-          "B.IOR is required: RegSrc0 selects the per-PE BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
-          "LB0 supplies DataTile ValidCol, LB1 supplies ValidRow, and LB2 supplies the independent physical Col; canonical macros require Col and default ValidCol to Col. Physical B.DIM omission defaults remain owned by the B.DIM contract.",
+          "An explicit B.IOR is required. The first B.IOR binds the per-PE GM base at RegSrc0 and writes no GPR.",
+          "LB0, LB1, and LB2 describe ValidCol, ValidRow, and physical Col; each omitted physical command field has effective value one. Canonical TileOp syntax requires Col and defaults its ValidCol to Col.",
           "IndexTile entries are S32, U32, S64, or U64 byte displacements and are not scaled or decomposed.",
           "For indexed TLSU, RegSrc0 is the unsigned per-PE GM base. When the first B.IOR is not a legacy GPR ExecutionMask record, the selector pair (RegSrc1, RegSrc2)=(0,0) means no range descriptor; any other pair selects full-width S64 MinIndexGPR and MaxIndexGPR relative byte displacements. The one-record ExecMaskPresent form keeps its legacy Base-plus-mask meaning. A descriptor with a GPR ExecutionMask uses an unflagged Base/Min/Max first record and one final contiguous mask record with ExecMaskPresent=1."
         ],
@@ -130837,7 +130841,7 @@
           "Index, Expected, Replacement, and destination have equal logical valid shape and layout class.",
           "ROWMAJOR, CUBE_M16, and CUBE_M32 are accepted; CUBE_N8 is rejected.",
           "Participating Local Tiles share the layout class and logical coordinates while retaining independent DataType, TSize, LB2, physical columns, and capacity.",
-          "B.IOR RegSrc0 supplies BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
+          "A Local CUBE PredicateCell ExecutionMask occupies the second source of the terminating replacement/destination B.IOT.",
           "A present range descriptor supplies signed 64-bit relative byte-displacement bounds, read from the current participating PE. The current request faults with Fault_TileLegality when MinIndex > MaxIndex, before its indexed memory or Tile destination effects; committed peer effects remain. Software certifies that every participating active indexed access start byte is within the inclusive bounds and that [Base+Min, Base+Max+AccessBytes) is nonwrapping in the 64-bit GM address domain; hardware does not validate each IndexTile value against the certificate."
         ],
         "memory_effects": [
@@ -131428,8 +131432,8 @@
           "MGATHER_MASK <bundle operands>"
         ],
         "defaults": [
-          "B.IOR is required: RegSrc0 selects the per-PE BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
-          "LB0 supplies DataTile ValidCol, LB1 supplies ValidRow, and LB2 supplies the independent physical Col; canonical macros require Col and default ValidCol to Col. Physical B.DIM omission defaults remain owned by the B.DIM contract.",
+          "An explicit B.IOR is required. The first B.IOR binds the per-PE GM base at RegSrc0 and writes no GPR.",
+          "LB0, LB1, and LB2 describe ValidCol, ValidRow, and physical Col; each omitted physical command field has effective value one. Canonical TileOp syntax requires Col and defaults its ValidCol to Col.",
           "IndexTile entries are S32, U32, S64, or U64 byte displacements and are not scaled or decomposed.",
           "For indexed TLSU, RegSrc0 is the unsigned per-PE GM base. When the first B.IOR is not a legacy GPR ExecutionMask record, the selector pair (RegSrc1, RegSrc2)=(0,0) means no range descriptor; any other pair selects full-width S64 MinIndexGPR and MaxIndexGPR relative byte displacements. The one-record ExecMaskPresent form keeps its legacy Base-plus-mask meaning. A descriptor with a GPR ExecutionMask uses an unflagged Base/Min/Max first record and one final contiguous mask record with ExecMaskPresent=1."
         ],
@@ -131562,12 +131566,12 @@
           }
         ],
         "legality": [
-          "PredicateTile is an ordinary Local U8 predicate carrier with one 0x00 or 0x01 element per indexed transaction; every other value rejects before effects.",
-          "PredicateTile valid shape equals IndexTile valid shape and its producer DataType does not constrain the transfer DataType.",
+          "On eligible Local CUBE forms, apply the independent ExecutionMask before reading or validating the operation MaskTile. Its active U8 predicates must be 0x00 or 0x01. ExecutionMask-inactive destination lanes use ZERO or MERGE; active lanes with operation predicate zero use PadValue.",
+          "Operation MaskTile uses numeric U8 in RowMajor and numeric U8 or U8 PredicateCell in Local CUBE. Its valid shape matches IndexTile.",
           "Packed four-bit uses Data.ValidCol == 2 * Index.ValidCol and one predicate controls the complete byte pair.",
           "ROWMAJOR, CUBE_M16, and CUBE_M32 are accepted; CUBE_N8 is rejected.",
           "Participating Local Tiles share the layout class and logical coordinates while retaining independent DataType, TSize, LB2, physical columns, and capacity.",
-          "B.IOR RegSrc0 supplies BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
+          "With a Local CUBE PredicateCell ExecutionMask, the first B.IOT binds IndexTile and MaskTile without a destination, and the second binds the ExecutionMask and destination and terminates.",
           "A present range descriptor supplies signed 64-bit relative byte-displacement bounds, read from the current participating PE. The current request faults with Fault_TileLegality when MinIndex > MaxIndex, before its indexed memory or Tile destination effects; committed peer effects remain. Software certifies that every participating active indexed access start byte is within the inclusive bounds and that [Base+Min, Base+Max+AccessBytes) is nonwrapping in the 64-bit GM address domain; hardware does not validate each IndexTile value against the certificate."
         ],
         "memory_effects": [
@@ -132292,8 +132296,8 @@
           "MSCATTER <bundle operands>"
         ],
         "defaults": [
-          "B.IOR is required: RegSrc0 selects the per-PE BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
-          "LB0 supplies DataTile ValidCol, LB1 supplies ValidRow, and LB2 supplies the independent physical Col; canonical macros require Col and default ValidCol to Col. Physical B.DIM omission defaults remain owned by the B.DIM contract.",
+          "An explicit B.IOR is required. The first B.IOR binds the per-PE GM base at RegSrc0 and writes no GPR.",
+          "LB0, LB1, and LB2 describe ValidCol, ValidRow, and physical Col; each omitted physical command field has effective value one. Canonical TileOp syntax requires Col and defaults its ValidCol to Col.",
           "IndexTile entries are S32, U32, S64, or U64 byte displacements and are not scaled or decomposed.",
           "For indexed TLSU, RegSrc0 is the unsigned per-PE GM base. When the first B.IOR is not a legacy GPR ExecutionMask record, the selector pair (RegSrc1, RegSrc2)=(0,0) means no range descriptor; any other pair selects full-width S64 MinIndexGPR and MaxIndexGPR relative byte displacements. The one-record ExecMaskPresent form keeps its legacy Base-plus-mask meaning. A descriptor with a GPR ExecutionMask uses an unflagged Base/Min/Max first record and one final contiguous mask record with ExecMaskPresent=1."
         ],
@@ -132429,7 +132433,7 @@
           "Non-packed transfer shapes match IndexTile; packed four-bit uses Data.ValidCol == 2 * Index.ValidCol and rejects incomplete pairs.",
           "ROWMAJOR, CUBE_M16, and CUBE_M32 are accepted; CUBE_N8 is rejected.",
           "Participating Local Tiles share the layout class and logical coordinates while retaining independent DataType, TSize, LB2, physical columns, and capacity.",
-          "B.IOR RegSrc0 supplies BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
+          "With a Local CUBE PredicateCell ExecutionMask, the data/index B.IOT is nonterminal and a second source-only B.IOT binds the mask and terminates.",
           "A present range descriptor supplies signed 64-bit relative byte-displacement bounds, read from the current participating PE. The current request faults with Fault_TileLegality when MinIndex > MaxIndex, before its indexed memory or Tile destination effects; committed peer effects remain. Software certifies that every participating active indexed access start byte is within the inclusive bounds and that [Base+Min, Base+Max+AccessBytes) is nonwrapping in the 64-bit GM address domain; hardware does not validate each IndexTile value against the certificate."
         ],
         "memory_effects": [
@@ -133111,8 +133115,8 @@
           "MSCATTER_MASK <bundle operands>"
         ],
         "defaults": [
-          "B.IOR is required: RegSrc0 selects the per-PE BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
-          "LB0 supplies DataTile ValidCol, LB1 supplies ValidRow, and LB2 supplies the independent physical Col; canonical macros require Col and default ValidCol to Col. Physical B.DIM omission defaults remain owned by the B.DIM contract.",
+          "An explicit B.IOR is required. The first B.IOR binds the per-PE GM base at RegSrc0 and writes no GPR.",
+          "LB0, LB1, and LB2 describe ValidCol, ValidRow, and physical Col; each omitted physical command field has effective value one. Canonical TileOp syntax requires Col and defaults its ValidCol to Col.",
           "IndexTile entries are S32, U32, S64, or U64 byte displacements and are not scaled or decomposed.",
           "For indexed TLSU, RegSrc0 is the unsigned per-PE GM base. When the first B.IOR is not a legacy GPR ExecutionMask record, the selector pair (RegSrc1, RegSrc2)=(0,0) means no range descriptor; any other pair selects full-width S64 MinIndexGPR and MaxIndexGPR relative byte displacements. The one-record ExecMaskPresent form keeps its legacy Base-plus-mask meaning. A descriptor with a GPR ExecutionMask uses an unflagged Base/Min/Max first record and one final contiguous mask record with ExecMaskPresent=1."
         ],
@@ -133245,12 +133249,12 @@
           }
         ],
         "legality": [
-          "PredicateTile is an ordinary Local U8 predicate carrier with one 0x00 or 0x01 element per indexed transaction; every other value rejects before effects.",
-          "PredicateTile valid shape equals IndexTile valid shape and its producer DataType does not constrain the transfer DataType.",
+          "On eligible Local CUBE forms, apply the independent ExecutionMask before reading or validating the operation MaskTile. Its active U8 predicates must be 0x00 or 0x01.",
+          "Operation MaskTile uses numeric U8 in RowMajor and numeric U8 or U8 PredicateCell in Local CUBE. Its valid shape matches IndexTile.",
           "Packed four-bit uses Data.ValidCol == 2 * Index.ValidCol and one predicate controls the complete byte pair.",
           "ROWMAJOR, CUBE_M16, and CUBE_M32 are accepted; CUBE_N8 is rejected.",
           "Participating Local Tiles share the layout class and logical coordinates while retaining independent DataType, TSize, LB2, physical columns, and capacity.",
-          "B.IOR RegSrc0 supplies BaseGPR; RegSrc1, RegSrc2, and RegDst must encode zero.",
+          "A Local CUBE PredicateCell ExecutionMask occupies the second source of the terminating MaskTile B.IOT.",
           "A present range descriptor supplies signed 64-bit relative byte-displacement bounds, read from the current participating PE. The current request faults with Fault_TileLegality when MinIndex > MaxIndex, before its indexed memory or Tile destination effects; committed peer effects remain. Software certifies that every participating active indexed access start byte is within the inclusive bounds and that [Base+Min, Base+Max+AccessBytes) is nonwrapping in the 64-bit GM address domain; hardware does not validate each IndexTile value against the certificate."
         ],
         "memory_effects": [
@@ -134228,7 +134232,8 @@
         "standalone_opcode": false,
         "state_effects": [
           "After complete preflight, add corresponding source elements and atomically publish the valid destination region.",
-          "Physical destination elements outside ValidRow x ValidCol receive the selected PadValue; Null padding remains undefined while Zero, Max, and Min padding are defined."
+          "Physical destination elements outside ValidRow x ValidCol receive the selected PadValue; Null padding remains undefined while Zero, Max, and Min padding are defined.",
+          "TF32, HF32, E4M3 and E5M2 steps use the result and flag rules of PTO-TILE-NARROW-ARITHMETIC-001."
         ]
       },
       "documentation": "docs/tile/elementwise-tile-tile/arithmetic/TADD.md",
@@ -134486,7 +134491,7 @@
         "legality": [
           "TADDS is selected only by the TEPL raw carrier Mode 1 Function 0; canonical execution-engine assembly is BSTART.VEC TADDS, DataType.",
           "Exactly one terminating Local B.IOT supplies one persistent Local numeric source and one newly allocated Local destination. B.IOS and additional Tile bindings are illegal.",
-          "The selected DataType is exactly FP64, FP32, TF32, HF32, FP16, BF16, E4M3, E5M2, S64, S32, S16, S8, U64, U32, U16, or U8.",
+          "The selected DataType is exactly FP64, FP32, FP16, BF16, S64, S32, S16, S8, U64, U32, U16, or U8.",
           "B.IOR is optional and, when present, only RegSrc0 may be nonzero. B.DATR permits PadValueOrByteId and Layout; omitted Layout selects RowMajor, while an explicit Layout selects the operation Local layout; explicit nondefault CMode, Sat, Canonicalize, secondary DataType, RMode, is illegal.",
           "Source and destination use one PE_MASK. PE_MASK=0000 is a strict no-op before GPR reads, descriptor reads, allocation, faults, numeric status, or payload effects.",
           "The selected DataType is the operation interpretation and the newly allocated destination backing DataType. Each ordinary source backing DataType may differ only when it is a non-packed type with the same element width; numeric source encodings are validated under the selected DataType, while raw logical and shift operations consume carrier bits.",
@@ -135179,7 +135184,7 @@
         "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TCMP, DataType",
-          "B.DATR CMode, PadValue, SatMode (U8 GPR form only)",
+          "B.DATR CMode, PadValue, SatMode (8-bit GPR form only)",
           "B.DIM LB0=ValidCol",
           "B.DIM LB1=ValidRow (optional)",
           "B.DIM LB2=Col (optional)",
@@ -135209,8 +135214,8 @@
           "TCMP selects VEC Mode 0 Function 13. PE_MASK=0000 is a strict no-op before schema, descriptor, source, allocation, GPR, status, or payload checks.",
           "Legacy RowMajor form uses one terminating B.IOT with two numeric sources and one new packed Predicate destination; B.IOR is absent, the existing sixteen-type operation domain remains unchanged, and each source backing DataType is checked independently; exact backing/operation type identity is legal, while cross-type source/backing pairs require equal width and non-four-bit carriers.",
           "CUBE_M16/M32 PredicateCell form uses one terminating B.IOT with two numeric sources and one new U8 PredicateCell destination tagged with the operation DataType; B.IOR is absent, each source backing DataType is checked independently; exact backing/operation type identity is legal, while cross-type source/backing pairs require equal width and non-four-bit carriers, and the operation type is exactly one of FP64, S64, U64 (these three only for CUBE_M32), FP32, TF32, HF32, FP16, BF16, E4M3, E5M2, S32, S16, S8, U32, U16, or U8.",
-          "CUBE_M16/M32 GPR form uses one terminating source-only B.IOT plus one destination-only B.IOR. The operation type is a 32-bit or 16-bit type from the closed CUBE domain, plus U8, or FP64/S64/U64 for CUBE_M32; each source backing DataType is checked independently; exact backing/operation type identity is legal, while cross-type source/backing pairs require equal width and non-four-bit carriers; one 64-bit GPR is written atomically, and U8 Sat selects Low or High predicate columns derived from the operation type.",
-          "Legacy, PredicateCell, and GPR carriers are complete and mutually exclusive. CMode and PadValue apply to every form; Sat is nonzero only for U8 GPR selection; Canonicalize, secondary DataType, RMode, and Layout remain zero.",
+          "CUBE_M16/M32 GPR form uses one terminating source-only B.IOT plus one destination-only B.IOR. The operation type is a 32-bit or 16-bit type from the closed CUBE domain, U8, S8, E4M3, E5M2, or FP64/S64/U64 for CUBE_M32; each source backing DataType is checked independently; exact backing/operation type identity is legal, while cross-type source/backing pairs require equal width and non-four-bit carriers; one 64-bit GPR is written atomically, and Sat selects Low or High predicate columns for 8-bit operation types.",
+          "Legacy, PredicateCell, and GPR carriers are complete and mutually exclusive. CMode and PadValue apply to every form; Sat is nonzero only for 8-bit GPR selection; Canonicalize, secondary DataType, RMode, and Layout remain zero.",
           "Predicate padding is Zero/Min=0, Max=1, and Null unspecified or undefined according to the selected GPR/PredicateCell carrier.",
           "A Local CUBE_M32 operand backed by FP64, S64 or U64 uses the issue #371 two-CELL-per-column mapping and logical effect coordinates when its operation type is otherwise legal; CUBE_M16 does not admit b64 backing storage."
         ],
@@ -135331,7 +135336,7 @@
         "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TCMPS, DataType",
-          "B.DATR CMode, PadValue, SatMode (U8 GPR form only)",
+          "B.DATR CMode, PadValue, SatMode (8-bit GPR form only)",
           "B.DIM LB0=ValidCol",
           "B.DIM LB1=ValidRow (optional)",
           "B.DIM LB2=Col (optional)",
@@ -135546,8 +135551,8 @@
           "TCMPS selects TEPL Mode 1 Function 13 and executes on VEC. PE_MASK=0000 is a strict no-op before GPR, source, allocation, status, or payload checks.",
           "Legacy RowMajor form uses one terminating B.IOT with source and new packed Predicate destination; one optional B.IOR supplies the compare scalar, and the source backing DataType is checked independently; exact backing/operation type identity is legal, while a cross-type source/backing pair requires equal width and a non-four-bit carrier.",
           "CUBE_M16/M32 PredicateCell form uses one terminating B.IOT with source and new U8 PredicateCell destination whose basis is the operation DataType plus an optional scalar-source B.IOR; omission selects the operation-type zero. The source backing DataType is checked independently; exact backing/operation type identity is legal, while a cross-type source/backing pair requires equal width and a non-four-bit carrier, and the operation type is exactly one of FP64, S64, U64 (these three only for CUBE_M32), FP32, TF32, HF32, FP16, BF16, E4M3, E5M2, S32, S16, S8, U32, U16, or U8.",
-          "CUBE_M16/M32 GPR form uses one source-only B.IOT and one B.IOR carrying the scalar source plus one destination GPR. The operation type is a 32-bit or 16-bit type from the closed CUBE domain, plus U8, or FP64/S64/U64 for CUBE_M32; the source backing DataType is checked independently; exact backing/operation type identity is legal, while a cross-type source/backing pair requires equal width and a non-four-bit carrier and U8 Sat selects Low or High columns derived from the operation type.",
-          "Legacy, PredicateCell, and GPR forms are complete and mutually exclusive. CMode and PadValue apply to all; Sat is nonzero only for U8 GPR selection; Canonicalize remains zero.",
+          "CUBE_M16/M32 GPR form uses one source-only B.IOT and one B.IOR carrying the scalar source plus one destination GPR. The operation type is a 32-bit or 16-bit type from the closed CUBE domain, U8, S8, E4M3, E5M2, or FP64/S64/U64 for CUBE_M32; the source backing DataType is checked independently; exact backing/operation type identity is legal, while a cross-type source/backing pair requires equal width and a non-four-bit carrier and Sat selects Low or High predicate columns for 8-bit operation types.",
+          "Legacy, PredicateCell, and GPR forms are complete and mutually exclusive. CMode and PadValue apply to all; Sat is nonzero only for 8-bit GPR selection; Canonicalize remains zero.",
           "A Local CUBE_M32 operand backed by FP64, S64 or U64 uses the issue #371 two-CELL-per-column mapping and logical effect coordinates when its operation type is otherwise legal; CUBE_M16 does not admit b64 backing storage."
         ],
         "memory_effects": [
@@ -135744,7 +135749,8 @@
         "state_effects": [
           "For each valid column, compute an increasing-row TMAX scan that retains the lowest winning index.",
           "Write the selected row index as U32; equal winning values retain the lowest index.",
-          "Apply the selected PadValue to physical destination coordinates outside the valid result rectangle, then publish the complete result atomically."
+          "Apply the selected PadValue to physical destination coordinates outside the valid result rectangle, then publish the complete result atomically.",
+          "An all-NaN floating axis produces index zero and accumulates ordinary typed step flags under PTO-TILE-ARG-REDUCTION-NAN-001."
         ]
       },
       "documentation": "docs/tile/reduce-and-expand/column-reduction/TCOLARGMAX.md",
@@ -135909,7 +135915,8 @@
         "state_effects": [
           "For each valid column, compute an increasing-row TMIN scan that retains the lowest winning index.",
           "Write the selected row index as U32; equal winning values retain the lowest index.",
-          "Apply the selected PadValue to physical destination coordinates outside the valid result rectangle, then publish the complete result atomically."
+          "Apply the selected PadValue to physical destination coordinates outside the valid result rectangle, then publish the complete result atomically.",
+          "An all-NaN floating axis produces index zero and accumulates ordinary typed step flags under PTO-TILE-ARG-REDUCTION-NAN-001."
         ]
       },
       "documentation": "docs/tile/reduce-and-expand/column-reduction/TCOLARGMIN.md",
@@ -137288,7 +137295,8 @@
           "For every valid destination element, compute source0[r,c] * operation-view BroadcastTile[0,c] at the selected element width.",
           "Integer width, floating rounding, exceptional values, signed-zero behavior, and numeric status are exactly the corresponding TMUL typed operation.",
           "Apply the selected PadValue to physical destination coordinates outside the valid result rectangle.",
-          "Publish the complete renamed destination atomically after every element succeeds."
+          "Publish the complete renamed destination atomically after every element succeeds.",
+          "TF32, HF32, E4M3 and E5M2 steps use the result and flag rules of PTO-TILE-NARROW-ARITHMETIC-001."
         ]
       },
       "documentation": "docs/tile/reduce-and-expand/column-expansion/TCOLEXPANDMUL.md",
@@ -137468,7 +137476,8 @@
           "For every valid destination element, compute source0[r,c] - operation-view BroadcastTile[0,c] at the selected element width.",
           "Integer width, floating rounding, exceptional values, signed-zero behavior, and numeric status are exactly the corresponding TSUB typed operation.",
           "Apply the selected PadValue to physical destination coordinates outside the valid result rectangle.",
-          "Publish the complete renamed destination atomically after every element succeeds."
+          "Publish the complete renamed destination atomically after every element succeeds.",
+          "TF32, HF32, E4M3 and E5M2 steps use the result and flag rules of PTO-TILE-NARROW-ARITHMETIC-001."
         ]
       },
       "documentation": "docs/tile/reduce-and-expand/column-expansion/TCOLEXPANDSUB.md",
@@ -137963,7 +137972,8 @@
         "state_effects": [
           "For each valid column, compute a typed increasing-row left fold from one using TMUL.",
           "Write the operation-typed reduction value without widening integer arithmetic or reassociating the fold.",
-          "Apply the selected PadValue to physical destination coordinates outside the valid result rectangle, then publish the complete result atomically."
+          "Apply the selected PadValue to physical destination coordinates outside the valid result rectangle, then publish the complete result atomically.",
+          "TF32, HF32, E4M3 and E5M2 steps use the result and flag rules of PTO-TILE-NARROW-ARITHMETIC-001."
         ]
       },
       "documentation": "docs/tile/reduce-and-expand/column-reduction/TCOLPROD.md",
@@ -138223,8 +138233,8 @@
         ],
         "defaults": [
           "The BSTART DataType is SrcDataType. Omitted B.DATR or DTYPE_NONE inherits SrcDataType as DstDataType; an explicitly encoded DataType zero selects FP64.",
-          "LB0 is required and supplies ValidCol. Omitted LB1 selects ValidRow=1. Omitted LB2 selects Col=ValidCol. Every present dimension must be nonzero.",
-          "RMode zero selects RTZ for floating-to-integer conversion and RNE for every other conversion that requires rounding. For identical FP16, BF16, FP32, or FP64 operation types, an explicit nonzero accepted RMode selects round-to-integral; omitted B.DATR and present RMode zero retain ordinary conversion. Sat zero disables saturation and Canonicalize zero selects an ordinary public source.",
+          "LB0 is required and supplies ValidCol. Omitted LB1 selects ValidRow=1. Omitted LB2 selects Col=ValidCol for RowMajor. CUBE NORM requires effective LB2=1, supplied by omission or explicit one. Every present dimension must be nonzero.",
+          "RMode zero selects RTZ when the source operation type is floating and the destination operation type is integer, and RNE for every other conversion that requires rounding. For identical FP16, BF16, FP32, or FP64 operation types, an explicit nonzero accepted RMode selects round-to-integral; omitted B.DATR and present RMode zero retain ordinary conversion. Sat zero disables saturation and Canonicalize zero selects an ordinary public source.",
           "Omitted B.DATR selects Layout=NORM and PadValue=Null. Explicit PadValue codes 00, 01, 10, and 11 select Zero, Max, Min, and Null.",
           "For an E8M0 destination, RMode rounds the base-two exponent. Exact powers of two are exact; Sat selects finite endpoint clamp versus 0xFF for finite range overflow or underflow."
         ],
@@ -138498,7 +138508,7 @@
           "TCVT is selected only by VEC Mode 0 Function 27 and has no standalone opcode.",
           "Exactly one terminating Local B.IOT supplies one source and one newly allocated destination. B.IOR, B.IOS, a second source, and a second binding are illegal.",
           "For ordinary layouts, source and destination have equal Row, Col, ValidRow, and ValidCol. For a CUBE_M16 or CUBE_M32 source, the destination preserves the same CUBE layout and ValidRow/ValidCol, while Row, Col, CELL count, capacity, and packing independently match the destination DataType.",
-          "TCVT legal pairs are profile-scoped: FP32/FP16/BF16 <-> E2M1X2/E1M2X2; FP16/BF16 <-> E6M2; RCPE6M2 -> FP16/BF16. No pair contains HiF4X2, and RCPE6M2 has no destination encoding. Reserved five-bit DataType codes reject before effects.",
+          "Legal operation type pairs are the common sixteen-format conversion domain, pairs of integer lane formats including S4X2/U4X2, FP32/FP16/BF16 <-> E2M1X2/E1M2X2, FP16/BF16 <-> E6M2, RCPE6M2 -> FP16/BF16, and the E8M0 pairs listed below. All other pairs and reserved five-bit DataType codes reject before effects.",
           "Every assigned Layout code has executable indexing. The source descriptor matches the transform source layout and the destination descriptor matches its target layout; CUBE_M16 and CUBE_M32 conversions retain the source layout.",
           "Canonicalize=1 is reserved-illegal before effects. CUBE_M16 and CUBE_M32 sources with Canonicalize=0 preserve the source layout while the destination independently derives its geometry from the destination DataType. An ordinary source requires Canonicalize=0.",
           "Every active valid source coordinate is defined and contains a valid encoding; without an execution mask, every valid coordinate is active. Inactive source coordinates may be undefined and are not read or used to accumulate numeric status. Inactive destination coordinates follow the selected ExecutionMask MERGE/ZERO policy. PE_MASK=0000 is a strict no-op before schema, descriptor, allocation, or payload checks.",
@@ -138673,7 +138683,8 @@
         "standalone_opcode": false,
         "state_effects": [
           "Signed integers use signed division, unsigned integers use unsigned division, and floating values use the selected floating division profile.",
-          "The valid quotient and selected physical padding publish atomically; rejection leaves descriptor, payload, and allocation state unchanged."
+          "The valid quotient and selected physical padding publish atomically; rejection leaves descriptor, payload, and allocation state unchanged.",
+          "TF32, HF32, E4M3 and E5M2 steps use the result and flag rules of PTO-TILE-NARROW-ARITHMETIC-001."
         ]
       },
       "documentation": "docs/tile/elementwise-tile-tile/transcendental/TDIV.md",
@@ -138931,7 +138942,7 @@
         "legality": [
           "TDIVS is selected only by the TEPL raw carrier Mode 1 Function 3; canonical execution-engine assembly is BSTART.SFU TDIVS, DataType.",
           "Exactly one terminating Local B.IOT supplies one persistent Local numeric source and one newly allocated Local destination. B.IOS and additional Tile bindings are illegal.",
-          "The selected DataType is exactly FP64, FP32, TF32, HF32, FP16, BF16, E4M3, E5M2, S64, S32, S16, S8, U64, U32, U16, or U8.",
+          "The selected DataType is exactly FP64, FP32, FP16, BF16, S64, S32, S16, U64, U32, or U16.",
           "B.IOR is optional and, when present, only RegSrc0 may be nonzero. B.DATR permits PadValueOrByteId and Layout; omitted Layout selects RowMajor, while an explicit Layout selects the operation Local layout; explicit nondefault CMode, Sat, Canonicalize, secondary DataType, RMode, is illegal.",
           "Source and destination use one PE_MASK. PE_MASK=0000 is a strict no-op before GPR reads, descriptor reads, allocation, faults, numeric status, or payload effects.",
           "The selected DataType is the operation interpretation and the newly allocated destination backing DataType. Each ordinary source backing DataType may differ only when it is a non-packed type with the same element width; numeric source encodings are validated under the selected DataType, while raw logical and shift operations consume carrier bits.",
@@ -139119,7 +139130,8 @@
         "standalone_opcode": false,
         "state_effects": [
           "For each valid element compute the selected profile's same-type natural exponential.",
-          "Accumulate all element status flags, apply selected physical padding, and publish payload, definedness, numeric status, and destination descriptor atomically; rejection leaves architectural state unchanged."
+          "Accumulate all element status flags, apply selected physical padding, and publish payload, definedness, numeric status, and destination descriptor atomically; rejection leaves architectural state unchanged.",
+          "TF32, HF32, E4M3 and E5M2 steps use the result and flag rules of PTO-TILE-NARROW-ARITHMETIC-001."
         ]
       },
       "documentation": "docs/tile/elementwise-tile-tile/transcendental/TEXP.md",
@@ -140124,7 +140136,8 @@
           "Multiply the matrix by the vector into the destination.",
           "After complete preflight, execute TGEMV with the operand bindings listed above; destination definedness changes only as specified by that handler.",
           "For Local execution, publish D with A's CUBE_M16 or CUBE_M32 layout and final output dtype; Bias uses Local CUBE_N8; RowMaxIn/Out and GroupMaxOut use the resolved M layout; vector quant/PReLU parameters use Local CUBE_N8/U64; MX scales keep their operation-owned layouts.",
-          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable."
+          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable.",
+          "Contraction and Bias, where applicable, follow PTO-CUBE-MATRIX-CONTRACTION-001."
         ]
       },
       "documentation": "docs/tile/matrix-and-matrix-vector/matrix-vector/TGEMV.md",
@@ -140249,7 +140262,7 @@
           "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize.",
           "C and D are both mandatory. In decoded blocks C's six-bit relative selector must differ from zero-extended DstTile before rename; direct Tile calls require destination TileIndex to differ from accumulator TileIndex.",
           "TGEMV is Local-only: TransA and TransB are zero and every effective Shared binding rejects before effects.",
-          "AType and BType must be supported ordinary Matrix types from one numeric class. C is one explicit Local MxN accumulator source and D is a distinct newly published destination; C's encoded relative selector and D's zero-extended DstTile hand must differ before rename. M is fixed to one and every Shared binding is illegal.",
+          "AType and BType must be supported ordinary Matrix types from one numeric class. C is one explicit Local MxN accumulator source and D is a distinct newly published destination; C's encoded relative selector and D's zero-extended DstTile must differ before rename. M is fixed to one and every Shared binding is illegal.",
           "Every common nonzero four-bit PE_MASK is legal; all four PEs complete cooperative Shared readiness while only selected PEs allocate and publish. Mask zero is a strict no-op before descriptor reads, faults, allocation, readiness checks, or lifetime effects.",
           "B.DATR permits BType, matrix CCTRL via PadValueOrByteId, RMode, and Sat. Exactly one B.FPATR is mandatory and closes the conditional postprocess schema.",
           "For init=1 forms CCTRL[1] must be zero. CCTRL[0]=1 selects raw accumulator-type D and forbids final-output post-processing and auxiliary outputs except legal CScale; CCTRL[1] is an ACC-only non-binding explicit-C cache-use or prefetch hint. Every successful form allocates and publishes D."
@@ -140282,11 +140295,12 @@
         ],
         "standalone_opcode": false,
         "state_effects": [
-          "Multiply the matrix by the vector and accumulate into the supplied Tile.",
+          "Seed the matrix-vector product with C and publish the result in distinct D.",
           "After complete preflight, execute TGEMV_ACC with the operand bindings listed above; destination definedness changes only as specified by that handler.",
           "For Local execution, publish D with A's CUBE_M16 or CUBE_M32 layout and final output dtype; Bias uses Local CUBE_N8; RowMaxIn/Out and GroupMaxOut use the resolved M layout; vector quant/PReLU parameters use Local CUBE_N8/U64; MX scales keep their operation-owned layouts.",
           "C is snapshotted before multiplication and remains descriptor-and-payload unchanged after success or rejection.",
-          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable."
+          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable.",
+          "Contraction and Bias, where applicable, follow PTO-CUBE-MATRIX-CONTRACTION-001."
         ]
       },
       "documentation": "docs/tile/matrix-and-matrix-vector/matrix-vector/TGEMV_ACC.md",
@@ -140294,7 +140308,7 @@
       "mnemonic": "TGEMV_ACC",
       "ndf_clause": "PTO-INST-TILE-TGEMV-ACC",
       "source": "asl/tile/matrix-and-matrix-vector/matrix-vector/TGEMV_ACC.asl",
-      "summary": "Multiply the matrix by the vector and accumulate into the supplied Tile.",
+      "summary": "Seed the matrix-vector product with C and publish the result in distinct D.",
       "surface": "tile"
     },
     {
@@ -140445,7 +140459,8 @@
           "Multiply the matrix by the vector and add the bias Tile.",
           "After complete preflight, execute TGEMV_BIAS with the operand bindings listed above; destination definedness changes only as specified by that handler.",
           "For Local execution, publish D with A's CUBE_M16 or CUBE_M32 layout and final output dtype; Bias uses Local CUBE_N8; RowMaxIn/Out and GroupMaxOut use the resolved M layout; vector quant/PReLU parameters use Local CUBE_N8/U64; MX scales keep their operation-owned layouts.",
-          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable."
+          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable.",
+          "Contraction and Bias, where applicable, follow PTO-CUBE-MATRIX-CONTRACTION-001."
         ]
       },
       "documentation": "docs/tile/matrix-and-matrix-vector/matrix-vector/TGEMV_BIAS.md",
@@ -140557,7 +140572,7 @@
           "Encoded DataType is always AType. Omitted B.DATR preserves AType as BType, selects RNE, and disables saturation.",
           "Omitted LB0, LB1, and LB2 default M, N, and K independently to one; TGEMV fixes M to one.",
           "Exactly one all-zero B.FPATR selects no conversion, activation, or reduction; B.IOR and auxiliary B.IOT operands exist only when a selected postprocess mode requires them.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Required E8M0 scales remain ordinary row-major Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Each required scale is a Local E8M0 Tile in one CUBE_M32 row block. ScaleA has stored-valid shape [1,G_A] and ScaleB [N,G_B]. Each G is ceil(K/32) and a bound ScaleB requires N<=32.",
           "TransA=0 and TransB=0 select no logical transpose. TGEMV requires both controls to remain zero.",
           "Omitted CCTRL selects 00: final D output and no transparent-cache hint."
         ],
@@ -140574,9 +140589,9 @@
         "field_domains": [],
         "legality": [
           "The carrier selects exactly CUBE Function 20 and TileOperation_TGEMV_MX.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Required E8M0 scales remain ordinary row-major Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Each required scale is a Local E8M0 Tile in one CUBE_M32 row block. ScaleA has stored-valid shape [1,G_A] and ScaleB [N,G_B]. Each G is ceil(K/32) and a bound ScaleB requires N<=32.",
           "TGEMV is Local-only: TransA and TransB are zero and every effective Shared binding rejects before effects.",
-          "Each matrix side independently requires an E8M0 scale exactly when its MX input type is not FP16 or BF16. M is fixed to one and every Shared binding is illegal.",
+          "AType and BType each admit FP16, BF16, E4M3, E5M2, E2M1X2, and E1M2X2. FP16 and BF16 omit their scale. Each other admitted type independently requires a group-32 E8M0 scale in Local CUBE_M32. M is fixed to one and every Shared binding is illegal.",
           "Every common nonzero four-bit PE_MASK is legal; all four PEs complete cooperative Shared readiness while only selected PEs allocate and publish. Mask zero is a strict no-op before descriptor reads, faults, allocation, readiness checks, or lifetime effects.",
           "B.DATR permits BType, matrix CCTRL via PadValueOrByteId, RMode, and Sat. Exactly one B.FPATR is mandatory and closes the conditional postprocess schema.",
           "For init=1 forms CCTRL[1] must be zero. CCTRL[0]=1 selects raw accumulator-type D and forbids final-output post-processing and auxiliary outputs except legal CScale; CCTRL[1] is an ACC-only non-binding explicit-C cache-use or prefetch hint. Every successful form allocates and publishes D."
@@ -140616,7 +140631,9 @@
           "Multiply the matrix by the vector using row and column scale Tiles.",
           "After complete preflight, execute TGEMV_MX with the operand bindings listed above; destination definedness changes only as specified by that handler.",
           "For Local execution, publish D with A's CUBE_M16 or CUBE_M32 layout and final output dtype; Bias uses Local CUBE_N8; RowMaxIn/Out and GroupMaxOut use the resolved M layout; vector quant/PReLU parameters use Local CUBE_N8/U64; MX scales keep their operation-owned layouts.",
-          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable."
+          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable.",
+          "Contraction and Bias, where applicable, follow PTO-CUBE-MATRIX-CONTRACTION-001.",
+          "MX primary scaling follows PTO-CUBE-MATRIX-SCALE-NUMERIC-001."
         ]
       },
       "documentation": "docs/tile/matrix-and-matrix-vector/matrix-vector/TGEMV_MX.md",
@@ -140736,7 +140753,7 @@
           "Encoded DataType is always AType. Omitted B.DATR preserves AType as BType, selects RNE, and disables saturation.",
           "Omitted LB0, LB1, and LB2 default M, N, and K independently to one; TGEMV fixes M to one.",
           "Exactly one all-zero B.FPATR selects no conversion, activation, or reduction; B.IOR and auxiliary B.IOT operands exist only when a selected postprocess mode requires them.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Required E8M0 scales remain ordinary row-major Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Each required scale is a Local E8M0 Tile in one CUBE_M32 row block. ScaleA has stored-valid shape [1,G_A] and ScaleB [N,G_B]. Each G is ceil(K/32) and a bound ScaleB requires N<=32.",
           "TransA=0 and TransB=0 select no logical transpose. TGEMV requires both controls to remain zero.",
           "C and D are both mandatory. In decoded blocks C's six-bit relative selector must differ from zero-extended DstTile before rename; direct Tile calls require destination TileIndex to differ from accumulator TileIndex.",
           "Omitted CCTRL selects 00: final D output and no transparent-cache hint."
@@ -140754,10 +140771,10 @@
         "field_domains": [],
         "legality": [
           "The carrier selects exactly CUBE Function 22 and TileOperation_TGEMV_MX_ACC.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Required E8M0 scales remain ordinary row-major Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Each required scale is a Local E8M0 Tile in one CUBE_M32 row block. ScaleA has stored-valid shape [1,G_A] and ScaleB [N,G_B]. Each G is ceil(K/32) and a bound ScaleB requires N<=32.",
           "C and D are both mandatory. In decoded blocks C's six-bit relative selector must differ from zero-extended DstTile before rename; direct Tile calls require destination TileIndex to differ from accumulator TileIndex.",
           "TGEMV is Local-only: TransA and TransB are zero and every effective Shared binding rejects before effects.",
-          "Each matrix side independently requires an E8M0 scale exactly when its MX input type is not FP16 or BF16. C is one explicit Local MxN accumulator source and D is a distinct newly published destination; C's encoded relative selector and D's zero-extended DstTile hand must differ before rename. M is fixed to one and every Shared binding is illegal.",
+          "AType and BType each admit FP16, BF16, E4M3, E5M2, E2M1X2, and E1M2X2. FP16 and BF16 omit their scale. Each other admitted type independently requires a group-32 E8M0 scale in Local CUBE_M32. C is one explicit Local MxN accumulator source and D is a distinct newly published destination; C's encoded relative selector and D's zero-extended DstTile must differ before rename. M is fixed to one and every Shared binding is illegal.",
           "Every common nonzero four-bit PE_MASK is legal; all four PEs complete cooperative Shared readiness while only selected PEs allocate and publish. Mask zero is a strict no-op before descriptor reads, faults, allocation, readiness checks, or lifetime effects.",
           "B.DATR permits BType, matrix CCTRL via PadValueOrByteId, RMode, and Sat. Exactly one B.FPATR is mandatory and closes the conditional postprocess schema.",
           "For init=1 forms CCTRL[1] must be zero. CCTRL[0]=1 selects raw accumulator-type D and forbids final-output post-processing and auxiliary outputs except legal CScale; CCTRL[1] is an ACC-only non-binding explicit-C cache-use or prefetch hint. Every successful form allocates and publishes D."
@@ -140798,11 +140815,13 @@
         ],
         "standalone_opcode": false,
         "state_effects": [
-          "Multiply the scaled matrix and vector and accumulate into the supplied Tile.",
+          "Seed the scaled matrix-vector product with C and publish the result in distinct D.",
           "After complete preflight, execute TGEMV_MX_ACC with the operand bindings listed above; destination definedness changes only as specified by that handler.",
           "For Local execution, publish D with A's CUBE_M16 or CUBE_M32 layout and final output dtype; Bias uses Local CUBE_N8; RowMaxIn/Out and GroupMaxOut use the resolved M layout; vector quant/PReLU parameters use Local CUBE_N8/U64; MX scales keep their operation-owned layouts.",
           "C is snapshotted before multiplication and remains descriptor-and-payload unchanged after success or rejection.",
-          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable."
+          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable.",
+          "Contraction and Bias, where applicable, follow PTO-CUBE-MATRIX-CONTRACTION-001.",
+          "MX primary scaling follows PTO-CUBE-MATRIX-SCALE-NUMERIC-001."
         ]
       },
       "documentation": "docs/tile/matrix-and-matrix-vector/matrix-vector/TGEMV_MX_ACC.md",
@@ -140810,7 +140829,7 @@
       "mnemonic": "TGEMV_MX_ACC",
       "ndf_clause": "PTO-INST-TILE-TGEMV-MX-ACC",
       "source": "asl/tile/matrix-and-matrix-vector/matrix-vector/TGEMV_MX_ACC.asl",
-      "summary": "Multiply the scaled matrix and vector and accumulate into the supplied Tile.",
+      "summary": "Seed the scaled matrix-vector product with C and publish the result in distinct D.",
       "surface": "tile"
     },
     {
@@ -140922,7 +140941,7 @@
           "Encoded DataType is always AType. Omitted B.DATR preserves AType as BType, selects RNE, and disables saturation.",
           "Omitted LB0, LB1, and LB2 default M, N, and K independently to one; TGEMV fixes M to one.",
           "Exactly one all-zero B.FPATR selects no conversion, activation, or reduction; B.IOR and auxiliary B.IOT operands exist only when a selected postprocess mode requires them.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Bias uses Local CUBE_N8; it is a logical 1xN accumulator-type source (FP32 for MX) broadcast by logical output column. Required E8M0 scales remain ordinary row-major Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Bias uses Local CUBE_N8; it is a logical 1xN accumulator-type source (FP32 for MX) broadcast by logical output column. Each required scale is a Local E8M0 Tile in one CUBE_M32 row block. ScaleA has stored-valid shape [1,G_A] and ScaleB [N,G_B]. Each G is ceil(K/32) and a bound ScaleB requires N<=32.",
           "TransA=0 and TransB=0 select no logical transpose. TGEMV requires both controls to remain zero.",
           "Omitted CCTRL selects 00: final D output and no transparent-cache hint."
         ],
@@ -140939,9 +140958,9 @@
         "field_domains": [],
         "legality": [
           "The carrier selects exactly CUBE Function 21 and TileOperation_TGEMV_MX_BIAS.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Bias uses Local CUBE_N8; it is a logical 1xN accumulator-type source (FP32 for MX) broadcast by logical output column. Required E8M0 scales remain ordinary row-major Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M is fixed to one; N and K are arbitrary positive values independent of per-PE TSize. Bias uses Local CUBE_N8; it is a logical 1xN accumulator-type source (FP32 for MX) broadcast by logical output column. Each required scale is a Local E8M0 Tile in one CUBE_M32 row block. ScaleA has stored-valid shape [1,G_A] and ScaleB [N,G_B]. Each G is ceil(K/32) and a bound ScaleB requires N<=32.",
           "TGEMV is Local-only: TransA and TransB are zero and every effective Shared binding rejects before effects.",
-          "Each matrix side independently requires an E8M0 scale exactly when its MX input type is not FP16 or BF16. Bias uses one Local CUBE_N8 logical 1xN accumulator-type source (FP32 for MX), broadcast by logical output column. M is fixed to one and every Shared binding is illegal.",
+          "AType and BType each admit FP16, BF16, E4M3, E5M2, E2M1X2, and E1M2X2. FP16 and BF16 omit their scale. Each other admitted type independently requires a group-32 E8M0 scale in Local CUBE_M32. Bias uses one Local CUBE_N8 logical 1xN accumulator-type source (FP32 for MX), broadcast by logical output column. M is fixed to one and every Shared binding is illegal.",
           "Every common nonzero four-bit PE_MASK is legal; all four PEs complete cooperative Shared readiness while only selected PEs allocate and publish. Mask zero is a strict no-op before descriptor reads, faults, allocation, readiness checks, or lifetime effects.",
           "B.DATR permits BType, matrix CCTRL via PadValueOrByteId, RMode, and Sat. Exactly one B.FPATR is mandatory and closes the conditional postprocess schema.",
           "For init=1 forms CCTRL[1] must be zero. CCTRL[0]=1 selects raw accumulator-type D and forbids final-output post-processing and auxiliary outputs except legal CScale; CCTRL[1] is an ACC-only non-binding explicit-C cache-use or prefetch hint. Every successful form allocates and publishes D."
@@ -140985,7 +141004,9 @@
           "Multiply the scaled matrix and vector and add the bias Tile.",
           "After complete preflight, execute TGEMV_MX_BIAS with the operand bindings listed above; destination definedness changes only as specified by that handler.",
           "For Local execution, publish D with A's CUBE_M16 or CUBE_M32 layout and final output dtype; Bias uses Local CUBE_N8; RowMaxIn/Out and GroupMaxOut use the resolved M layout; vector quant/PReLU parameters use Local CUBE_N8/U64; MX scales keep their operation-owned layouts.",
-          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable."
+          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable.",
+          "Contraction and Bias, where applicable, follow PTO-CUBE-MATRIX-CONTRACTION-001.",
+          "MX primary scaling follows PTO-CUBE-MATRIX-SCALE-NUMERIC-001."
         ]
       },
       "documentation": "docs/tile/matrix-and-matrix-vector/matrix-vector/TGEMV_MX_BIAS.md",
@@ -141506,9 +141527,9 @@
           "The BSTART DataType accepts every assigned Tile DataType code and rejects 15, 21..23, and 29..31 before effects. Ordinary and Shared forms permit only Layout and require PadValue zero; Local CUBE codes 21 through 23 additionally permit all four PadValue encodings and require DTYPE_NONE while CMode, RMode, Sat, and Canonicalize retain zero meanings.",
           "ValidCol and ValidRow are nonzero, ValidCol does not exceed physical Col, and the derived Rows and Col are powers of two large enough for the valid rectangle.",
           "PE_MASK=0000 is a strict no-op before GPR reads, allocation, memory access, faults, load events, descriptor changes, or payload changes.",
-          "Ordinary forms require nonzero ValidCol and ValidRow, ValidCol not greater than physical Col, and power-of-two physical Rows and Col. CUBE forms require explicit nonzero LB0/LB1, absent LB2, and derive CELL geometry from Layout, dtype, and valid shape.",
+          "Ordinary forms require nonzero ValidCol and ValidRow, ValidCol not greater than physical Col, and power-of-two physical Rows and Col. CUBE forms require positive effective LB0/LB1, effective LB2=1, and derive CELL geometry from Layout, dtype, and valid shape.",
           "Weight layouts 10 and 11 are accepted only by the specialized BSTART.TLOAD weight Shared schema; reserved KN codes 12 and 13 are not implemented. The exact three-source B.IOR, packed-field reservations, K/C0 alignment, row-major NK shape, and selected-PE equality checks are mandatory.",
-          "The existing explicit ND2M32/M322ND Local conversion forms admit FP64, S64 and U64 with 256 physical bytes per column under issue #371; ordinary and Shared form layout rules remain owned separately."
+          "The ND2M32 and M322ND Local conversion forms admit FP64, S64, and U64 using the #371 double-CELL mapping. ND2N8 TLOAD also admits U64."
         ],
         "memory_effects": [
           "For each selected PE and each element in ValidRow x ValidCol, read GM at base + row * row_stride_bytes + column * element_size. Packed four-bit types add floor(column / 2) to each byte-strided row base and select the nibble from column parity.",
@@ -141851,7 +141872,8 @@
           "After complete preflight, execute TMATMUL with the operand bindings listed above; destination definedness changes only as specified by that handler.",
           "For Local execution, publish D with A's CUBE_M16 or CUBE_M32 layout and final output dtype; Bias uses Local CUBE_N8; RowMaxIn/Out and GroupMaxOut use the resolved M layout; vector quant/PReLU parameters use Local CUBE_N8/U64; MX scales keep their operation-owned layouts.",
           "Matrix computation does not modify Shared source values or descriptors; payload retention and retirement follow the bound B.IOS reuse and last-use contract.",
-          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable."
+          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable.",
+          "Contraction and Bias, where applicable, follow PTO-CUBE-MATRIX-CONTRACTION-001."
         ]
       },
       "documentation": "docs/tile/matrix-and-matrix-vector/matrix-matrix/TMATMUL.md",
@@ -141977,7 +141999,7 @@
           "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize.",
           "C and D are both mandatory. CScaleEn accepts one final U8 CUBE_M32 [M,1] Local mathematical source only with FP32 C; omission defaults CScaleEn to zero. In decoded blocks C's six-bit relative selector must differ from zero-extended DstTile before rename; direct Tile calls require destination TileIndex to differ from accumulator TileIndex.",
           "A Shared primary must satisfy hardware-maintained whole-parent readiness and publication before payload access; fixed-quarter allocation or initialization masks are not a prerequisite. Any cooperative Local-A/Shared-B or Shared-A/Shared-B TMATMUL interprets LB0 as Core-total group_M in 1..128; Shared A has exact physical valid shape [group_M,K] with physical index m*pitch+k (K-major) for TransA=0 or [K,group_M] with physical index k*pitch+m (M-major) for TransA=1; Shared B has exact physical valid shape [N,K] with physical index n*pitch+k (K-major, ordinary dense column-major/DN-equivalent) for TransB=0 or [K,N] with physical index k*pitch+n (N-major, ordinary dense row-major) for TransB=1; physical columns may be legally padded, and PE i uses valid_M=clamp(group_M-i*M_per_PE,0,M_per_PE) with M_per_PE 16 for group_M<=64 and 32 for group_M>=65. TransA and TransB apply only to their corresponding Shared primary. Right-only Shared inherits Local A layout; all-Shared ACC inherits C layout; all-Shared non-ACC selects M16 through M=16 and M32 through M=32.",
-          "AType and BType must be supported ordinary Matrix types from one numeric class. C is one explicit Local MxN accumulator source and D is a distinct newly published destination; C's encoded relative selector and D's zero-extended DstTile hand must differ before rename. Published Shared operands may replace the right group or both matrix groups; supplementary operands and destinations remain Local.",
+          "AType and BType must be supported ordinary Matrix types from one numeric class. C is one explicit Local MxN accumulator source and D is a distinct newly published destination; C's encoded relative selector and D's zero-extended DstTile must differ before rename. Published Shared operands may replace the right group or both matrix groups; supplementary operands and destinations remain Local.",
           "Every cooperative nonzero PE_MASK must be 1111; all four PEs complete Shared readiness, while zero-row PEs suppress every compute-only Local resolution and effect. Mask zero is a strict no-op before descriptor reads, faults, allocation, readiness checks, or lifetime effects.",
           "B.DATR permits BType, matrix CCTRL via PadValueOrByteId, RMode, and Sat. Exactly one B.FPATR is mandatory and closes the conditional postprocess schema.",
           "For init=1 forms CCTRL[1] must be zero. CCTRL[0]=1 selects raw accumulator-type D and forbids final-output post-processing and auxiliary outputs except legal CScale; CCTRL[1] is an ACC-only non-binding explicit-C cache-use or prefetch hint. Every successful form allocates and publishes D.",
@@ -142012,12 +142034,13 @@
         ],
         "standalone_opcode": false,
         "state_effects": [
-          "Multiply matrices and accumulate into the supplied accumulator Tile.",
+          "Seed the matrix product with C and publish the result in distinct D.",
           "After complete preflight, execute TMATMUL_ACC with the operand bindings listed above; destination definedness changes only as specified by that handler.",
           "For Local execution, publish D with A's CUBE_M16 or CUBE_M32 layout and final output dtype; Bias uses Local CUBE_N8; RowMaxIn/Out and GroupMaxOut use the resolved M layout; vector quant/PReLU parameters use Local CUBE_N8/U64; MX scales keep their operation-owned layouts.",
           "Matrix computation does not modify Shared source values or descriptors; payload retention and retirement follow the bound B.IOS reuse and last-use contract.",
           "C is a distinct read-only accumulator input snapshotted before multiplication; its payload lifetime follows its B.IOT source binding, and rejection does not complete last-use.",
-          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable."
+          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable.",
+          "Contraction and Bias, where applicable, follow PTO-CUBE-MATRIX-CONTRACTION-001."
         ]
       },
       "documentation": "docs/tile/matrix-and-matrix-vector/matrix-matrix/TMATMUL_ACC.md",
@@ -142025,7 +142048,7 @@
       "mnemonic": "TMATMUL_ACC",
       "ndf_clause": "PTO-INST-TILE-TMATMUL-ACC",
       "source": "asl/tile/matrix-and-matrix-vector/matrix-matrix/TMATMUL_ACC.asl",
-      "summary": "Multiply matrices and accumulate into the supplied accumulator Tile.",
+      "summary": "Seed the matrix product with C and publish the result in distinct D.",
       "surface": "tile"
     },
     {
@@ -142180,7 +142203,8 @@
           "After complete preflight, execute TMATMUL_BIAS with the operand bindings listed above; destination definedness changes only as specified by that handler.",
           "For Local execution, publish D with A's CUBE_M16 or CUBE_M32 layout and final output dtype; Bias uses Local CUBE_N8; RowMaxIn/Out and GroupMaxOut use the resolved M layout; vector quant/PReLU parameters use Local CUBE_N8/U64; MX scales keep their operation-owned layouts.",
           "Matrix computation does not modify Shared source values or descriptors; payload retention and retirement follow the bound B.IOS reuse and last-use contract.",
-          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable."
+          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable.",
+          "Contraction and Bias, where applicable, follow PTO-CUBE-MATRIX-CONTRACTION-001."
         ]
       },
       "documentation": "docs/tile/matrix-and-matrix-vector/matrix-matrix/TMATMUL_BIAS.md",
@@ -142293,7 +142317,7 @@
           "Encoded DataType is always AType. Omitted B.DATR preserves AType as BType, selects RNE, and disables saturation.",
           "Omitted LB0 defaults Local M or cooperative group_M to one; omitted LB1 and LB2 default N and K to one.",
           "Exactly one all-zero B.FPATR selects no conversion, activation, or reduction; B.IOR and auxiliary B.IOT operands exist only when a selected postprocess mode requires them.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Each side uses group-32 E8M0 or HiF4X2 group-64 U32 scale; Local scales use CUBE_M32 and Shared scales remain ordinary Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Each FP16 or BF16 side omits its scale. Other sides select group-32 E8M0 for E4M3, E5M2, E2M1X2, or E1M2X2, or group-64 raw U32 for HiF4X2. Local ScaleA and ScaleB use stored-valid shapes [M,G_A] and [N,G_B].",
           "TransA=0 and TransB=0 select no logical transpose. Each nonzero control is legal only when the corresponding primary is Shared.",
           "Omitted CCTRL selects 00: final D output and no transparent-cache hint."
         ],
@@ -142310,7 +142334,7 @@
         "field_domains": [],
         "legality": [
           "The carrier selects exactly CUBE Function 4 and TileOperation_TMATMUL_MX.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Each side uses group-32 E8M0 or HiF4X2 group-64 U32 scale; Local scales use CUBE_M32 and Shared scales remain ordinary Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Each FP16 or BF16 side omits its scale. Other sides select group-32 E8M0 for E4M3, E5M2, E2M1X2, or E1M2X2, or group-64 raw U32 for HiF4X2. Local ScaleA and ScaleB use stored-valid shapes [M,G_A] and [N,G_B].",
           "A Shared primary must satisfy hardware-maintained whole-parent readiness and publication before payload access; fixed-quarter allocation or initialization masks are not a prerequisite. Any cooperative Local-A/Shared-B or Shared-A/Shared-B TMATMUL interprets LB0 as Core-total group_M in 1..128; Shared A has exact physical valid shape [group_M,K] with physical index m*pitch+k (K-major) for TransA=0 or [K,group_M] with physical index k*pitch+m (M-major) for TransA=1; Shared B has exact physical valid shape [N,K] with physical index n*pitch+k (K-major, ordinary dense column-major/DN-equivalent) for TransB=0 or [K,N] with physical index k*pitch+n (N-major, ordinary dense row-major) for TransB=1; physical columns may be legally padded, and PE i uses valid_M=clamp(group_M-i*M_per_PE,0,M_per_PE) with M_per_PE 16 for group_M<=64 and 32 for group_M>=65. TransA and TransB apply only to their corresponding Shared primary. Right-only Shared inherits Local A layout; all-Shared ACC inherits C layout; all-Shared non-ACC selects M16 through M=16 and M32 through M=32.",
           "Each non-FP16/BF16 side requires its assigned scale: group-32 E8M0 for MX FP8/FP4 or group-64 U32 for HiF4X2. Published Shared operands may replace the right group or both matrix groups; supplementary operands and destinations remain Local.",
           "Every cooperative nonzero PE_MASK must be 1111; all four PEs complete Shared readiness, while zero-row PEs suppress every compute-only Local resolution and effect. Mask zero is a strict no-op before descriptor reads, faults, allocation, readiness checks, or lifetime effects.",
@@ -142356,7 +142380,9 @@
           "After complete preflight, execute TMATMUL_MX with the operand bindings listed above; destination definedness changes only as specified by that handler.",
           "For Local execution, publish D with A's CUBE_M16 or CUBE_M32 layout and final output dtype; Bias uses Local CUBE_N8; RowMaxIn/Out and GroupMaxOut use the resolved M layout; vector quant/PReLU parameters use Local CUBE_N8/U64; MX scales keep their operation-owned layouts.",
           "Matrix computation does not modify Shared source values or descriptors; payload retention and retirement follow the bound B.IOS reuse and last-use contract.",
-          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable."
+          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable.",
+          "Contraction and Bias, where applicable, follow PTO-CUBE-MATRIX-CONTRACTION-001.",
+          "MX primary scaling follows PTO-CUBE-MATRIX-SCALE-NUMERIC-001."
         ]
       },
       "documentation": "docs/tile/matrix-and-matrix-vector/matrix-matrix/TMATMUL_MX.md",
@@ -142477,7 +142503,7 @@
           "Encoded DataType is always AType. Omitted B.DATR preserves AType as BType, selects RNE, and disables saturation.",
           "Omitted LB0 defaults Local M or cooperative group_M to one; omitted LB1 and LB2 default N and K to one.",
           "Exactly one all-zero B.FPATR selects no conversion, activation, or reduction; B.IOR and auxiliary B.IOT operands exist only when a selected postprocess mode requires them.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Each side uses group-32 E8M0 or HiF4X2 group-64 U32 scale; Local scales use CUBE_M32 and Shared scales remain ordinary Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Each FP16 or BF16 side omits its scale. Other sides select group-32 E8M0 for E4M3, E5M2, E2M1X2, or E1M2X2, or group-64 raw U32 for HiF4X2. Local ScaleA and ScaleB use stored-valid shapes [M,G_A] and [N,G_B].",
           "TransA=0 and TransB=0 select no logical transpose. Each nonzero control is legal only when the corresponding primary is Shared.",
           "C and D are both mandatory. CScaleEn accepts one final U8 CUBE_M32 [M,1] Local mathematical source only with FP32 C; omission defaults CScaleEn to zero. In decoded blocks C's six-bit relative selector must differ from zero-extended DstTile before rename; direct Tile calls require destination TileIndex to differ from accumulator TileIndex.",
           "Omitted CCTRL selects 00: final D output and no transparent-cache hint."
@@ -142495,10 +142521,10 @@
         "field_domains": [],
         "legality": [
           "The carrier selects exactly CUBE Function 6 and TileOperation_TMATMUL_MX_ACC.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Each side uses group-32 E8M0 or HiF4X2 group-64 U32 scale; Local scales use CUBE_M32 and Shared scales remain ordinary Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout; Local C also uses A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Each FP16 or BF16 side omits its scale. Other sides select group-32 E8M0 for E4M3, E5M2, E2M1X2, or E1M2X2, or group-64 raw U32 for HiF4X2. Local ScaleA and ScaleB use stored-valid shapes [M,G_A] and [N,G_B].",
           "C and D are both mandatory. CScaleEn accepts one final U8 CUBE_M32 [M,1] Local mathematical source only with FP32 C; omission defaults CScaleEn to zero. In decoded blocks C's six-bit relative selector must differ from zero-extended DstTile before rename; direct Tile calls require destination TileIndex to differ from accumulator TileIndex.",
           "A Shared primary must satisfy hardware-maintained whole-parent readiness and publication before payload access; fixed-quarter allocation or initialization masks are not a prerequisite. Any cooperative Local-A/Shared-B or Shared-A/Shared-B TMATMUL interprets LB0 as Core-total group_M in 1..128; Shared A has exact physical valid shape [group_M,K] with physical index m*pitch+k (K-major) for TransA=0 or [K,group_M] with physical index k*pitch+m (M-major) for TransA=1; Shared B has exact physical valid shape [N,K] with physical index n*pitch+k (K-major, ordinary dense column-major/DN-equivalent) for TransB=0 or [K,N] with physical index k*pitch+n (N-major, ordinary dense row-major) for TransB=1; physical columns may be legally padded, and PE i uses valid_M=clamp(group_M-i*M_per_PE,0,M_per_PE) with M_per_PE 16 for group_M<=64 and 32 for group_M>=65. TransA and TransB apply only to their corresponding Shared primary. Right-only Shared inherits Local A layout; all-Shared ACC inherits C layout; all-Shared non-ACC selects M16 through M=16 and M32 through M=32.",
-          "Each non-FP16/BF16 side requires its assigned scale: group-32 E8M0 for MX FP8/FP4 or group-64 U32 for HiF4X2. C is one explicit Local MxN accumulator source and D is a distinct newly published destination; C's encoded relative selector and D's zero-extended DstTile hand must differ before rename. Published Shared operands may replace the right group or both matrix groups; supplementary operands and destinations remain Local.",
+          "Each non-FP16/BF16 side requires its assigned scale: group-32 E8M0 for MX FP8/FP4 or group-64 U32 for HiF4X2. C is one explicit Local MxN accumulator source and D is a distinct newly published destination; C's encoded relative selector and D's zero-extended DstTile must differ before rename. Published Shared operands may replace the right group or both matrix groups; supplementary operands and destinations remain Local.",
           "Every cooperative nonzero PE_MASK must be 1111; all four PEs complete Shared readiness, while zero-row PEs suppress every compute-only Local resolution and effect. Mask zero is a strict no-op before descriptor reads, faults, allocation, readiness checks, or lifetime effects.",
           "B.DATR permits BType, matrix CCTRL via PadValueOrByteId, RMode, and Sat. Exactly one B.FPATR is mandatory and closes the conditional postprocess schema.",
           "For init=1 forms CCTRL[1] must be zero. CCTRL[0]=1 selects raw accumulator-type D and forbids final-output post-processing and auxiliary outputs except legal CScale; CCTRL[1] is an ACC-only non-binding explicit-C cache-use or prefetch hint. Every successful form allocates and publishes D.",
@@ -142542,12 +142568,14 @@
         ],
         "standalone_opcode": false,
         "state_effects": [
-          "Multiply scaled matrices and accumulate into the supplied accumulator Tile.",
+          "Seed the scaled matrix product with C and publish the result in distinct D.",
           "After complete preflight, execute TMATMUL_MX_ACC with the operand bindings listed above; destination definedness changes only as specified by that handler.",
           "For Local execution, publish D with A's CUBE_M16 or CUBE_M32 layout and final output dtype; Bias uses Local CUBE_N8; RowMaxIn/Out and GroupMaxOut use the resolved M layout; vector quant/PReLU parameters use Local CUBE_N8/U64; MX scales keep their operation-owned layouts.",
           "Matrix computation does not modify Shared source values or descriptors; payload retention and retirement follow the bound B.IOS reuse and last-use contract.",
           "C is a distinct read-only accumulator input snapshotted before multiplication; its payload lifetime follows its B.IOT source binding, and rejection does not complete last-use.",
-          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable."
+          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable.",
+          "Contraction and Bias, where applicable, follow PTO-CUBE-MATRIX-CONTRACTION-001.",
+          "MX primary scaling follows PTO-CUBE-MATRIX-SCALE-NUMERIC-001."
         ]
       },
       "documentation": "docs/tile/matrix-and-matrix-vector/matrix-matrix/TMATMUL_MX_ACC.md",
@@ -142555,7 +142583,7 @@
       "mnemonic": "TMATMUL_MX_ACC",
       "ndf_clause": "PTO-INST-TILE-TMATMUL-MX-ACC",
       "source": "asl/tile/matrix-and-matrix-vector/matrix-matrix/TMATMUL_MX_ACC.asl",
-      "summary": "Multiply scaled matrices and accumulate into the supplied accumulator Tile.",
+      "summary": "Seed the scaled matrix product with C and publish the result in distinct D.",
       "surface": "tile"
     },
     {
@@ -142668,7 +142696,7 @@
           "Encoded DataType is always AType. Omitted B.DATR preserves AType as BType, selects RNE, and disables saturation.",
           "Omitted LB0 defaults Local M or cooperative group_M to one; omitted LB1 and LB2 default N and K to one.",
           "Exactly one all-zero B.FPATR selects no conversion, activation, or reduction; B.IOR and auxiliary B.IOT operands exist only when a selected postprocess mode requires them.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Bias uses Local CUBE_N8; it is a logical 1xN accumulator-type source (FP32 for MX) broadcast by logical output column. Each side uses group-32 E8M0 or HiF4X2 group-64 U32 scale; Local scales use CUBE_M32 and Shared scales remain ordinary Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Bias uses Local CUBE_N8; it is a logical 1xN accumulator-type source (FP32 for MX) broadcast by logical output column. Each FP16 or BF16 side omits its scale. Other sides select group-32 E8M0 for E4M3, E5M2, E2M1X2, or E1M2X2, or group-64 raw U32 for HiF4X2. Local ScaleA and ScaleB use stored-valid shapes [M,G_A] and [N,G_B].",
           "TransA=0 and TransB=0 select no logical transpose. Each nonzero control is legal only when the corresponding primary is Shared.",
           "Omitted CCTRL selects 00: final D output and no transparent-cache hint."
         ],
@@ -142685,7 +142713,7 @@
         "field_domains": [],
         "legality": [
           "The carrier selects exactly CUBE Function 5 and TileOperation_TMATMUL_MX_BIAS.",
-          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Bias uses Local CUBE_N8; it is a logical 1xN accumulator-type source (FP32 for MX) broadcast by logical output column. Each side uses group-32 E8M0 or HiF4X2 group-64 U32 scale; Local scales use CUBE_M32 and Shared scales remain ordinary Tiles.",
+          "Local A uses persistent CUBE_M16 or CUBE_M32, Local B uses persistent CUBE_N8, and D is newly allocated in A's M layout. M, N, and K are arbitrary positive values independent of per-PE TSize; when a Local Matrix-MX scale is required, its M/N major is at most 32 because Local scales use one-block CUBE_M32, while Shared scales remain ordinary Tiles. Bias uses Local CUBE_N8; it is a logical 1xN accumulator-type source (FP32 for MX) broadcast by logical output column. Each FP16 or BF16 side omits its scale. Other sides select group-32 E8M0 for E4M3, E5M2, E2M1X2, or E1M2X2, or group-64 raw U32 for HiF4X2. Local ScaleA and ScaleB use stored-valid shapes [M,G_A] and [N,G_B].",
           "A Shared primary must satisfy hardware-maintained whole-parent readiness and publication before payload access; fixed-quarter allocation or initialization masks are not a prerequisite. Any cooperative Local-A/Shared-B or Shared-A/Shared-B TMATMUL interprets LB0 as Core-total group_M in 1..128; Shared A has exact physical valid shape [group_M,K] with physical index m*pitch+k (K-major) for TransA=0 or [K,group_M] with physical index k*pitch+m (M-major) for TransA=1; Shared B has exact physical valid shape [N,K] with physical index n*pitch+k (K-major, ordinary dense column-major/DN-equivalent) for TransB=0 or [K,N] with physical index k*pitch+n (N-major, ordinary dense row-major) for TransB=1; physical columns may be legally padded, and PE i uses valid_M=clamp(group_M-i*M_per_PE,0,M_per_PE) with M_per_PE 16 for group_M<=64 and 32 for group_M>=65. TransA and TransB apply only to their corresponding Shared primary. Right-only Shared inherits Local A layout; all-Shared ACC inherits C layout; all-Shared non-ACC selects M16 through M=16 and M32 through M=32.",
           "Each non-FP16/BF16 side requires its assigned scale: group-32 E8M0 for MX FP8/FP4 or group-64 U32 for HiF4X2. Bias uses one Local CUBE_N8 logical 1xN accumulator-type source (FP32 for MX), broadcast by logical output column. Published Shared operands may replace the right group or both matrix groups; supplementary operands and destinations remain Local.",
           "Every cooperative nonzero PE_MASK must be 1111; all four PEs complete Shared readiness, while zero-row PEs suppress every compute-only Local resolution and effect. Mask zero is a strict no-op before descriptor reads, faults, allocation, readiness checks, or lifetime effects.",
@@ -142735,7 +142763,9 @@
           "After complete preflight, execute TMATMUL_MX_BIAS with the operand bindings listed above; destination definedness changes only as specified by that handler.",
           "For Local execution, publish D with A's CUBE_M16 or CUBE_M32 layout and final output dtype; Bias uses Local CUBE_N8; RowMaxIn/Out and GroupMaxOut use the resolved M layout; vector quant/PReLU parameters use Local CUBE_N8/U64; MX scales keep their operation-owned layouts.",
           "Matrix computation does not modify Shared source values or descriptors; payload retention and retirement follow the bound B.IOS reuse and last-use contract.",
-          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable."
+          "Always publish D; CCTRL[0]=1 publishes raw accumulator-type D and may hint cache replacement, while ACC CCTRL[1]=1 may hint cache use or prefetch of explicit C. Hint handling is not architecturally observable.",
+          "Contraction and Bias, where applicable, follow PTO-CUBE-MATRIX-CONTRACTION-001.",
+          "MX primary scaling follows PTO-CUBE-MATRIX-SCALE-NUMERIC-001."
         ]
       },
       "documentation": "docs/tile/matrix-and-matrix-vector/matrix-matrix/TMATMUL_MX_BIAS.md",
@@ -145668,7 +145698,7 @@
         ],
         "standalone_opcode": false,
         "state_effects": [
-          "Signed integer modulo uses floor division so a nonzero result has the divisor's sign; unsigned integers use ordinary unsigned remainder and floating values use the selected modulo profile.",
+          "Signed integer modulo uses floor division so a nonzero result has the divisor's sign; unsigned integers use ordinary unsigned remainder and floating values use the shared floor modulo profile PTO-TILE-FLOAT-MODULO-001 and contribute its numeric status.",
           "The valid modulo result and selected physical padding publish atomically; rejection leaves descriptor, payload, and allocation state unchanged."
         ]
       },
@@ -145956,7 +145986,7 @@
         ],
         "standalone_opcode": false,
         "state_effects": [
-          "For each valid element compute source mod scalar in the selected element interpretation.",
+          "For each active valid element compute source mod scalar in the selected element interpretation. Floating values use the shared floor modulo profile PTO-TILE-FLOAT-MODULO-001 and contribute its numeric status.",
           "Publish valid payload, selected padding definedness, numeric status where applicable, and destination descriptor atomically; the source persists and rejection has no architectural effect."
         ]
       },
@@ -146122,7 +146152,8 @@
         "state_effects": [
           "For each valid row, compute an increasing-column TMAX scan that retains the lowest winning index.",
           "Write the selected column index as U32; equal winning values retain the lowest index.",
-          "Apply the selected PadValue to physical destination coordinates outside the valid result rectangle, then publish the complete result atomically."
+          "Apply the selected PadValue to physical destination coordinates outside the valid result rectangle, then publish the complete result atomically.",
+          "An all-NaN floating axis produces index zero and accumulates ordinary typed step flags under PTO-TILE-ARG-REDUCTION-NAN-001."
         ]
       },
       "documentation": "docs/tile/reduce-and-expand/row-reduction/TROWARGMAX.md",
@@ -146287,7 +146318,8 @@
         "state_effects": [
           "For each valid row, compute an increasing-column TMIN scan that retains the lowest winning index.",
           "Write the selected column index as U32; equal winning values retain the lowest index.",
-          "Apply the selected PadValue to physical destination coordinates outside the valid result rectangle, then publish the complete result atomically."
+          "Apply the selected PadValue to physical destination coordinates outside the valid result rectangle, then publish the complete result atomically.",
+          "An all-NaN floating axis produces index zero and accumulates ordinary typed step flags under PTO-TILE-ARG-REDUCTION-NAN-001."
         ]
       },
       "documentation": "docs/tile/reduce-and-expand/row-reduction/TROWARGMIN.md",
@@ -147785,7 +147817,8 @@
           "Integer width, floating rounding, exceptional values, signed-zero behavior, and numeric status are exactly the corresponding TMUL typed operation.",
           "Apply the selected PadValue to physical destination coordinates outside the valid result rectangle.",
           "Publish the complete renamed destination atomically after every element succeeds.",
-          "For CUBE_M32/M16 row expansion, splat the source-operation-typed BroadcastTile[r,BroadcastSlot] selected by B.DATR.RMode; RowMajor continues to use BroadcastTile[r,BroadcastSlot]."
+          "For CUBE_M32/M16 row expansion, splat the source-operation-typed BroadcastTile[r,BroadcastSlot] selected by B.DATR.RMode; RowMajor continues to use BroadcastTile[r,BroadcastSlot].",
+          "TF32, HF32, E4M3 and E5M2 steps use the result and flag rules of PTO-TILE-NARROW-ARITHMETIC-001."
         ]
       },
       "documentation": "docs/tile/reduce-and-expand/row-expansion/TROWEXPANDMUL.md",
@@ -147982,7 +148015,8 @@
           "Integer width, floating rounding, exceptional values, signed-zero behavior, and numeric status are exactly the corresponding TSUB typed operation.",
           "Apply the selected PadValue to physical destination coordinates outside the valid result rectangle.",
           "Publish the complete renamed destination atomically after every element succeeds.",
-          "For CUBE_M32/M16 row expansion, splat the source-operation-typed BroadcastTile[r,BroadcastSlot] selected by B.DATR.RMode; RowMajor continues to use BroadcastTile[r,BroadcastSlot]."
+          "For CUBE_M32/M16 row expansion, splat the source-operation-typed BroadcastTile[r,BroadcastSlot] selected by B.DATR.RMode; RowMajor continues to use BroadcastTile[r,BroadcastSlot].",
+          "TF32, HF32, E4M3 and E5M2 steps use the result and flag rules of PTO-TILE-NARROW-ARITHMETIC-001."
         ]
       },
       "documentation": "docs/tile/reduce-and-expand/row-expansion/TROWEXPANDSUB.md",
@@ -148477,7 +148511,8 @@
         "state_effects": [
           "For each valid row, compute a typed increasing-column left fold from one using TMUL.",
           "Write the operation-typed reduction value without widening integer arithmetic or reassociating the fold.",
-          "Apply the selected PadValue to physical destination coordinates outside the valid result rectangle, then publish the complete result atomically."
+          "Apply the selected PadValue to physical destination coordinates outside the valid result rectangle, then publish the complete result atomically.",
+          "TF32, HF32, E4M3 and E5M2 steps use the result and flag rules of PTO-TILE-NARROW-ARITHMETIC-001."
         ]
       },
       "documentation": "docs/tile/reduce-and-expand/row-reduction/TROWPROD.md",
@@ -149053,7 +149088,7 @@
           "TSEL selects VEC Mode 0 Function 26. PE_MASK=0000 is a strict no-op before GPR, predicate, source, allocation, or payload checks.",
           "Legacy RowMajor form uses two ordered B.IOT records: packed Predicate plus SrcTrue, then SrcFalse plus one new destination; B.IOR is absent, each source backing is checked independently; exact backing/operation type identity is legal, while cross-type source/backing pairs require equal width and non-four-bit carriers, and selected bits are copied raw.",
           "CUBE_M16/M32 PredicateCell form uses the same two-record Tile structure with a descriptor-valid PredicateCell whose ExecutionMask-active bytes are defined and canonical, independent of its basis, while valid shape and layout match the numeric sources. Each source backing is checked independently; exact backing/operation type identity is legal, while cross-type source/backing pairs require equal width and non-four-bit carriers; B.IOR is absent.",
-          "CUBE_M16/M32 GPR form uses one B.IOT with SrcTrue, SrcFalse, and one new CUBE destination plus one source-only B.IOR carrying the complete mask. The operation type is a 32-bit or 16-bit type from the closed CUBE domain, plus U8, or FP64/S64/U64 for CUBE_M32; each source backing is checked independently; exact backing/operation type identity is legal, while cross-type source/backing pairs require equal width and non-four-bit carriers; U8 consumes two mask GPRs and other accepted types consume one.",
+          "CUBE_M16/M32 GPR form uses one B.IOT with SrcTrue, SrcFalse, and one new CUBE destination plus one source-only B.IOR carrying the complete mask. The operation type is a 32-bit or 16-bit type from the closed CUBE domain, U8, S8, E4M3, E5M2, or FP64/S64/U64 for CUBE_M32; each source backing is checked independently; exact backing/operation type identity is legal, while cross-type source/backing pairs require equal width and non-four-bit carriers; U8, S8, E4M3, and E5M2 consume two mask GPRs (Low, High), and other accepted types consume one.",
           "Legacy, PredicateCell, and GPR forms are complete and mutually exclusive. PadValueOrByteId selects padding; masked forms also use the common PredInv and Zero controls.",
           "A Local CUBE_M32 operand backed by FP64, S64 or U64 uses the issue #371 two-CELL-per-column mapping and logical effect coordinates when its operation type is otherwise legal; CUBE_M16 does not admit b64 backing storage.",
           "A legal PredicateCell selector matches numeric operands in logical shape and layout independently of predicate basis."
@@ -149349,7 +149384,7 @@
           "TSELS selects TEPL Mode 1 Function 26 and executes on VEC. PE_MASK=0000 is a strict no-op before GPR, predicate, source, allocation, or payload checks.",
           "Legacy RowMajor form uses one terminating B.IOT with packed Predicate, SrcTrue, and one new destination; one B.IOR source supplies scalar-false or omission selects the operation-type zero, and the source backing is checked independently; exact backing/operation type identity is legal, while a cross-type source/backing pair requires equal width and a non-four-bit carrier.",
           "CUBE_M16/M32 PredicateCell form uses one terminating B.IOT with a descriptor-valid PredicateCell whose ExecutionMask-active bytes are defined and canonical, independent of its basis, SrcTrue, and one new CUBE destination plus an optional scalar-false B.IOR source; omission selects the operation-type zero. The true-source backing is checked independently; exact backing/operation type identity is legal, while a cross-type source/backing pair requires equal width and a non-four-bit carrier.",
-          "CUBE_M16/M32 GPR form uses one B.IOT with SrcTrue and one new CUBE destination. One source-only B.IOR carries the complete predicate mask followed by the independent scalar-false source: two sources for one-word masks and three for U8's two-word mask. The operation type is a 32-bit or 16-bit type from the closed CUBE domain, plus U8, or FP64/S64/U64 for CUBE_M32; the true-source backing is checked independently; exact backing/operation type identity is legal, while a cross-type source/backing pair requires equal width and a non-four-bit carrier.",
+          "CUBE_M16/M32 GPR form uses one B.IOT with SrcTrue and one new CUBE destination. One source-only B.IOR carries the complete predicate mask followed by the independent scalar-false source: two sources for one-word masks and three for the Low/High mask of U8, S8, E4M3, or E5M2. The operation type is a 32-bit or 16-bit type from the closed CUBE domain, U8, S8, E4M3, E5M2, or FP64/S64/U64 for CUBE_M32; the true-source backing is checked independently; exact backing/operation type identity is legal, while a cross-type source/backing pair requires equal width and a non-four-bit carrier.",
           "Legacy, PredicateCell, and GPR forms are complete and mutually exclusive. PadValueOrByteId selects padding; masked forms also use the common PredInv and Zero controls.",
           "A Local CUBE_M32 operand backed by FP64, S64 or U64 uses the issue #371 two-CELL-per-column mapping and logical effect coordinates when its operation type is otherwise legal; CUBE_M16 does not admit b64 backing storage.",
           "A legal PredicateCell selector matches numeric operands in logical shape and layout independently of predicate basis."
@@ -150611,7 +150646,7 @@
         "block_composition": [
           "The Local form uses TLSU Function 1, exactly one terminating source B.IOT, at most one B.IOR, and no B.IOS.",
           "The Shared form uses canonical TLSU Function 1, exactly one source B.IOS, at most one B.IOR, no B.IOT, and any nonzero consumer PE_MASK; optional B.SUBVIEW supplies the only partial-source range.",
-          "The Local CUBE form uses Function 1, explicit B.DATR M322ND, M162ND, or N82ND with DTYPE_NONE, explicit LB0/LB1, absent LB2, and one persistent source B.IOT."
+          "The Local CUBE form uses Function 1, explicit B.DATR M322ND, M162ND, or N82ND with DTYPE_NONE, positive effective LB0/LB1 and effective LB2=1 for Normal CUBE, and one persistent source B.IOT."
         ],
         "canonical_assembly": [
           "TSTORE <bundle operands>"
@@ -150766,7 +150801,9 @@
           "The completed block has exactly one source domain. Function 1 accepts one Local B.IOT or one Shared B.IOS; Shared source access requires whole-parent readiness and publication.",
           "Shared PE_MASK selects participating consumer PEs and never infers quarter selection. B.SUBVIEW is the explicit source range mechanism.",
           "ValidCol and ValidRow are nonzero, ValidCol does not exceed physical Col, and the resolved valid rectangle fits the persistent source descriptor.",
-          "The existing explicit ND2M32/M322ND Local conversion forms admit FP64, S64 and U64 with 256 physical bytes per column under issue #371; ordinary and Shared form layout rules remain owned separately."
+          "The ND2M32 and M322ND Local conversion forms admit FP64, S64, and U64 using the #371 double-CELL mapping. ND2N8 TLOAD also admits U64.",
+          "Normal Local NORM stores the top-left ValidRow by ValidCol rectangle of a matching RowMajor source. Effective Col bounds ValidCol and derives the omitted dense GM byte stride independently of source physical pitch.",
+          "Atomic Local NORM uses effective Col=1 when LB2 is omitted and requires explicit LB2 matching a multi-column source. Atomic CUBE uses explicit positive LB0/LB1 and absent LB2 under PTO-TSTORE-STRIDED-ATOMIC-RED-001."
         ],
         "memory_effects": [
           "Normal TSTORE writes every selected element in ValidRow x ValidCol at base + row * row_stride_bytes + column * element_size. Packed four-bit columns add floor(column / 2) to each byte-strided row base and select low/high by column parity.",

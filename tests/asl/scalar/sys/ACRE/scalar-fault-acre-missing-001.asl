@@ -9,17 +9,25 @@ begin
         Zeros{PTO_XLEN}, Zeros{PTO_XLEN} + 0x180,
         Zeros{PTO_XLEN}, FALSE);
     EnterBundleBody();
+    WriteTPC(Zeros{PTO_XLEN} + 0x180);
     _ArchitectureRequestEpoch = 7;
     _ControlRequestOperand = Zeros{PTO_XLEN} + 0x555;
     let status = ExecuteScalarInstruction('000000000000000000000001000000000011000000101011', 32);
     assert status == ScalarExecution_Rejected;
     assert _LastFault == Fault_ExecutionStateCheck;
     assert _FaultAddress == Zeros{PTO_XLEN} + 0x180;
+    assert _ACRTrapArgumentValid[[0]];
+    assert _ACRTrapNumber[[0]] == Zeros{6} + 0;
+    assert _ACRTrapArgument0[[0]] == _FaultAddress;
+    assert CurrentACR() == 0;
+    assert ReadTPC() == TrapVectorEntry(0, _FaultAddress);
     assert _BundleActive;
     assert _BundleBodyActive;
     assert _ArchitectureRequestEpoch == 7;
     assert _ControlRequestOperand == Zeros{PTO_XLEN} + 0x555;
     assert _TrapContexts[[0]].valid;
+    assert _TrapContexts[[0]].source_acr == 0;
     assert _TrapContexts[[0]].tpc == Zeros{PTO_XLEN} + 0x180;
+    assert ReadContextRegister(0, 0x0f43) == Zeros{PTO_XLEN} + 0x180;
     return 0;
 end;

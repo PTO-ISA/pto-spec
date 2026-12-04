@@ -23,7 +23,7 @@ end;
 pure func TDIVSDataTypeLegal(
     data_type: TileDataType) => boolean
 begin
-    return TileBinaryDataTypeSupported(
+    return TileScalarBinaryDataTypeSupported(
         TileBinary_DIV,
         data_type);
 end;

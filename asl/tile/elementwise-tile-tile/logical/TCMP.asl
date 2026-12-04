@@ -8,8 +8,9 @@
 // non-four-bit and equal-width compatible with that operation type. RowMajor sources MUST retain
 // their independent backing encodings, while CUBE_M16/M32 sources MUST retain
 // their physical descriptors. A CUBE PredicateCell basis MUST equal the
-// operation type, and a CUBE GPR mask's fields, width, and U8 Low/High choice
-// MUST be derived from that type. Compare payloads MUST be validated under the
+// operation type. CUBE GPR field mapping MUST use the operation type. Sat
+// MUST select Low or High for U8, S8, E4M3, and E5M2 GPR production and
+// MUST be zero for all other forms. Compare payloads MUST be validated under the
 // operation type before canonical predicate publication. The three carriers
 // MUST be mutually exclusive; complete legality preflight MUST precede source
 // snapshots, allocation, flag updates, and atomic carrier publication. An

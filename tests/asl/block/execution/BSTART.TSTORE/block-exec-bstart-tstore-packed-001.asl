@@ -37,6 +37,9 @@ begin
     WriteGPR(3, Zeros{PTO_XLEN} + 4);
     let start_status = ExecuteCommandInstruction(TStorePackedStart(), 32);
     assert start_status == CommandExecution_Executed;
+    SetBundleDimension(0, Zeros{PTO_XLEN} + 2);
+    SetBundleDimension(1, Zeros{PTO_XLEN} + 2);
+    SetBundleDimension(2, Zeros{PTO_XLEN} + 2);
     let source_status = ExecuteCommandInstruction(TStorePackedSource(0), 32);
     assert source_status == CommandExecution_Executed;
     let ior_status = ExecuteCommandInstruction(TStorePackedIOR(), 32);
@@ -57,6 +60,7 @@ begin
     _Memory[[1]] = Zeros{8} + 0xb0;
     let omitted_start = ExecuteCommandInstruction(TStorePackedStart(), 32);
     assert omitted_start == CommandExecution_Executed;
+    SetBundleDimension(1, Zeros{PTO_XLEN} + 2);
     let omitted_source = ExecuteCommandInstruction(TStorePackedSource(0), 32);
     assert omitted_source == CommandExecution_Executed;
     let omitted_completed = ExecuteBundleTileOperation();

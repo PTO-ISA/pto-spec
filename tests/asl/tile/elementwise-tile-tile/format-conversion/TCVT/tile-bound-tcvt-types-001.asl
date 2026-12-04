@@ -1,4 +1,4 @@
-// PTO-TEST: {"id":"PTO-AVS-TILE-TCVT-TYPES-001","source":"asl/tile/elementwise-tile-tile/format-conversion/TCVT.asl","requirements":["PTO-INST-TILE-TCVT"],"kind":"boundary","summary":"TCVT excludes private HiF4X2 while recognizing the assigned E6M2 and RCPE6M2 identities","pass_condition":"the TCVT contract rejects HiF4X2 and accepts the two newly assigned data type identities as contract-level types","related_sources":["asl/arch/data-types/tile-data-types.asl"]}
+// PTO-TEST: {"id":"PTO-AVS-TILE-TCVT-TYPES-001","source":"asl/tile/elementwise-tile-tile/format-conversion/TCVT.asl","requirements":["PTO-INST-TILE-TCVT"],"kind":"boundary","summary":"TCVT distinguishes the operation type domain from assigned Tile DataType identities","pass_condition":"only formats belonging to at least one supported TCVT profile are accepted as operation types","related_sources":["asl/arch/data-types/tile-data-types.asl"]}
 func main() => integer
 begin
     assert TCVTDataTypeLegal(TileDataType_FP64);
@@ -7,11 +7,11 @@ begin
     assert TCVTDataTypeLegal(TileDataType_HF32);
     assert TCVTDataTypeLegal(TileDataType_FP16);
     assert TCVTDataTypeLegal(TileDataType_BF16);
-    assert TCVTDataTypeLegal(TileDataType_HiF8);
+    assert !TCVTDataTypeLegal(TileDataType_HiF8);
     assert TCVTDataTypeLegal(TileDataType_E4M3);
     assert TCVTDataTypeLegal(TileDataType_E5M2);
-    assert TCVTDataTypeLegal(TileDataType_E3M2);
-    assert TCVTDataTypeLegal(TileDataType_E2M3);
+    assert !TCVTDataTypeLegal(TileDataType_E3M2);
+    assert !TCVTDataTypeLegal(TileDataType_E2M3);
     assert TCVTDataTypeLegal(TileDataType_E2M1X2);
     assert TCVTDataTypeLegal(TileDataType_E1M2X2);
     assert TCVTDataTypeLegal(TileDataType_E8M0);

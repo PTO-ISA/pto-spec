@@ -91,22 +91,6 @@ This page is a generated reference view of the normative ASL unit.
 // nonwrapping relative byte envelope; individual indices are not checked.
 // NDF-END: PTO-INDEXED-TLSU-RANGE-BINDING-001
 // PTO-UNIT: {"classification":["model","dispatch","scalar-schema"],"depends_on":["PTO-ARCH-MEMORY-MODEL-ORDERING","PTO-BLOCK-MODEL-DISPATCH-BUNDLE-GPR-INPUT-COUNT","PTO-BLOCK-MODEL-DISPATCH-DESCRIPTOR-LEGALITY","PTO-BLOCK-MODEL-DISPATCH-INDEXED-TLSU-RANGE-SCHEMA","PTO-BLOCK-MODEL-DISPATCH-WEIGHT-TO-SHARED-SCHEMA","PTO-TILE-MODEL-EXECUTION-PREDICATE-CARRIERS","PTO-TILE-MODEL-LEGALITY-LAYOUT-REARRANGEMENT","PTO-TILE-MODEL-LEGALITY-PREDICATE-CARRIERS","PTO-TILE-MODEL-NUMERIC-FORMATS"],"id":"PTO-BLOCK-MODEL-DISPATCH-SCALAR-SCHEMA","surface":"block"}
-readonly func DecodedBundleCommandKeepsTGPR2TStreamLegal(
-    instruction: bits(64), form: integer {0..PTO_COMMAND_FORM_COUNT-1})
-    => boolean
-begin
-    let handler = CommandHandlerOfForm(form);
-    let zero_participation = handler == CommandHandler_BindBundleTileIO &&
-        PEMaskOfPEMode(DecodeCommandOperandRaw(
-            instruction, form, CommandField_PEMode)[2:0]) == Zeros{4};
-    return _BundleZeroParticipationSeen ||
-           !BundleTGPR2TSelected() ||
-           !_BundleScalarBindings[[0]].valid ||
-           _BundleScalarBindings[[1]].valid ||
-           handler == CommandHandler_BindBundleScalarIO ||
-           zero_participation;
-end;
-
 readonly func BundleTIMG2COLIORSecondExpected() => boolean
 begin
     return BundleDescriptorSelectsTIMG2COL(_BundleOperation) &&
@@ -146,10 +130,11 @@ begin
             CommandDecodedReg5(instruction, form, CommandField_RegDst) == 0);
 end;
 
-readonly func BundleTGPR2TScalarBindingsComplete() => boolean
+readonly func BundleScalarBindingImmediatelyFollowsFirst(
+    command_pc: Word) => boolean
 begin
-    return _BundleScalarBindings[[0]].valid &&
-           _BundleScalarBindings[[1]].valid;
+    // Every accepted B.IOR encoding occupies four bytes.
+    return command_pc == _BundleScalarBindings[[0]].command_pc + 4;
 end;
 
 readonly func BundleTGPR2TSelected() => boolean
@@ -168,7 +153,6 @@ begin
                decoded as integer {0..PTO_TILE_OPERATION_COUNT-1}) ==
                TileOperation_TGPR2T;
 end;
-
 
 readonly func BundleExecutionMaskGPRStreamSelected() => boolean
 begin
@@ -212,6 +196,15 @@ begin
         return FALSE;
     end;
     if BundleExecutionMaskGPRStreamSelected() && binding_index == 1 then
+        // TGPR2T checks adjacency only when a destination participates.
+        // Indexed TLSU keeps its own pending-pair placement rule.
+        let final_mask_record = CommandDecodedBool(
+            instruction, form, CommandField_ExecMaskPresent);
+        if final_mask_record && !BundleTGPR2TSelected() &&
+           !BundleIndexedTLSURangeMaskSecondPending() &&
+           !BundleScalarBindingImmediatelyFollowsFirst(ReadTPC()) then
+            return FALSE;
+        end;
         return CommandDecodedReg5(instruction, form, CommandField_RegDst) == 0 &&
                !_BundleScalarBindings[[0]].execution_mask_present;
     end;

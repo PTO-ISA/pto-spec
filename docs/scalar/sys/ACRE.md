@@ -32,7 +32,7 @@ Encoded legality and source availability are then checked, and only then does th
 
 `RRA_Type` is a 4-bit field. Only values `0` and `1` are accepted, and the architecture treats them as exact aliases: they select the same saved snapshot and the same complete restore. Values `2` through `15` are reserved and are rejected with `Fault_IllegalInstruction` before any recovery effect.
 
-An accepted request then runs three ordered steps. First the saved context of the current ring is validated without changing anything. If it is not recoverable, the handler raises `Fault_ExecutionStateCheck` and writes the saved context back unchanged, so nothing is consumed. If it is recoverable, the block is committed; when that commit fails, the saved context is again left untouched and the block is not retired. Only when both steps succeed is the saved context restored, marked no longer valid, and the request type recorded.
+An accepted request validates the current ring's saved context, commits the SYS block, and then restores the context. If validation or commit faults into the same ring and that ring already has a trap record with its model validity flag set, ACRE preserves the record, ECSTATE, and extended EBARG, including the saved queue words. Fault diagnostics and control transfer reflect the new fault. On a same-ring fault with no prior model-valid record, normal fault entry saves a new frame. A cross-ring fault saves a frame in the target ring through normal fault entry and leaves the source ring's prior recovery image intact.
 
 The restored state includes the program counters, the core-state word, the bundle and commit arguments, the `T` and `U` queue contents and their validity, the predicate registers, and the current ring taken from the restored core state.
 
@@ -48,7 +48,7 @@ The restored state includes the program counters, the core-state word, the bundl
 
 On success the block is retired, the saved context is restored, its stored validity is consumed, the request type is recorded, and the architecture-request epoch advances by one. `TPC` takes the value stored in the recovered context rather than advancing by `4` bytes.
 
-The block does not commit unless the stored context is marked valid, its recovered bundle control word is marked present and legal, the recovered ring field matches the recovered core state, and both recovered program counters have a clear low bit. A failure at either the validation step or the commit step preserves the saved context and performs no partial recovery, so a failed `ACRE` is repeatable.
+The block commits only if the stored context and bundle control word are marked valid, the bundle control word is legal, the recovered ring field matches the recovered core state, and both recovered program counters have a clear low bit. If validation or commit fails, ACRE performs no partial recovery.
 
 The request type is recorded from the encoded field, not from the two aliases, so the recorded value distinguishes `0` from `1` even though the restore they select is identical.
 
@@ -57,14 +57,14 @@ The request type is recorded from the encoded field, not from the two aliases, s
 
 Invalid block placement is rejected first, with `Fault_BundleControl`, before the encoded field is even considered.
 
-A reserved `RRA_Type` raises `Fault_IllegalInstruction` before recovery effects. An unrecoverable saved context raises `Fault_ExecutionStateCheck` and preserves that context. A commit that fails leaves the context preserved as well.
+A reserved `RRA_Type` raises `Fault_IllegalInstruction` before recovery effects. A missing or unrecoverable context raises `Fault_ExecutionStateCheck`.
 
 The term "alias" is exact here: the two accepted request types restore the same visible snapshot. A profile that wants different recovery behavior for them must give them distinct architectural identities first, because the current rule cannot distinguish them.
 
 <!-- PTO-READER-BLOCK: scalar-acre-example role=example -->
 ## Non-normative example
 
-`acre rra_type` with `RRA_Type=0` commits the block and restores the saved context of the current ring in one step, recording `0` as the request type. With `RRA_Type=2` the instruction is rejected with `Fault_IllegalInstruction` and the saved context is left exactly as it was.
+`acre rra_type` with `RRA_Type=0` commits the block and restores the saved context of the current ring in one step, recording `0` as the request type. With `RRA_Type=2` the instruction is rejected with `Fault_IllegalInstruction` before the recovery checks.
 <!-- SUPPLEMENTARY-END -->
 
 ## Assembly

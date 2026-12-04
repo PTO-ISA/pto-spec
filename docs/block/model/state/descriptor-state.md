@@ -102,6 +102,7 @@ begin
         _BundleScalarBindings[[index]].valid = FALSE;
         _BundleScalarBindings[[index]].source_count = 0;
         _BundleScalarBindings[[index]].execution_mask_present = FALSE;
+        _BundleScalarBindings[[index]].command_pc = Zeros{PTO_XLEN};
         _BundleScalarBindings[[index]].indexed_tlsu_mask_second_contiguous = FALSE;
     end;
     for index = 0 to PTO_BUNDLE_TILE_BINDING_COUNT - 1 do

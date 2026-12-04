@@ -998,6 +998,10 @@ class GenerateMnemonicAvsTest(unittest.TestCase):
             Path("tests/asl/scalar/sys/ACRE/scalar-fault-acre-commit-001.asl")
         ]
 
+        cross_ring = documents[
+            Path("tests/asl/scalar/sys/ACRE/scalar-fault-acre-cross-ring-001.asl")
+        ]
+
         for document, request in ((direct, 0), (alias, 1)):
             self.assertIn("assert !_BundleActive", document)
             self.assertIn("assert !_BundleBodyActive", document)
@@ -1005,10 +1009,20 @@ class GenerateMnemonicAvsTest(unittest.TestCase):
             self.assertIn(f"_ControlRequestOperand == Zeros{{PTO_XLEN}} + {request}", document)
         self.assertIn("_LastFault == Fault_ExecutionStateCheck", missing)
         self.assertIn("_LastFault == Fault_ExecutionStateCheck", invalid)
-        self.assertIn("_TrapContexts[[0]].tpc == Zeros{PTO_XLEN} + 0x241", invalid)
+        self.assertIn("WriteContextRegister(0, 0x0f43, Zeros{PTO_XLEN} + 0x241)", invalid)
+        self.assertIn("assert still_recoverable == FALSE", invalid)
         self.assertIn("_LastFault == Fault_InstructionPC", commit)
         self.assertIn("_TrapContexts[[0]].tpc == Zeros{PTO_XLEN} + 0x240", commit)
-        for document in (missing, invalid, commit):
+        self.assertIn("assert retried == ScalarExecution_Executed", commit)
+        self.assertIn("ReadTPC() == Zeros{PTO_XLEN} + 0x240", commit)
+        self.assertIn("_TrapContexts[[1]].source_acr == 2", cross_ring)
+        for document, ring in ((invalid, 0), (commit, 0), (cross_ring, 2)):
+            self.assertIn(f"ReadContextRegister({ring}, 0x0f00) == ecstate", document)
+            self.assertIn(
+                f"ReadContextRegister({ring}, 0x0f40 + offset) == saved_bank[[offset]]",
+                document,
+            )
+        for document in (missing, invalid, commit, cross_ring):
             self.assertIn("_ArchitectureRequestEpoch == 7", document)
 
     def test_scalar_sys_fences_observe_reservation_event_and_visibility(self) -> None:

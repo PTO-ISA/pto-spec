@@ -20,15 +20,15 @@ begin
     let b_scale_ready = ConfigureCubeTileForMask(4, 128, 32, 1,
         TileDataType_E8M0, TileLayout_CUBE_M32, '1111');
     assert a_ready && a_scale_ready && b_ready && b_scale_ready;
-    WriteTileElement(1, 0, 0, Zeros{PTO_XLEN} + 2);
-    WriteTileElement(2, 0, 0, Zeros{PTO_XLEN} + 1);
+    WriteTileElement(1, 0, 0, Zeros{PTO_XLEN} + 0x38);
+    WriteTileElement(2, 0, 0, Zeros{PTO_XLEN} + 0x7f);
     for column = 0 to 32 looplimit 33 do
         if column < n then
-            WriteTileElement(3, 0, column, Zeros{PTO_XLEN} + 3);
+            WriteTileElement(3, 0, column, Zeros{PTO_XLEN} + 0x38);
         end;
     end;
     for row = 0 to 31 looplimit 32 do
-        WriteTileElement(4, row, 0, Zeros{PTO_XLEN} + 1);
+        WriteTileElement(4, row, 0, Zeros{PTO_XLEN} + 0x7f);
     end;
     MarkTileValidRegionDefined(2);
     MarkTileValidRegionDefined(4);
@@ -53,7 +53,7 @@ begin
     assert _LastFault == Fault_None;
     let destination = BundleMatrixDestinationAt(0);
     assert _Tiles[[destination]].data_type == TileDataType_FP32;
-    assert ReadTileElement(destination, 0, 0) == Zeros{PTO_XLEN} + 6;
+    assert ReadTileElement(destination, 0, 0) == Zeros{PTO_XLEN} + 0x3f800000;
 end;
 
 func TestLocalN33RejectsBeforeEffects()
@@ -89,11 +89,11 @@ begin
     ConfigureTile(4, 4096, 64, 1, 64, 1,
         TileDataType_E8M0, TileLayout_RowMajor);
     assert a_ready && a_scale_ready && b_ready && b_scale_ready;
-    WriteTileElement(1, 0, 0, Zeros{PTO_XLEN} + 2);
-    WriteTileElement(2, 0, 0, Zeros{PTO_XLEN} + 1);
+    WriteTileElement(1, 0, 0, Zeros{PTO_XLEN} + 0x38);
+    WriteTileElement(2, 0, 0, Zeros{PTO_XLEN} + 0x7f);
     for row = 0 to 63 looplimit 64 do
-        WriteTileElement(3, row, 0, Zeros{PTO_XLEN} + 3);
-        WriteTileElement(4, row, 0, Zeros{PTO_XLEN} + 1);
+        WriteTileElement(3, row, 0, Zeros{PTO_XLEN} + 0x38);
+        WriteTileElement(4, row, 0, Zeros{PTO_XLEN} + 0x7f);
     end;
     MarkTileValidRegionDefined(2);
     MarkTileValidRegionDefined(4);
@@ -119,7 +119,7 @@ begin
     assert completed && _LastFault == Fault_None;
     let destination = BundleMatrixDestinationAt(0);
     assert _Tiles[[destination]].data_type == TileDataType_FP32;
-    assert ReadTileElement(destination, 0, 0) == Zeros{PTO_XLEN} + 6;
+    assert ReadTileElement(destination, 0, 0) == Zeros{PTO_XLEN} + 0x3f800000;
 end;
 
 func main() => integer

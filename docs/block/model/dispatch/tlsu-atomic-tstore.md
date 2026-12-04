@@ -314,7 +314,7 @@ begin
         let valid_columns = UInt(_BundleDimensions[[0]]);
         let valid_rows = UInt(_BundleDimensions[[1]]);
         let physical_columns = if cube_store then valid_columns
-            else BundleDestinationPhysicalColumns(TRUE, source);
+            else UInt(_BundleDimensions[[2]]);
         if valid_columns < 1 || valid_columns > 65535 ||
            valid_rows < 1 || valid_rows > 65535 ||
            physical_columns < 1 || physical_columns > 65535 ||

@@ -10,13 +10,15 @@
 // For CUBE_M16/M32 matrix sources with Layout=NORM and Canonicalize=0,
 // TCVT MUST preserve the CUBE layout and valid shape while deriving the
 // destination physical shape, CELL count, and minimum TSize from the
-// destination DataType. LB0/LB1 MUST match the source valid shape and LB2 MUST
-// be omitted; violations MUST raise Fault_TileLegality before allocation.
+// destination DataType. LB0/LB1 MUST match the source valid shape and the
+// effective value of LB2 MUST be one, whether omitted or explicitly supplied.
+// Violations MUST raise Fault_TileLegality before allocation.
 // After that preflight, an insufficient destination TSize MUST raise
 // Fault_TileAllocation without destination effects. Under the
 // named hardware profile an E8M0 destination MUST accept only FP16, BF16, or
 // FP32 sources and MUST apply PTO-TCVT-E8M0-001 exactly.
-// For ordinary RowMajor conversions in the explicitly admitted odd-column
+// For ordinary RowMajor conversions, omitted LB2 MUST select Col=ValidCol.
+// For conversions in the explicitly admitted ordinary odd-column
 // profiles (FP32, FP16, BF16, E2M1X2, and E1M2X2), TSize is a capacity upper
 // bound: the destination MUST retain the source physical Row and Col, and its
 // complete row-local storage MUST fit the selected capacity. Legacy
@@ -25,7 +27,9 @@
 // from the backing type only when both types are non-packed, equal-width, and
 // carrier-compatible. This operation-view rule also applies to CUBE_M16/M32
 // without mutating the source descriptor. The destination backing type MUST
-// equal the resolved destination operation type.
+// equal the resolved destination operation type. RMode zero MUST select RTZ
+// when the source operation type is floating and the destination operation
+// type is integer, and RNE otherwise.
 // Every source/destination pair in the shared scalar twelve-type set MUST
 // apply PTO-COMMON-CONVERSION-001 with the resolved RMode and Sat, except
 // for the same-type floating specialization below, which is owned only by
@@ -55,11 +59,16 @@
 // MUST NOT be read or contribute numeric flags; inactive destination
 // coordinates MUST follow the common ExecutionMask MERGE/ZERO policy. Without
 // an execution mask, every valid source coordinate is active.
-// E2M1X2 and E1M2X2 convert in adjacent logical column pairs, with an odd
+// TCVT MUST accept ordered pairs within the sixteen-type common conversion
+// domain and integer-to-integer pairs including S4X2 and U4X2. Only the named
+// packed, E6M2, RCPE6M2, and E8M0 profiles also apply. Other pairs MUST
+// raise Fault_TileLegality during preflight. E2M1X2 and E1M2X2 convert only
+// to or from FP32, FP16, and BF16, in adjacent logical column pairs with an odd
 // terminal column represented as [valid | padding]. HiF4X2 is not a legal
 // TCVT source or destination. E6M2 is legal only with FP16/BF16, RCPE6M2 is
 // source-only to FP16/BF16, and no conversion to RCPE6M2 is defined.
-// E8M0 is source-only to FP16/BF16/FP32: 0x00..0xFE denote 2^(code-127),
+// E8M0 is legal only with FP16, BF16, and FP32. As a source, each code
+// 0x00..0xFE denotes 2^(code-127),
 // while 0xFF produces the target canonical quiet NaN without NV.
 // NDF-END: PTO-TCVT-CONTRACT-001
 readonly func TCVTOperation() => TileOperation
@@ -69,9 +78,13 @@ end;
 pure func TCVTDataTypeLegal(
     data_type: TileDataType) => boolean
 begin
-    // Assigned identity is separate from TCVT pair legality. HiF4X2 remains
-    // an assigned Matrix/MX payload but is not a standalone TCVT type.
-    return data_type != TileDataType_HiF4X2;
+    return ReferenceCommonConversionTypeSupported(data_type) ||
+           TileDataTypeIsInteger(data_type) ||
+           data_type == TileDataType_E2M1X2 ||
+           data_type == TileDataType_E1M2X2 ||
+           data_type == TileDataType_E6M2 ||
+           data_type == TileDataType_RCPE6M2 ||
+           data_type == TileDataType_E8M0;
 end;
 
 pure func TCVTDestinationDataType(

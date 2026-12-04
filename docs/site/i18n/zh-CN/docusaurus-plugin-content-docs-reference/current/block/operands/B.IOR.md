@@ -26,7 +26,7 @@ The current instruction contract is owned by the ASL source linked above.
 <!-- PTO-READER-BLOCK: block-b-ior-mechanism role=mechanism -->
 ## 放置与机制
 
-`B.IOR` 必须出现在活动块的头部，位于块启动之后、第一条主体指令之前。普通块只接受一条记录。有三类操作接受紧邻的第二条记录：TGPR2T、TIMG2COL，以及从 GPR 获取 ExecutionMask 的合格 Local CUBE 形式。
+`B.IOR` 必须出现在活动块的头部，位于块启动之后、第一条主体指令之前。普通块只接受一条记录。TIMG2COL 和通过 GPR 获取 ExecutionMask 的合格 Local CUBE 形式在使用两条记录时要求记录紧邻。零掩码 [B.IOT](B.IOT.md) 可以在 TGPR2T 的两条记录之间执行。此时，后续参与的 B.IOT 会引发故障。
 
 完整操作模式决定消费多少个选择器以及每个选择器的含义。记录本身总是保存四个选择器。输入按操作定义的顺序紧密排列到 `RegSrc0`、`RegSrc1` 与 `RegSrc2` 中，GPR ExecutionMask 字位于所有操作自有输入之后。
 
@@ -337,6 +337,7 @@ Indexed TLSU range descriptor (optional): first B.IOR is BaseGPR, MinIndexGPR, M
         then 1 else 3;
     SetBundleScalarBindingWithExecutionMask(slot, d, n0, n1, n2,
         encoded_arity, exec_mask);
+    _BundleScalarBindings[[slot]].command_pc = ReadTPC();
     BundleMarkIndexedTLSURangeMaskSecondPending(slot == 0 && !exec_mask);
 ```
 <!-- GENERATED-ASL-END: operation -->

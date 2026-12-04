@@ -2,17 +2,20 @@
 // PTO-REVIEW: {"review_method":"formal-definition-read","outcome":"FORMAL-COMPLETE","reviewed_fields":["assembly","encoding","defaults","operation","state","memory","ordering","faults","reserved"]}
 // NDF-BEGIN: PTO-MGATHER-MASK-PREDICATE-001
 // ndf: kind=contract level=L1 layer=tile status=accepted
-// PredicateTile MUST use one ordinary Local U8 element per transaction; every
-// element MUST be 0x00 or 0x01. A zero value MUST suppress address generation, translation,
-// permission checks, memory access, and memory events for that lane and MUST
-// select PadValue for the destination. A one bit MUST enable the
-// signed-or-unsigned byte-displacement load.
+// Operation MaskTile MUST use one U8 element per indexed transaction.
+// RowMajor uses numeric U8. Local CUBE also admits U8 PredicateCell.
+// The independent ExecutionMask MUST gate operation-mask reads and
+// validation. Each active operation predicate MUST be 0x00 or 0x01.
+// An active predicate of zero MUST suppress address generation,
+// translation, permission checks, loads, and events, and MUST select
+// PadValue. An ExecutionMask-inactive destination MUST use ZERO or MERGE.
 // NDF-END: PTO-MGATHER-MASK-PREDICATE-001
 // NDF-BEGIN: PTO-MGATHER-MASK-PUBLICATION-001
 // ndf: kind=contract level=L1 layer=tile status=accepted
 // MGATHER_MASK MUST preflight all and only enabled addresses before its first
 // load effect. On success it MUST publish one fully defined destination whose
-// disabled and non-valid physical elements contain the selected pad value.
+// operation-predicate-disabled active elements and non-valid physical
+// elements contain the selected pad value.
 // NDF-END: PTO-MGATHER-MASK-PUBLICATION-001
 // NDF-BEGIN: PTO-MGATHER-MASK-TYPE-002
 // ndf: kind=contract level=L1 layer=tile status=accepted

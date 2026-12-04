@@ -11,7 +11,9 @@
 // B.IOR supplies the operation-type all-zero scalar; explicit scalar encoding
 // is normalized under that type but selected bits are copied raw. PredicateCell
 // basis MUST NOT constrain consumption; CUBE GPR geometry derives from the
-// operation type, and CUBE physical geometry remains invariant for allowed pairs.
+// operation type. U8, S8, E4M3, and E5M2 MUST consume Low and High mask
+// words in that order. Other accepted types MUST consume one word. CUBE
+// physical geometry remains invariant for allowed pairs.
 // Predicate one MUST copy source encoding and zero MUST copy scalar encoding.
 // Complete preflight and snapshots MUST precede atomic publication.
 // A PredicateCell operation selector's descriptor and shape MUST be validated

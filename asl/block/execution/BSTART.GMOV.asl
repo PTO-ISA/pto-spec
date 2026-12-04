@@ -4,7 +4,8 @@
 // ndf: kind=contract level=L1 layer=block status=accepted
 // GMOV MUST rendezvous and preflight all four peer-resolved Local sources, MAY
 // use any nonzero PE_MASK solely to select destination writes, and MUST perform
-// no global-memory or Shared-register effect.
+// no global-memory or Shared-register effect. Omitted B.IOR MUST select peer
+// zero for each destination. Every effective B.DIM value MUST equal one.
 // NDF-END: PTO-BSTART-GMOV-COLLECTIVE-001
 readonly func BSTARTGMOVEncodingMatches(operation: CommandOperation) => boolean
 begin

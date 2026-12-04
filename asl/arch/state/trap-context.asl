@@ -217,6 +217,32 @@ begin
     WriteContextRegister(target, 0x0f4e, Zeros{PTO_XLEN});
 end;
 
+// The register portion of the image written by SaveTrapContext.
+type TrapContextRegisterImage of record {
+    ecstate: Word,
+    ebarg: array [[15]] of Word
+};
+
+readonly func ReadTrapContextRegisterImage(target: AccessControlRing)
+    => TrapContextRegisterImage
+begin
+    var image: TrapContextRegisterImage;
+    image.ecstate = ReadContextRegister(target, 0x0f00);
+    for offset = 0 to 14 do
+        image.ebarg[[offset]] = ReadContextRegister(target, 0x0f40 + offset);
+    end;
+    return image;
+end;
+
+func WriteTrapContextRegisterImage(target: AccessControlRing,
+                                   image: TrapContextRegisterImage)
+begin
+    WriteContextRegister(target, 0x0f00, image.ecstate);
+    for offset = 0 to 14 do
+        WriteContextRegister(target, 0x0f40 + offset, image.ebarg[[offset]]);
+    end;
+end;
+
 // A fresh kernel launch retires every recovery image owned by the previous
 // contents of this PE. Keep the model validity bit and the architectural
 // EBARG valid bit in step so neither recovery path can restore an old Block

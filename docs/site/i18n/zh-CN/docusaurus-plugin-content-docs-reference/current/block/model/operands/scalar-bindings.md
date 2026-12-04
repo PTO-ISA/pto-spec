@@ -104,6 +104,7 @@ begin
     _BundleScalarBindings[[index]].source2 = source2;
     _BundleScalarBindings[[index]].source_count = source_count;
     _BundleScalarBindings[[index]].execution_mask_present = FALSE;
+    _BundleScalarBindings[[index]].command_pc = Zeros{PTO_XLEN};
     _BundleScalarBindings[[index]].indexed_tlsu_mask_second_contiguous = FALSE;
 end;
 

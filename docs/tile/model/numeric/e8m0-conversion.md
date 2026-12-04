@@ -171,7 +171,10 @@ begin
     if destination_type == TileDataType_E8M0 then
         return HardwareTCVTE8M0SourceTypeSupported(source_type);
     end;
-    return TRUE;
+    return (ReferenceCommonConversionTypeSupported(source_type) &&
+            ReferenceCommonConversionTypeSupported(destination_type)) ||
+           (TileDataTypeIsInteger(source_type) &&
+            TileDataTypeIsInteger(destination_type));
 end;
 
 pure func HardwareTCVTRoundingModeSupported(

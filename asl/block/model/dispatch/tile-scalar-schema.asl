@@ -97,7 +97,6 @@ begin
            TileCarrierWidthCompatible(_Tiles[[source]].data_type, data_type) &&
            TileElementwiseLayoutSupported(_Tiles[[source]].layout) &&
            SelectedBundleComparisonSourceContentsDefined(source) &&
-           TileElementwiseSourceEncodingsValid(source) &&
            SelectedBundleComparisonShapeMatches(source);
 end;
 
@@ -136,11 +135,10 @@ begin
                       binary == TileBinary_XOR ||
                       binary == TileBinary_SHL ||
                       binary == TileBinary_SHR;
-    if !TileBinaryDataTypeSupported(binary, data_type) ||
+    if !TileScalarBinaryDataTypeSupported(binary, data_type) ||
        !TileElementwiseLayoutSupported(CurrentBundleTileLayout()) ||
        !SelectedBundleTileScalarElementwiseSourceLegal(
-           binding.source0,
-           data_type) then
+           binding.source0, data_type) then
         return FALSE;
     end;
     if !raw_carrier &&

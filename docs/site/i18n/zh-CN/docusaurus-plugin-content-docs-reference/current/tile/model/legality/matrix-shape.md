@@ -413,57 +413,45 @@ begin
         TileMXInputTypeNeedsScale(_Tiles[[left]].data_type);
     let right_scale_present =
         TileMXInputTypeNeedsScale(_Tiles[[right]].data_type);
-    return TileMatrixInfoOptionalScalesLegal(
-        _Tiles[[left]], _Tiles[[left_scale]], left_scale_present,
-        _Tiles[[right]], _Tiles[[right_scale]], right_scale_present);
+    return (!left_scale_present ||
+            _Tiles[[left_scale]].layout == TileLayout_CUBE_M32) &&
+           (!right_scale_present ||
+            _Tiles[[right_scale]].layout == TileLayout_CUBE_M32) &&
+           TileMatrixInfoOptionalScalesLegal(
+               _Tiles[[left]], _Tiles[[left_scale]], left_scale_present,
+               _Tiles[[right]], _Tiles[[right_scale]], right_scale_present);
 end;
 
-readonly func TileMatrixDestinationLegal(destination: TileIndex,
-                                         left: TileIndex,
-                                         right: TileIndex) => boolean
+readonly func TileMatrixResultShapeLegal(
+    destination: TileIndex, left: TileIndex, right: TileIndex,
+    expected_type: TileDataType) => boolean
 begin
-    if !TileCubeDescriptorLegal(_Tiles[[destination]]) ||
-       !TileMatrixShapeLegal(left, right) then return FALSE; end;
-    let left_type = TileDataTypeFromEncoding(
-        CurrentBundleTileOperationDataTypeCode() as TileDataTypeEncoding);
-    let right_type = if _BundleDataAttributesPresent then
-        TileDataTypeFromEncoding(
-            _BundleDataAttributes.data_type as TileDataTypeEncoding)
-        else left_type;
-    if !TileOrdinaryMatrixInputTypesSameClass(left_type, right_type) then
-        return FALSE;
-    end;
-    let accumulator_type = TileOrdinaryMatrixAccumulatorType(
-        left_type, right_type);
-    let expected_destination_type = if _BundleFixedPointAttributes.valid &&
+    return TileCubeDescriptorLegal(_Tiles[[destination]]) &&
+           TileMatrixShapeLegal(left, right) &&
+           _Tiles[[destination]].valid_rows == _Tiles[[left]].valid_rows &&
+           _Tiles[[destination]].valid_columns == _Tiles[[right]].valid_columns &&
+           _Tiles[[destination]].data_type == expected_type &&
+           _Tiles[[destination]].layout == _Tiles[[left]].layout;
+end;
+
+readonly func TileMatrixDestinationLegal(
+    destination: TileIndex, left: TileIndex, right: TileIndex,
+    accumulator_type: TileDataType) => boolean
+begin
+    let expected_type = if _BundleFixedPointAttributes.valid &&
         UInt(_BundleFixedPointAttributes.pre_quant_mode) != 0 then
         BundleFPATROutputType(_BundleFixedPointAttributes.pre_quant_mode)
-    else accumulator_type;
-    return _Tiles[[destination]].valid_rows == _Tiles[[left]].valid_rows &&
-           _Tiles[[destination]].valid_columns == _Tiles[[right]].valid_columns &&
-           _Tiles[[destination]].data_type == expected_destination_type &&
-           _Tiles[[destination]].layout == _Tiles[[left]].layout;
-end;
-
-readonly func TileMatrixAccumulatorDestinationLegal(destination: TileIndex,
-                                                     left: TileIndex,
-                                                     right: TileIndex) => boolean
-begin
-    if !TileCubeDescriptorLegal(_Tiles[[destination]]) ||
-       !TileMatrixShapeLegal(left, right) then return FALSE; end;
-    let accumulator_type = TileOrdinaryMatrixAccumulatorType(
-        _Tiles[[left]].data_type, _Tiles[[right]].data_type);
-    return _Tiles[[destination]].valid_rows == _Tiles[[left]].valid_rows &&
-           _Tiles[[destination]].valid_columns == _Tiles[[right]].valid_columns &&
-           _Tiles[[destination]].data_type == accumulator_type &&
-           _Tiles[[destination]].layout == _Tiles[[left]].layout;
+        else accumulator_type;
+    return TileMatrixResultShapeLegal(destination, left, right, expected_type);
 end;
 
 readonly func TileOperandsLegal_TMATMUL(
     destination: TileIndex, left: TileIndex, right: TileIndex) => boolean
 begin
     return TileOrdinaryMatrixOperandsLegal(left, right) &&
-           TileMatrixDestinationLegal(destination, left, right);
+           TileMatrixDestinationLegal(destination, left, right,
+               TileOrdinaryMatrixAccumulatorType(
+                   _Tiles[[left]].data_type, _Tiles[[right]].data_type));
 end;
 
 readonly func TileOperandsLegal_TMATMUL_BIAS(
@@ -484,7 +472,9 @@ begin
            TileOperandsLegal_TMATMUL(destination, left, right) &&
            TileCubeDescriptorLegal(_Tiles[[accumulator]]) &&
            _Tiles[[accumulator]].contents_defined &&
-           TileMatrixAccumulatorDestinationLegal(accumulator, left, right) &&
+           TileMatrixResultShapeLegal(accumulator, left, right,
+               TileOrdinaryMatrixAccumulatorType(
+                   _Tiles[[left]].data_type, _Tiles[[right]].data_type)) &&
            _Tiles[[accumulator]].layout == _Tiles[[destination]].layout &&
            (output_converted ||
             _Tiles[[accumulator]].capacity_bytes ==
@@ -496,7 +486,7 @@ readonly func TileOperandsLegal_TMATMUL_MX(
     right: TileIndex, right_scale: TileIndex) => boolean
 begin
     return TileMatrixScaleLegal(left, right, left_scale, right_scale) &&
-           TileMatrixDestinationLegal(destination, left, right);
+           TileMatrixDestinationLegal(destination, left, right, TileDataType_FP32);
 end;
 
 readonly func TileOperandsLegal_TMATMUL_MX_BIAS(
@@ -521,7 +511,7 @@ begin
                destination, left, left_scale, right, right_scale) &&
            TileCubeDescriptorLegal(_Tiles[[accumulator]]) &&
            _Tiles[[accumulator]].contents_defined &&
-           TileMatrixAccumulatorDestinationLegal(accumulator, left, right) &&
+           TileMatrixResultShapeLegal(accumulator, left, right, TileDataType_FP32) &&
            _Tiles[[accumulator]].layout == _Tiles[[destination]].layout &&
            (output_converted ||
             _Tiles[[accumulator]].capacity_bytes ==

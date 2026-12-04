@@ -205,7 +205,9 @@ begin
         let valid_columns = UInt(_BundleDimensions[[0]])
             as integer {1..65535};
         let valid_rows = UInt(_BundleDimensions[[1]]) as integer {1..65535};
-        let columns = UInt(_BundleDimensions[[2]]) as integer {1..65535};
+        let columns = if CurrentBundleTileLayout() == TileLayout_RowMajor then
+            BundleDestinationPhysicalColumns(FALSE, 0) as integer {1..65535}
+            else UInt(_BundleDimensions[[2]]) as integer {1..65535};
         return ResolveBundleTileDestinationsWithShapeAndTypeAndWriterEffects(
             TRUE, valid_rows, valid_columns, columns,
             TRUE, destination_type);

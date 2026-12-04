@@ -21,6 +21,7 @@
 // publication remain mandatory.
 // CCTRL[1] MUST be zero for this init=1 form.
 // Cache behavior MUST NOT alter results, faults, source lifetime, or ordering.
+// Contraction and Bias MUST follow PTO-CUBE-MATRIX-CONTRACTION-001.
 // NDF-END: PTO-TGEMV-BIAS-CONTRACT-001
 readonly func TGEMVBIASOperation()
     => TileOperation

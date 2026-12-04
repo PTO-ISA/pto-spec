@@ -15,16 +15,16 @@ This page is a generated reference view of the normative ASL unit.
 <!-- PTO-READER-BLOCK: arch-trap-context-purpose-scope role=purpose-scope -->
 ## 用途与范围
 
-`asl/arch/state/trap-context.asl` 拥有六个函数：`SavePortableTrapContext`、`SaveTrapContext`、`PortableTrapContextRecoverable`、`TrapContextRecoverable`、`RecoverPortableTrapContext` 与 `RecoverTrapContext`。它们作用于 `_TrapContexts`，该状态在 `asl/arch/programming-model/execution-context.asl` 中声明为 `array [[PTO_ACR_COUNT]] of TrapContext`，其中 `PTO_ACR_COUNT` 为 `16`；它们还作用于目标环的上下文寄存器组。
+`asl/arch/state/trap-context.asl` 定义可移植路径和上下文寄存器路径，用于保存、校验和恢复陷阱上下文。这些路径使用目标环的上下文寄存器组，以及在 `asl/arch/programming-model/execution-context.asl` 中声明为 `array [[PTO_ACR_COUNT]] of TrapContext` 的 `_TrapContexts`，其中 `PTO_ACR_COUNT` 为 `16`。`ReadTrapContextRegisterImage` 和 `WriteTrapContextRegisterImage` 让 `ACRE` 在同环故障将覆盖寄存器时保留原有 ECSTATE 和扩展 EBARG 各字的精确值。
 
-元素类型 `TrapContext` 声明在 `asl/arch/data-types/trap-context.asl`，共有 `41` 个字段；保存束控制状态、内存重放状态、队列与谓词寄存器，才使陷阱能够在束内部恢复执行，而不只是在束边界恢复。
+元素类型 `TrapContext` 声明在 `asl/arch/data-types/trap-context.asl`，共有 `47` 个字段；保存束控制状态、内存重放状态、队列与谓词寄存器，才使陷阱能够在束内部恢复执行，而不只是在束边界恢复。
 
 <!-- PTO-READER-BLOCK: arch-trap-context-concepts-state role=concepts-state -->
 ## 两条保存路径记录什么
 
-`SavePortableTrapContext(target, source)` 把目标槽位标记为有效，记录 `source_acr`，把活动上下文的全部 `41` 个字段赋值给 `_TrapContexts[[target]]`，并且不写任何上下文寄存器。
+`SavePortableTrapContext(target, source)` 把目标槽位标记为有效，记录 `source_acr`，把活动上下文保存到 `_TrapContexts[[target]]`，将保存的 subview 绑定规范化，以便重新物化派生的临时视图，并且不写任何上下文寄存器。
 
-`SaveTrapContext(target, source)` 赋值同一组字段，但不含 `memory_replay_state`，然后通过 `WriteContextRegister` 写目标环的上下文寄存器。寄存器 `0x0f00` 收到 `core_state`，其中位 `3:0` 被替换为 `AccessControlRingBits(source)`；寄存器 `0x0f40` 收到一个控制字，它把位 `4` 标记为 `1`，并携带源环、`_BundleActive`、`_BundleBodyActive`、`BundleKindCode(_BARG.block_type)`、`BundleTransferCode(_BARG.transfer_type)` 与 `_BARG.taken`。
+`SaveTrapContext(target, source)` 赋值同一组字段，但不含 `memory_replay_state`，然后通过 `WriteContextRegister` 写目标环的上下文寄存器。寄存器 `0x0f00` 收到 `core_state`，其中位 `3:0` 被替换为 `AccessControlRingBits(source)`，位 `4` 由 `_BundleBodyActive` 设置；寄存器 `0x0f40` 收到一个控制字，它把位 `4` 标记为 `1`，并携带源环、`_BundleActive`、`_BundleBodyActive`、`BundleKindCode(_BARG.block_type)`、`BundleTransferCode(_BARG.transfer_type)` 与 `_BARG.taken`。
 
 队列循环让 `index` 从 `0` 到 `PTO_TEMPORARY_QUEUE_DEPTH - 1`（即 `3`，因为 `PTO_TEMPORARY_QUEUE_DEPTH` 为 `4`），把 `_TQueue[[index]]` 写到 `0x0f45 + index`、`_UQueue[[index]]` 写到 `0x0f49 + index`，因此 T 队列覆盖 `0x0f45` 到 `0x0f48`，U 队列覆盖 `0x0f49` 到 `0x0f4c`；最后两次写入把 `Zeros{PTO_XLEN}` 存入 `0x0f4d` 和 `0x0f4e`。
 
@@ -63,7 +63,7 @@ Design point：一次成功的恢复会消耗该槽位：`RecoverTrapContext` �
 - [程序计数器](program-counter.md)拥有 `ReadTPC`、`ReadBPC`、`WriteTPC` 与 `WriteBPC`。
 - [访问控制](../system-registers/access-control.md)拥有 `AccessControlRingBits`、`CurrentACR` 与 `TrapTargetForFault`。
 - [上下文寄存器](../system-registers/context.md)拥有 `0x0f00` 到 `0x0f4e` 写入背后的寄存器辅助函数。
-- [内存定序](../memory-model/ordering.md)是第 1 行给出的依赖。
+- [执行上下文](../programming-model/execution-context.md)与[系统寄存器寻址](../system-registers/addressing.md)是单元头部列出的依赖。
 - [故障精确性](../memory-model/fault-precision.md)在故障、服务请求与中断进入时调用上下文寄存器保存。
 <!-- SUPPLEMENTARY-END -->
 
@@ -288,6 +288,32 @@ begin
     end;
     WriteContextRegister(target, 0x0f4d, Zeros{PTO_XLEN});
     WriteContextRegister(target, 0x0f4e, Zeros{PTO_XLEN});
+end;
+
+// The register portion of the image written by SaveTrapContext.
+type TrapContextRegisterImage of record {
+    ecstate: Word,
+    ebarg: array [[15]] of Word
+};
+
+readonly func ReadTrapContextRegisterImage(target: AccessControlRing)
+    => TrapContextRegisterImage
+begin
+    var image: TrapContextRegisterImage;
+    image.ecstate = ReadContextRegister(target, 0x0f00);
+    for offset = 0 to 14 do
+        image.ebarg[[offset]] = ReadContextRegister(target, 0x0f40 + offset);
+    end;
+    return image;
+end;
+
+func WriteTrapContextRegisterImage(target: AccessControlRing,
+                                   image: TrapContextRegisterImage)
+begin
+    WriteContextRegister(target, 0x0f00, image.ecstate);
+    for offset = 0 to 14 do
+        WriteContextRegister(target, 0x0f40 + offset, image.ebarg[[offset]]);
+    end;
 end;
 
 // A fresh kernel launch retires every recovery image owned by the previous

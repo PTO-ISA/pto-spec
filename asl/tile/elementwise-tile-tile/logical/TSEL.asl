@@ -10,7 +10,9 @@
 // type. RowMajor and CUBE
 // source encodings MUST be copied raw without numeric payload validation.
 // CUBE PredicateCell selector basis MUST NOT constrain consumption; CUBE GPR
-// geometry derives from the operation type. Physical geometry remains unchanged for allowed
+// geometry derives from the operation type. U8, S8, E4M3, and E5M2 MUST
+// consume Low and High mask words in that order. Other accepted types MUST
+// consume one word. Physical geometry remains unchanged for allowed
 // same-width pairs. Complete preflight and all source snapshots MUST precede
 // atomic selected-encoding, padding, and destination-descriptor publication.
 // A PredicateCell operation selector's descriptor and shape MUST be validated

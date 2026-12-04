@@ -26,7 +26,7 @@
 // allocation, or Local packed A when Shared B is not packed.
 // AType and BType must be supported ordinary Matrix types from one numeric
 // class. C is one explicit Local MxN accumulator source and D is a newly
-// published destination; C and D may use one architectural Tile name.
+// published destination. C and D MUST satisfy PTO-CUBE-ACCUMULATOR-OUTPUT-001.
 // Published Shared operands may replace the right group or both matrix groups;
 // supplementary operands and destinations remain Local.
 // Shared primaries MUST satisfy hardware-maintained whole-parent readiness and publication before payload access; fixed-quarter allocation or initialization masks are not prerequisites.
@@ -48,6 +48,7 @@
 // CCTRL[1] MAY hint transparent-cache use or prefetch of explicit C;
 // explicit C remains the architectural accumulator input.
 // Cache behavior MUST NOT alter results, faults, source lifetime, or ordering.
+// Contraction and Bias MUST follow PTO-CUBE-MATRIX-CONTRACTION-001.
 // NDF-END: PTO-TMATMUL-ACC-CONTRACT-001
 readonly func TMATMULACCOperation()
     => TileOperation

@@ -1,4 +1,4 @@
-// PTO-TEST: {"id":"PTO-AVS-BLOCK-MGATHER-MASK-EXECUTION-MASK-BUNDLE-001","source":"asl/block/execution/BSTART.MGATHER.MASK.asl","requirements":["PTO-MGATHER-MASK-PREDICATE-001","PTO-BSTART-MGATHER-MASK-SCHEMA-001","PTO-TILE-MODEL-EXECUTION-MASK-APPLICABILITY-001","PTO-B-IOR-BINDING-001","PTO-B-IOT-STREAM-001","PTO-INDEXED-TLSU-RANGE-BINDING-001"],"kind":"execution","summary":"Decoded MGATHER.MASK binds a range descriptor with separate operation and PredicateCell ExecutionMask carriers.","pass_condition":"A single unflagged Base/Min/Max B.IOR and no second B.IOR preserve the active intersection of the operation predicate and PredicateCell ExecutionMask; malformed ExecutionMask faults before events.","related_sources":["asl/block/model/dispatch/indexed-tlsu-range-schema.asl","asl/block/model/dispatch/tlsu-mgather-mask.asl","asl/block/model/dispatch/execution-mask-schema.asl","asl/tile/model/memory/gather-scatter.asl"]}
+// PTO-TEST: {"id":"PTO-AVS-BLOCK-MGATHER-MASK-EXECUTION-MASK-BUNDLE-001","source":"asl/block/execution/BSTART.MGATHER.MASK.asl","requirements":["PTO-MGATHER-MASK-PREDICATE-001","PTO-BSTART-MGATHER-MASK-SCHEMA-001","PTO-TILE-MODEL-EXECUTION-MASK-APPLICABILITY-001","PTO-B-IOR-BINDING-001","PTO-B-IOT-STREAM-001","PTO-INDEXED-TLSU-RANGE-BINDING-001"],"kind":"execution","summary":"Decoded MGATHER.MASK binds a range descriptor with separate operation and PredicateCell ExecutionMask carriers.","pass_condition":"A single unflagged Base/Min/Max B.IOR and no second B.IOR preserve the active intersection of both masks, with ZERO on an ExecutionMask-inactive lane and Max padding on an active operation-predicate-zero lane; malformed ExecutionMask faults before events.","related_sources":["asl/block/model/dispatch/indexed-tlsu-range-schema.asl","asl/block/model/dispatch/tlsu-mgather-mask.asl","asl/block/model/dispatch/execution-mask-schema.asl","asl/tile/model/memory/gather-scatter.asl"]}
 pure func DecodedMaskedGatherStart(data_type: bits(5)) => bits(64)
 begin
     var instruction = Zeros{64} + 0x00011181;
@@ -13,6 +13,7 @@ begin
     instruction[24:20] = DTYPE_NONE;
     instruction[11:7] = Zeros{5} + 31;
     instruction[13] = '1';
+    instruction[28:27] = '01';
     return instruction;
 end;
 
@@ -67,7 +68,8 @@ begin
                 else Zeros{PTO_XLEN} + column * 4);
         end;
         WriteTileElement(10, 0, column,
-            if column == 0 || column == 1 || column == 3
+            if column == 1 then Zeros{PTO_XLEN} + 2
+            else if column == 0 || column == 3
             then Zeros{PTO_XLEN} + 1 else Zeros{PTO_XLEN});
         WriteTileElement(12, 0, column,
             if column == 0 && invalid_execution_mask
@@ -122,6 +124,7 @@ begin
     let destination = _BundleTileBindings[[1]].destination;
     assert ReadTileElement(destination, 0, 0) == Zeros{PTO_XLEN} + 11;
     assert ReadTileElement(destination, 0, 1) == Zeros{PTO_XLEN};
+    assert ReadTileElement(destination, 0, 2) == Zeros{PTO_XLEN} + 0xffffffff;
     assert ReadTileElement(destination, 0, 3) == Zeros{PTO_XLEN} + 44;
     assert _MemoryEventCount == 2;
     assert _MemoryEvents[[0]].address == Zeros{PTO_XLEN} + 0x100;

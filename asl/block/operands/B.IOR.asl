@@ -4,13 +4,15 @@
 // ndf: kind=contract level=L1 layer=block status=accepted
 // B.IOR MUST bind only absolute GPR selectors 0..23, MUST distinguish an
 // omitted instruction from an encoded zero selector, and MUST derive consumed
-// fields and omission defaults from the complete selected block schema. For
-// TGPR2T and eligible Local CUBE ExecutionMask forms are the complete-schema
-// exceptions to the ordinary one-record rule. TGPR2T consumes exactly two
-// contiguous source-only records with source arity 3+1. An eligible
-// ExecutionMask GPR carrier appends one or two source words after all
-// operation-owned GPR inputs and may consume at most two contiguous records,
-// in dense source order, for up to six absolute GPR inputs. B.IOR[26] is
+// fields and omission defaults from the complete selected block schema.
+// For a participating TGPR2T destination, the two source-only records with
+// source arity 3+1 MUST immediately follow one another. A zero-mask B.IOT
+// MAY retire between them, with adjacency checked at a participating B.IOT.
+// An eligible Local CUBE ExecutionMask GPR carrier appends one or two source
+// words after all operation-owned GPR inputs and may consume at most two
+// physically contiguous records. Except for TGPR2T, a final B.IOR separated
+// from the first record MUST reject before binding. The two-record carrier is
+// in dense source order for up to six absolute GPR inputs. B.IOR[26] is
 // ExecMaskPresent and MUST be one only on the final record that supplies the
 // GPR mask word(s); B.IOR[25] remains fixed zero. Earlier records,
 // unpredicated forms, and Predicate-Tile forms have ExecMaskPresent=0. The
@@ -33,8 +35,8 @@ begin
     return (operation == CommandOperation_b_ior_32_c3ea71404eb3);
 end;
 // B.IOR's complete selected schema is authoritative for record count, source
-// and destination role, omitted fields, and surplus rejection. TGPR2T uses
-// exactly two contiguous source-only records with source arity 3+1. Eligible
+// and destination role, omitted fields, and surplus rejection. TGPR2T
+// checks its 3+1 pair at participating B.IOT as specified above. Eligible
 // Local CUBE ExecutionMask GPR forms append one or two source words after all
 // operation-owned GPR inputs and may use at most two contiguous records; the
 // second is source-only, and the two words (when required) are one carrier.
@@ -139,6 +141,7 @@ begin
         then 1 else 3;
     SetBundleScalarBindingWithExecutionMask(slot, d, n0, n1, n2,
         encoded_arity, exec_mask);
+    _BundleScalarBindings[[slot]].command_pc = ReadTPC();
     BundleMarkIndexedTLSURangeMaskSecondPending(slot == 0 && !exec_mask);
     // DOC-END: operation
 end;

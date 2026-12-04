@@ -171,6 +171,15 @@ begin
     return -1;
 end;
 
+readonly func BundleGMOVPeerWord(destination_pe: MemoryAgentId) => Word
+begin
+    if _BundleScalarBindings[[0]].valid then
+        return ReadPEAbsoluteGPROperand(destination_pe,
+            _BundleScalarBindings[[0]].source0);
+    end;
+    return Zeros{PTO_XLEN};
+end;
+
 func CaptureBundleGMOVSourceSelection(selector: TileIndex,
                                       relative: boolean,
                                       participant_mask: bits(4),
@@ -249,8 +258,7 @@ begin
             end;
             for pe = 0 to PTO_MODEL_MEMORY_AGENTS - 1 do
                 let destination_pe = pe as MemoryAgentId;
-                let peer_word = ReadPEAbsoluteGPROperand(destination_pe,
-                    _BundleScalarBindings[[0]].source0);
+                let peer_word = BundleGMOVPeerWord(destination_pe);
                 if UInt(peer_word) >= PTO_MODEL_MEMORY_AGENTS then
                     _BundleGMOVSourceSelections[[slot]].valid = FALSE;
                     return 0;
@@ -323,7 +331,7 @@ begin
         return TileElementwiseSourceContentsDefined(selector) &&
                _TileAllocationMasks[[selector]] == '1111';
     end;
-    if !_BundleScalarBindings[[0]].valid || selection_ordinal <= 0 then
+    if selection_ordinal <= 0 then
         return FALSE;
     end;
     let selection_slot = FindBundleGMOVSourceSelectionOrdinal(
@@ -412,10 +420,7 @@ begin
         // any destination allocation can push a new relative hand entry.
         for pe = 0 to PTO_MODEL_MEMORY_AGENTS - 1 do
             let agent = pe as MemoryAgentId;
-            let peer_tid = if _BundleScalarBindings[[0]].valid then
-                ReadPEAbsoluteGPROperand(agent,
-                    _BundleScalarBindings[[0]].source0)
-                else Zeros{PTO_XLEN};
+            let peer_tid = BundleGMOVPeerWord(agent);
             if UInt(peer_tid) >= PTO_MODEL_MEMORY_AGENTS then
                 SetFault(Fault_TileLegality, ReadTPC());
                 return (FALSE, result_writer_effects);

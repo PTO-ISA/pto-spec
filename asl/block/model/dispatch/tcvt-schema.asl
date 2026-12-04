@@ -1,4 +1,4 @@
-// PTO-UNIT: {"id":"PTO-BLOCK-MODEL-DISPATCH-TCVT-SCHEMA","surface":"block","classification":["model","dispatch","tcvt-schema"],"depends_on":["PTO-BLOCK-MODEL-DISPATCH-TILE-SCHEMA"]}
+// PTO-UNIT: {"id":"PTO-BLOCK-MODEL-DISPATCH-TCVT-SCHEMA","surface":"block","classification":["model","dispatch","tcvt-schema"],"depends_on":["PTO-BLOCK-MODEL-DISPATCH-TILE-SCHEMA","PTO-TILE-TCVT"]}
 pure func TileOperationUsesClosedTCVTSchema(
     operation: integer {0..PTO_TILE_OPERATION_COUNT-1}) => boolean
 begin
@@ -63,7 +63,8 @@ begin
     let rounding_selection = DecodeBundleRoundingSelection(
         _BundleDataAttributes.rounding_mode);
     let resolved_rounding_mode = if
-        rounding_selection.use_operation_default then NumericRound_RNE
+        rounding_selection.use_operation_default then
+            TCVTDefaultRounding(source_operation_type, destination_type)
         else rounding_selection.rounding_mode;
     if !HardwareTCVTRoundingModeSupported(
            source_operation_type, destination_type,
@@ -98,7 +99,9 @@ begin
         return FALSE;
     end;
 
-    let requested_columns = UInt(_BundleDimensions[[2]]);
+    let requested_columns = if source_layout == TileLayout_RowMajor &&
+        !_BundleDimensionPresent[[2]] then requested_valid_columns
+        else UInt(_BundleDimensions[[2]]);
     let destination_capacity = BundleLocalDestinationAllocationBytes(0);
     let destination_rows = DerivedTileRows(
         destination_capacity,

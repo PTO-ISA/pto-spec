@@ -1,4 +1,4 @@
-// PTO-UNIT: {"id":"PTO-BLOCK-MODEL-OPERANDS-SHARED-GENERATION","surface":"block","classification":["model","operands","shared-generation"],"depends_on":["PTO-BLOCK-MODEL-OPERANDS-SHARED-BINDINGS","PTO-BLOCK-MODEL-STATE-SHARED-GENERATION"]}
+// PTO-UNIT: {"id":"PTO-BLOCK-MODEL-OPERANDS-SHARED-GENERATION","surface":"block","classification":["model","operands","shared-generation"],"depends_on":["PTO-BLOCK-MODEL-OPERANDS-SHARED-BINDINGS","PTO-BLOCK-MODEL-STATE-SHARED-GENERATION","PTO-TILE-MODEL-MEMORY-SHARED-MOVEMENT-VALUES"]}
 // NDF-BEGIN: PTO-B-ASSEMBLE-SHARED-GENERATION-001
 // ndf: kind=contract level=L1 layer=block status=accepted
 // A Shared B.ASSEMBLE generation MUST retain the previously published Sx
@@ -478,18 +478,18 @@ begin
     end;
     tile.defined_elements = Zeros{PTO_MODEL_TILE_ELEMENTS};
     tile.packed_defined_elements = zero_packed_tile_elements;
-    tile.defined_valid_elements = 0;
-    tile.contents_defined = FALSE;
     for element = 0 to selected_elements - 1 looplimit 524288 do
         let source_index = (offset_elements + element)
             as PackedTileElementIndex;
         let destination_index = element as PackedTileElementIndex;
-        tile = TileInfoWithLogicalElement(tile, destination_index,
-            ReadSharedTileWord(shared_tile_id, source_index));
+        tile = TileInfoWithLogicalElementAndDefined(tile, destination_index,
+            TileReadLogicalElement(parent, source_index),
+            TileLogicalElementDefined(parent, source_index));
     end;
-    tile.contents_defined = TRUE;
-    tile.defined_valid_elements =
-        (tile.valid_rows * tile.valid_columns) as integer {0..524288};
+    tile = CopySharedTilePackedRowSlack(tile, parent, offset_elements);
+    tile.defined_valid_elements = SharedTileValidDefinedCount(tile);
+    tile.contents_defined = tile.defined_valid_elements ==
+        tile.valid_rows * tile.valid_columns;
     return tile;
 end;
 readonly func MaterializeBundleSharedSubview(

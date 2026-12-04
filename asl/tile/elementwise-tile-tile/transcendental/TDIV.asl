@@ -12,6 +12,8 @@
 // backing type. An ordinary source backing type MAY differ only for a same-width
 // non-packed carrier; numeric validation MUST use the selected DataType.
 // Omitted B.DATR or Layout=NORM MUST select RowMajor; Layout 29 MUST select CUBE_M32 and Layout 31 MUST select CUBE_M16. All numeric Local operands MUST use the selected layout; CUBE_N8, Shared and mixed layouts remain illegal.
+// TF32, HF32, E4M3 and E5M2 steps MUST use the result and flag rules
+// of PTO-TILE-NARROW-ARITHMETIC-001.
 // NDF-END: PTO-TDIV-CONTRACT-001
 readonly func TDIVOperation() => TileOperation
 begin

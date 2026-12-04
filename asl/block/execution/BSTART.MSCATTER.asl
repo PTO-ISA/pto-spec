@@ -2,11 +2,13 @@
 // PTO-REVIEW: {"review_method":"formal-definition-read","outcome":"FORMAL-COMPLETE","reviewed_fields":["assembly","encoding","defaults","operation","state","memory","ordering","faults","reserved"]}
 // NDF-BEGIN: PTO-BSTART-MSCATTER-SCHEMA-001
 // ndf: kind=contract level=L1 layer=block status=accepted
-// A participating BSTART.MSCATTER block MUST contain explicit B.IOR, LB0,
-// and exactly one terminating Local B.IOT carrying DataTile and IndexTile with
-// no destination. Omitted LB1, LB2, and B.DATR MUST use MSCATTER defaults.
-// B.IOR RegSrc0 MUST supply the GM base; RegSrc1, RegSrc2, and RegDst MUST
-// encode zero.
+// A participating block MUST bind the explicit GM base B.IOR and follow
+// the optional range and GPR ExecutionMask schema in
+// PTO-INDEXED-TLSU-RANGE-BINDING-001. Dimensions MUST use effective values
+// under PTO-BUNDLE-DIMENSION-DEFAULT-001.
+// Its source-only Local B.IOT binds DataTile and IndexTile.
+// The applicable PredicateCell ExecutionMask uses a second, terminating
+// source-only B.IOT.
 // NDF-END: PTO-BSTART-MSCATTER-SCHEMA-001
 readonly func BSTARTMSCATTEREncodingMatches(operation: CommandOperation) => boolean
 begin

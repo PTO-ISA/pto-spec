@@ -28,7 +28,9 @@ readonly func ScalarImplicitSourceOperandsLegal(
     => boolean
 begin
     case operation of
-        when ScalarOperation_C_SDI,
+        when ScalarOperation_C_CMP_EQI,
+             ScalarOperation_C_CMP_NEI,
+             ScalarOperation_C_SDI,
              ScalarOperation_C_SLLI,
              ScalarOperation_C_SRLI =>
             return TemporaryQueueSourceAvailable(TRUE, 0);

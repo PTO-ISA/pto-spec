@@ -26,7 +26,7 @@ The current instruction contract is owned by the ASL source linked above.
 <!-- PTO-READER-BLOCK: block-b-ior-mechanism role=mechanism -->
 ## Placement and mechanism
 
-`B.IOR` must appear in the header of an active block, after the block start and before the first body instruction. An ordinary block accepts one record. Three kinds of operation accept a second, immediately contiguous record: TGPR2T, TIMG2COL, and eligible Local CUBE forms that take an ExecutionMask from GPRs.
+`B.IOR` must appear in the header of an active block, after the block start and before the first body instruction. An ordinary block accepts one record. TIMG2COL and eligible Local CUBE forms that take an ExecutionMask from GPRs require adjacent records when they use two. A zero-mask [B.IOT](B.IOT.md) can retire between TGPR2T records. In that case, the fault is raised at a later participating B.IOT.
 
 The complete operation schema decides how many selectors are consumed and what each one means. The record itself always stores four selectors. Inputs pack densely into `RegSrc0`, `RegSrc1`, and `RegSrc2` in the order the operation defines, and a GPR ExecutionMask word follows every operation-owned input.
 
@@ -337,6 +337,7 @@ Indexed TLSU range descriptor (optional): first B.IOR is BaseGPR, MinIndexGPR, M
         then 1 else 3;
     SetBundleScalarBindingWithExecutionMask(slot, d, n0, n1, n2,
         encoded_arity, exec_mask);
+    _BundleScalarBindings[[slot]].command_pc = ReadTPC();
     BundleMarkIndexedTLSURangeMaskSecondPending(slot == 0 && !exec_mask);
 ```
 <!-- GENERATED-ASL-END: operation -->

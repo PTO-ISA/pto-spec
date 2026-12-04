@@ -7,10 +7,11 @@
 // BType, omitted LB0/LB1/LB2 MUST default M/N/K independently to one,
 // Local N and K MUST be positive and independent of per-PE TSize; M
 // MUST equal one.
-// Each matrix side independently requires an E8M0 scale exactly when its MX
-// input type is not FP16 or BF16. C is one explicit Local MxN accumulator
-// source and D is a distinct newly published destination. C's encoded relative
-// selector MUST differ from zero-extended DstTile before physical rename. M is fixed to one and every Shared binding is
+// AType and BType each MUST be FP16, BF16, E4M3, E5M2, E2M1X2, or E1M2X2.
+// Each side MUST independently bind scales according to
+// PTO-CUBE-MATRIX-SCALE-001. C is one explicit Local MxN accumulator
+// source and D is a distinct newly published destination. C and D MUST satisfy
+// PTO-CUBE-ACCUMULATOR-OUTPUT-001. M is fixed to one and every Shared binding is
 // illegal.
 // TransA and TransB MUST remain zero and every Shared binding MUST reject.
 // Every common nonzero Local PE mask is legal; mask zero is a strict no-op.

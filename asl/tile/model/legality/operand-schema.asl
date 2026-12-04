@@ -165,7 +165,7 @@ begin
        !TileCarrierWidthCompatible(
            _Tiles[[source]].data_type, operation_type) ||
        !TileElementwiseLayoutSupported(_Tiles[[source]].layout) ||
-       !TileBinaryDataTypeSupported(op, operation_type) ||
+       !TileScalarBinaryDataTypeSupported(op, operation_type) ||
        !TileElementwiseSourceContentsDefined(source) then
         return FALSE;
     end;

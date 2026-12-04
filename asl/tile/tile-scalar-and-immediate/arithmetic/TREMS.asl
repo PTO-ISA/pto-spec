@@ -5,6 +5,8 @@
 // TREMS MUST consume one Local source, one per-participating-PE
 // private-GPR scalar from optional B.IOR.RegSrc0, and one renamed Local
 // destination, and MUST compute source mod scalar over the valid region.
+// Floating results and flags MUST follow the same PTO-TILE-FLOAT-MODULO-001
+// rule used by TREM.
 // The selected DataType MUST satisfy TileA7DataTypeSupported; PadValueOrByteId and Layout are applicable in B.DATR; omitted Layout MUST select NORM/RowMajor and Layout 29/31 MUST select CUBE_M32/CUBE_M16. Complete legality and
 // allocation preflight MUST precede source/scalar snapshots and atomic
 // payload, padding, status, and descriptor publication.

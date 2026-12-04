@@ -312,7 +312,7 @@ begin
         else left_type;
     let shared_count = BundleSharedBindingCount();
     let matrix_types_legal = if TileMatrixFunctionUsesMX(function) then
-        TileMXOperandPairLegal(left_type, right_type)
+        TileMatrixMXInputTypesLegal(function, left_type, right_type)
     else
         TileOrdinaryMatrixInputTypesSameClass(left_type, right_type);
     if !matrix_types_legal ||

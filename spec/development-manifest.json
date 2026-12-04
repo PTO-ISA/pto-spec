@@ -34,7 +34,7 @@
     "release": "0.59.1"
   },
   "normative_source_count": 955,
-  "normative_sources_sha256": "1aafefcd68532b5f5b85122d8783f8699a88bddec6dd022412fc713de1a48dfc",
+  "normative_sources_sha256": "eef1967b0aea1a1c98703b4192a4b01ba83abd1f2746d6235f6c8c8a4cac5924",
   "publication": null,
   "schema": "pto.development-manifest.v1",
   "status": "development-not-published"

@@ -17,10 +17,11 @@ This page is a generated reference view of the normative ASL unit.
 
 本单元把 `B.DATR` 头部命令连接到指令束状态，并检查它的两个 ExecutionMask 控制。`B.DATR` 是指令束数据属性命令。它携带 `DataType`、`Layout`、`PadValueOrByteId`、`CMode`、`RMode`、`Sat`、`Canonicalize` 以及两个掩码控制 `PredInv` 和 `Zero`。
 
-它定义两个函数：
+本单元定义以下函数。
 
 - `SetBundleDataAttributesFromCommand` 解码一条 `B.DATR` 的字段并将其锁存。
 - `BundleExecutionMaskDataAttributesLegal` 针对所选 Tile 操作判断 ExecutionMask 及其 `PredInv` 与 `Zero` 控制是否合法。
+- `BundleFixedPointAttributesCanBePlaced` 判断当前头部是否可以接受 `B.FPATR`。
 
 <!-- PTO-READER-BLOCK: block-model-dispatch-command-data-attributes-concepts role=concepts-state -->
 ## 概念与可见状态

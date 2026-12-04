@@ -17,10 +17,11 @@ This page is a generated reference view of the normative ASL unit.
 
 This unit connects the `B.DATR` header command to bundle state and checks its two ExecutionMask controls. `B.DATR` is the bundle data-attribute command. It carries `DataType`, `Layout`, `PadValueOrByteId`, `CMode`, `RMode`, `Sat`, `Canonicalize`, and the two mask controls `PredInv` and `Zero`.
 
-It defines two functions:
+The unit defines the following functions.
 
 - `SetBundleDataAttributesFromCommand` decodes the fields of one `B.DATR` and latches them.
 - `BundleExecutionMaskDataAttributesLegal` decides, for a selected Tile operation, whether the ExecutionMask and its `PredInv` and `Zero` controls are legal.
+- `BundleFixedPointAttributesCanBePlaced` determines whether the current header can accept `B.FPATR`.
 
 <!-- PTO-READER-BLOCK: block-model-dispatch-command-data-attributes-concepts role=concepts-state -->
 ## Concepts and visible state

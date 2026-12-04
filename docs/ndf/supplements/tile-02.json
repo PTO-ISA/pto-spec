@@ -939,6 +939,78 @@
         "en": "This entry points to the ASL owner for the Function 1 strided Atomic TSTORE extension and related source-lifetime material. Exact instruction behavior remains in the linked normative clauses; this supplement is an index aid.",
         "zh-CN": "本条目指向 Function 1 步长 Atomic TSTORE 扩展及相关源生命周期内容的 ASL owner。精确指令行为以关联的规范条文为准；此补充仅作索引说明。"
       }
+    },
+    {
+      "id": "PTO-CUBE-MATRIX-CONTRACTION-001",
+      "source_path": "asl/tile/model/execution/matrix-scale.asl",
+      "title": {
+        "en": "CUBE matrix contraction reference",
+        "zh-CN": "矩阵收缩"
+      },
+      "summary": {
+        "en": "This entry identifies the ASL owner of this numerical contract; its normative details are in the linked clause.",
+        "zh-CN": "本条目定位该数值契约的 ASL owner；规范细节以关联条文为准。"
+      }
+    },
+    {
+      "id": "PTO-CUBE-MATRIX-SCALE-NUMERIC-001",
+      "source_path": "asl/tile/model/execution/matrix-scale.asl",
+      "title": {
+        "en": "MX scale numerical behavior",
+        "zh-CN": "MX scale 数值行为"
+      },
+      "summary": {
+        "en": "This entry identifies the ASL owner of this numerical contract; its normative details are in the linked clause.",
+        "zh-CN": "本条目定位该数值契约的 ASL owner；规范细节以关联条文为准。"
+      }
+    },
+    {
+      "id": "PTO-TILE-ARG-REDUCTION-NAN-001",
+      "source_path": "asl/tile/model/execution/reduction.asl",
+      "title": {
+        "en": "Argument reduction with NaN",
+        "zh-CN": "含 NaN 的索引归约"
+      },
+      "summary": {
+        "en": "This entry identifies the ASL owner of this numerical contract; its normative details are in the linked clause.",
+        "zh-CN": "本条目定位该数值契约的 ASL owner；规范细节以关联条文为准。"
+      }
+    },
+    {
+      "id": "PTO-ATOM-RED-MIN-MAX-SEMANTICS-001",
+      "source_path": "asl/tile/model/memory/gm-atom-red.asl",
+      "title": {
+        "en": "Indexed atomic MIN/MAX",
+        "zh-CN": "索引式原子 MIN/MAX"
+      },
+      "summary": {
+        "en": "This entry identifies the ASL owner of this numerical contract; its normative details are in the linked clause.",
+        "zh-CN": "本条目定位该数值契约的 ASL owner；规范细节以关联条文为准。"
+      }
+    },
+    {
+      "id": "PTO-TILE-FLOAT-MODULO-001",
+      "source_path": "asl/tile/model/numeric/reference-conversion.asl",
+      "title": {
+        "en": "Floating modulo reference",
+        "zh-CN": "浮点取模参考"
+      },
+      "summary": {
+        "en": "This entry identifies the ASL owner of this numerical contract; its normative details are in the linked clause.",
+        "zh-CN": "本条目定位该数值契约的 ASL owner；规范细节以关联条文为准。"
+      }
+    },
+    {
+      "id": "PTO-TILE-NARROW-ARITHMETIC-001",
+      "source_path": "asl/tile/model/numeric/reference-conversion.asl",
+      "title": {
+        "en": "Narrow format arithmetic reference",
+        "zh-CN": "窄格式算术"
+      },
+      "summary": {
+        "en": "This entry identifies the ASL owner of this numerical contract; its normative details are in the linked clause.",
+        "zh-CN": "本条目定位该数值契约的 ASL owner；规范细节以关联条文为准。"
+      }
     }
   ]
 }

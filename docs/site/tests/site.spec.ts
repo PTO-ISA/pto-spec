@@ -534,17 +534,20 @@ test('TLOAD workbench preserves source identity and evidence interaction', async
   await expect(biorRow).toContainText('byte distance between adjacent row starts');
   await expect(biorRow.getByRole('link', {name: 'Instruction page'})).toHaveAttribute('href', /instructions\/block\/operands\/B\.IOR/);
   await composition.getByRole('tab', {name: 'Ordinary Shared destination'}).click();
-  await expect(composition.getByText('6-command minimum; 8-command complete form')).toBeVisible();
+  await expect(composition.getByText('3-command minimum; 8-command complete form')).toBeVisible();
   const sharedDimension = composition.getByRole('row', {name: /B\.DIM/});
-  await expect(sharedDimension.getByText('Required', {exact: true})).toBeVisible();
-  await expect(sharedDimension).toContainText('exactly 3');
+  await expect(sharedDimension.getByText('Optional', {exact: true})).toBeVisible();
+  await expect(sharedDimension).toContainText('0–3');
+  await expect(sharedDimension).toContainText('ValidCol is one.');
+  await expect(sharedDimension).toContainText('ValidRow is one.');
+  await expect(sharedDimension).toContainText('Col is the effective ValidCol.');
   await expect(sharedDimension).toContainText('LB2 / Col');
   await expect(composition.getByRole('region', {name: 'Minimum legal bundle'}).getByText('B.IOS mask=0001, ->S7<1>', {exact: true})).toBeVisible();
   await composition.getByRole('tab', {name: 'Local CUBE conversion'}).click();
   const bundleAssemblyLayer = composition.getByRole('region', {name: '2. Complete Bundle Assembly'});
   await expect(bundleAssemblyLayer.getByText(/physical CUBE CELL tail/)).toBeVisible();
   await expect(bundleAssemblyLayer.getByText(/not directional padding/)).toBeVisible();
-  await expect(bundleAssemblyLayer.getByText(/LB2 is mutually exclusive/)).toBeVisible();
+  await expect(bundleAssemblyLayer.getByText(/LB2 has effective value one/)).toBeVisible();
   const dataFlow = composition.getByRole('region', {name: 'Two-dimensional data flow'});
   for (const label of ['GM address', '2D shape', 'Format and type', 'Bundle checks', 'Destination Tile']) {
     await expect(dataFlow.getByRole('heading', {name: label})).toBeVisible();
