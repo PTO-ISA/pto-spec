@@ -28,7 +28,7 @@ class SiteContractTests(unittest.TestCase):
         self.assertEqual(package["devDependencies"]["@types/react-dom"], "19.3.0")
         self.assertEqual(package["devDependencies"]["@axe-core/playwright"], "4.14.1")
         self.assertEqual(package["devDependencies"]["lighthouse"], "13.6.0")
-        self.assertEqual(package["devDependencies"]["ajv"], "8.18.0")
+        self.assertEqual(package["devDependencies"]["ajv"], "8.20.0")
         overrides = package["pnpm"]["overrides"]
         self.assertEqual(overrides["serialize-javascript"], "7.1.3")
         self.assertEqual(overrides["tinypool"], "2.1.2")
