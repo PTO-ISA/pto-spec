@@ -456,8 +456,10 @@ test('source-declared bundle template covers representative Tile families', asyn
   await expect(page.getByRole('heading', {name: 'Operational information'})).toBeVisible();
   await expect(page.getByRole('heading', {name: 'Legality and faults'})).toBeVisible();
   await expect(page.getByRole('heading', {name: 'Operation and architectural effects'})).toBeVisible();
-  await expect(page.getByRole('heading', {name: 'TADD Operation'})).toBeVisible();
-  await expect(page.getByRole('heading', {name: 'Execute TADD'})).toBeVisible();
+  const taddOperation = page.locator('#operation');
+  await expect(taddOperation.getByRole('heading', {name: 'Operation', exact: true})).toBeVisible();
+  await expect(taddOperation.getByRole('heading', {name: 'Execute TADD To Value', exact: true})).toBeVisible();
+  await expect(taddOperation.locator('pre')).toContainText('TileReadLogicalElement');
 
   await page.goto('/instructions/tile/memory-and-data-movement/regular/TSTORE/');
   for (const variant of ['Local', 'Shared']) {
@@ -495,7 +497,9 @@ test('source-declared bundle template covers representative Tile families', asyn
     {exact: true},
   )).toBeVisible();
   await expect(page.getByRole('heading', {name: '物理 Bundle'})).toBeVisible();
-  await expect(page.getByRole('heading', {name: 'TADD Operation'})).toBeVisible();
+  await expect(page.locator('#operation').getByRole(
+    'heading', {name: 'Execute TADD To Value', exact: true},
+  )).toBeVisible();
   await expect(page).toHaveURL(/\/zh-CN\/instructions\/tile\/elementwise-tile-tile\/arithmetic\/TADD\//);
 });
 
