@@ -24,7 +24,7 @@ class SiteContractTests(unittest.TestCase):
             "npm:plotly.js-gl2d-dist-min@4.0.0",
         )
         self.assertEqual(package["devDependencies"]["@playwright/test"], "1.65.1")
-        self.assertEqual(package["devDependencies"]["@types/react"], "19.3.0")
+        self.assertEqual(package["devDependencies"]["@types/react"], "19.3.3")
         self.assertEqual(package["devDependencies"]["@types/react-dom"], "19.3.0")
         self.assertEqual(package["devDependencies"]["@axe-core/playwright"], "4.14.1")
         self.assertEqual(package["devDependencies"]["lighthouse"], "13.6.0")
