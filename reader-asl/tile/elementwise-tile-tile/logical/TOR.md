@@ -1,0 +1,79 @@
+---
+id: PTO-TILE-TOR
+baseline_commit: da417d26816aaeaf859e68fa0df68ef1a43fefcb
+status: RECONCILED
+---
+
+## Decode
+
+BSTART.VEC selects TEPL Mode 0 Function 7 (0x007).
+The operation type is one of S64, S32, S16, S8, U64, U32, U16, U8.
+A terminating Local B.IOT binds the two ordered sources and a renamed destination.
+CUBE_M16/M32 U8 additionally accepts PredicateCell sources. Two PredicateCell
+sources produce a U8-basis PredicateCell. A mixed numeric and PredicateCell
+pair produces Numeric U8. The bitwise operation consumes complete bytes for
+either form. PredicateCell inputs must be canonical at active coordinates.
+The closed bundle checks bind the selected Local layout and physical geometry in
+the prepared target. NORM or omission selects RowMajor, and layout codes 29
+and 31 select CUBE_M32 and CUBE_M16. In ordinary
+geometry omitted LB2 uses ValidCol, with omitted LB0 and LB1 each supplying one.
+CUBE geometry, where admitted, is descriptor-derived. The selected BSTART type
+interprets permitted equal-width non-packed source carriers independently of
+their backing types. Explicitly present padding uses the B.DATR encoding.
+Masked forms bind the separate ExecutionMask carrier in the accepted stream.
+
+```asl
+let participate = Bundle.participating;
+let n = Bundle.local_source0;
+let m = Bundle.local_source1;
+let d = Bundle.local_target;
+let t = DecodeTileType(Bundle.data_type);
+let rows = UInt(LB[1]);
+let cols = UInt(LB[0]);
+let pad = if Bundle.datr_present then DecodePad(Bundle.pad_or_id) else Null;
+let mask = Bundle.execution_mask;
+```
+
+## Operation
+
+```asl
+if !participate then return; end;
+
+let left = Tile[n];
+let right = Tile[m];
+var result = NewLocalTile(d);
+for row = 0 to rows - 1 do
+    for col = 0 to cols - 1 do
+        var value : ElemBits(t);
+        if Active(mask, row, col) then
+            let x = Elem(left, row, col);
+            let y = Elem(right, row, col);
+            value = x OR y;
+        else
+            value = Inactive(mask, row, col);
+        end;
+        result = PutElem(result, row, col, value);
+    end;
+end;
+PublishTile(d, Pad(result, pad));
+```
+
+## Internal reconciliation
+
+<!-- NOT FOR MANUAL -->
+- [Mnemonic owner](../../../../asl/tile/elementwise-tile-tile/logical/TOR.asl) — selector, closed forms and accepted contract.
+- [Block completion](../../../../asl/block/model/commit/validation.asl) — participation, readiness and retirement.
+- [Tile execution](../../../../asl/block/model/dispatch/tile-execution.asl) — participation boundary, preflight and Local publication.
+- [Bundle operand binding](../../../../asl/block/model/dispatch/tile-instruction-operands.asl) — resolved operation operands.
+- [Destination preparation](../../../../asl/block/model/dispatch/destination-operation.asl) — target sizing and writer effects.
+- [Generated dispatch source](../../../../scripts/generate-asl-decoders) — prepared-destination legality and value routes.
+- [ExecutionMask](../../../../asl/tile/model/execution/execution-mask-state.asl) — active coordinate and inactive destination policy.
+- [Dimension rule](../../../../asl/block/model/schema/dimensions.asl) — effective LB values and decoded default geometry.
+- [Closed bundle schema](../../../../asl/block/model/dispatch/tile-schema.asl) — SelectedBundleClosedBinarySchemaLegal.
+- [Value execution](../../../../asl/tile/model/execution/elementwise.asl) — ExecuteTileBinary or ExecuteTileBinaryToValue → TileProfileBinary → TileProfileBinaryWithFlags.
+- [Prepared-value legality](../../../../asl/tile/model/legality/destination-value.asl) — TileOperandsLegal_ExecuteTileBinaryToValue.
+- [PredicateCell legality](../../../../asl/tile/model/legality/operand-schema.asl) — TilePredicateLogicalOperandsLegal.
+- [Predicate destination](../../../../asl/block/model/dispatch/predicate-destination.asl) — ResolveBundlePredicateDestinationWithWriterEffects.
+- [AVS tile-exec-tor-bits-001](../../../../tests/asl/tile/elementwise-tile-tile/logical/TOR/tile-exec-tor-bits-001.asl) — focused source evidence.
+
+Operand preflight and rename/capacity checks precede result publication. The element loop reads only ExecutionMask-active payloads and copies the resolved zero/merge value otherwise.
