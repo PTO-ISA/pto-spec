@@ -136,6 +136,7 @@ type BundleScalarBinding of record {
     source2: Reg5Selector,
     source_count: integer {0..3},
     execution_mask_present: boolean,
+    command_pc: Word,
     indexed_tlsu_mask_second_contiguous: boolean
 };
 

@@ -1,4 +1,4 @@
-// PTO-TEST: {"id":"PTO-AVS-BLOCK-TILE-SCALAR-INACTIVE-ZERO-DIVISOR-DECODED-002","source":"asl/block/model/dispatch/tile-scalar-schema.asl","requirements":["PTO-INST-TILE-TDIVS","PTO-INST-TILE-TREMS","PTO-TILE-MODEL-EXECUTION-MASK-APPLICABILITY-001","PTO-B-IOT-STREAM-001"],"kind":"execution","summary":"Decoded integer TDIVS and TREMS suppress zero-divisor legality when every ExecutionMask coordinate is inactive","pass_condition":"a structurally complete CUBE bundle with an all-inactive PredicateCell mask accepts an omitted zero scalar without reading an operand, while activating one coordinate restores zero-divisor rejection before destination allocation","related_sources":["asl/tile/model/execution/execution-mask-state.asl","asl/tile/model/legality/operand-schema.asl"]}
+// PTO-TEST: {"id":"PTO-AVS-BLOCK-TILE-SCALAR-INACTIVE-ZERO-DIVISOR-DECODED-002","source":"asl/block/model/dispatch/tile-scalar-schema.asl","requirements":["PTO-INST-TILE-TDIVS","PTO-INST-TILE-TREMS","PTO-TILE-MODEL-EXECUTION-MASK-APPLICABILITY-001","PTO-B-IOT-STREAM-001"],"kind":"execution","summary":"Decoded integer TDIVS and TREMS suppress zero-divisor legality when every ExecutionMask coordinate is inactive","pass_condition":"the decoded schema and prepared-value legality both accept an omitted zero scalar with an all-inactive PredicateCell mask and reject it when one coordinate is active","related_sources":["asl/tile/model/execution/execution-mask-state.asl","asl/tile/model/legality/destination-value.asl"]}
 pure func InactiveScalarStart(selector: bits(10)) => bits(64)
 begin
     var instruction = Zeros{64} + 0x00019181;
@@ -62,6 +62,13 @@ begin
     let captured = CaptureSelectedBundleExecutionMask(operation);
     assert resolved && marked && captured;
     assert SelectedBundleClosedTileScalarBinarySchemaLegal(operation) != active;
+    let target = TileOutputValueTarget {
+        destination = 10,
+        value = _Tiles[[10]]
+    };
+    assert TileOperandsLegal_ExecuteTileScalarToValue(
+        TileScalarBinaryOperation(operation), target, 10, Zeros{PTO_XLEN})
+        != active;
     assert !_BundleTileBindings[[0]].destination_allocated_by_bundle;
 end;
 

@@ -1,4 +1,4 @@
-// PTO-TEST: {"id":"PTO-AVS-TILE-TADDS-TYPES-001","source":"asl/tile/tile-scalar-and-immediate/arithmetic/TADDS.asl","requirements":["PTO-INST-TILE-TADDS"],"kind":"boundary","summary":"TADDS accepts its sixteen numeric element types and rejects non-profile carriers","pass_condition":"FP32 and U8 operands pass while HiF8 operands reject before destination effects","related_sources":["asl/tile/model/legality/operand-schema.asl"]}
+// PTO-TEST: {"id":"PTO-AVS-TILE-TADDS-TYPES-001","source":"asl/tile/tile-scalar-and-immediate/arithmetic/TADDS.asl","requirements":["PTO-INST-TILE-TADDS"],"kind":"boundary","summary":"TADDS accepts its twelve numeric element types and rejects non-profile carriers","pass_condition":"FP32 and U8 operands pass while HiF8 operands reject before destination effects","related_sources":["asl/tile/model/legality/operand-schema.asl"]}
 func ConfigureTADDSOperands(data_type: TileDataType)
 begin
     ConfigureTile(

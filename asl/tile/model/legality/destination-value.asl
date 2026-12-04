@@ -112,7 +112,7 @@ begin
        destination.value.data_type != operation_type ||
        !TileCarrierWidthCompatible(source_tile.data_type, operation_type) ||
        !TileElementwiseLayoutSupported(source_tile.layout) ||
-       !TileBinaryDataTypeSupported(op, operation_type) ||
+       !TileScalarBinaryDataTypeSupported(op, operation_type) ||
        !TileOutputValueSourceContentsDefined(destination, source) then
         return FALSE;
     end;
@@ -128,7 +128,7 @@ begin
     if (op == TileBinary_DIV || op == TileBinary_REM) &&
        TileDataTypeIsInteger(operation_type) then
         return !IsZero(TileIntegerOperandValue(normalized_scalar,
-                   operation_type)) || BundleExecutionMaskHasActiveCoordinate();
+                   operation_type)) || !BundleExecutionMaskHasActiveCoordinate();
     end;
     return TRUE;
 end;

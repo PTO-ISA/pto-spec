@@ -56,7 +56,7 @@ This page is a generated reference view of the normative ASL unit.
 
 设计要点：特权先于操作数有效性检查，且只有在未引发故障时才记录最后的运算和操作数。因此被拒绝的维护运算不改变原有记录。
 
-`ArchitectureEnterRequest` 把请求类型 0 和 1 视为别名。它先验证保存的陷阱上下文并完成指令束，然后才恢复上下文。若某项检查失败，它保留已保存的上下文。
+`ArchitectureEnterRequest` 把请求类型 0 和 1 视为别名。它先验证保存的陷阱上下文并完成指令束，然后才恢复上下文。若恢复失败且故障进入使用同一权限环并且此前有有效帧，它恢复该帧及其保存的寄存器映像，同时保留新故障的诊断信息和处理程序 PC。若此前没有帧或故障跨环进入，则按通常的故障进入处理。
 
 <!-- PTO-READER-BLOCK: scalar-model-sys-semantics-boundaries role=boundaries -->
 ## 架构边界
@@ -95,7 +95,7 @@ This page is a generated reference view of the normative ASL unit.
 
 <!-- GENERATED-ASL-BEGIN: unit source=asl/scalar/model/sys/semantics.asl -->
 ```asl
-// PTO-UNIT: {"id":"PTO-SCALAR-MODEL-SYS-SEMANTICS","surface":"scalar","classification":["model","sys","semantics"],"depends_on":["PTO-ARCH-SYSTEM-REGISTERS-ADDRESSING","PTO-ARCH-PROGRAMMING-MODEL-EXECUTION-CONTEXT","PTO-ARCH-STATE-CORE-SYNCHRONIZATION","PTO-ARCH-STATE-MESSAGE-BUFFER-STATE","PTO-BLOCK-MODEL-STATE-BARG","PTO-SCALAR-MODEL-AMO-SEMANTICS"]}
+// PTO-UNIT: {"id":"PTO-SCALAR-MODEL-SYS-SEMANTICS","surface":"scalar","classification":["model","sys","semantics"],"depends_on":["PTO-ARCH-SYSTEM-REGISTERS-ADDRESSING","PTO-ARCH-PROGRAMMING-MODEL-EXECUTION-CONTEXT","PTO-ARCH-STATE-CORE-SYNCHRONIZATION","PTO-ARCH-STATE-MESSAGE-BUFFER-STATE","PTO-ARCH-STATE-TRAP-CONTEXT","PTO-BLOCK-MODEL-STATE-BARG","PTO-SCALAR-MODEL-AMO-SEMANTICS"]}
 // PTO-REQ-SCALAR-SYS-001, PTO-REQ-MEMORY-RC-001: PTO base SSR access,
 // architectural time, and data/instruction fences.
 
@@ -356,21 +356,23 @@ begin
     end;
     let target = CurrentACR();
     let recovery_context = _TrapContexts[[target]];
+    let recovery_registers = ReadTrapContextRegisterImage(target);
     if !TrapContextRecoverable(target) then
         SetFault(Fault_ExecutionStateCheck, ReadPC());
-        if recovery_context.valid then
-            _TrapContexts[[target]] = recovery_context;
-        end;
+    elsif CompleteBundleAt(_BundleSequentialPC) then
+        let recovered = RecoverTrapContext(target);
+        assert recovered;
+        _ArchitectureRequestEpoch = _ArchitectureRequestEpoch + 1;
+        _ControlRequestOperand[3:0] = request_type;
         return;
     end;
-    if !CompleteBundleAt(_BundleSequentialPC) then
+    // If fault entry used the recovery ring, retain its previous image and
+    // leave the new fault diagnostics and vector entry in effect.
+    if recovery_context.valid && _LastFault != Fault_None &&
+       CurrentACR() == target then
         _TrapContexts[[target]] = recovery_context;
-        return;
+        WriteTrapContextRegisterImage(target, recovery_registers);
     end;
-    let recovered = RecoverTrapContext(target);
-    assert recovered;
-    _ArchitectureRequestEpoch = _ArchitectureRequestEpoch + 1;
-    _ControlRequestOperand[3:0] = request_type;
 end;
 
 readonly func IsSystemBlockScalarOperation(operation: ScalarOperation)

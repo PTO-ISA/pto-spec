@@ -48,12 +48,12 @@ Design point: the NDF clause `PTO-BLOCK-MODEL-DISPATCH-TGPR2T-SCHEMA-001` pairs 
 
 Design point: the NDF clause `PTO-BLOCK-MODEL-DISPATCH-TGPR2T-BOUNDARY-001` says the result is an ordinary numeric U8 CUBE Tile. It is not a PredicateCell and not an implicit mask for `TSEL` or `TSELS`. That is why the data type is fixed to `U8` and why whole-tile checks belong to this schema, before the handler runs and the result is published.
 
-The command stream is checked earlier, as commands arrive. After the first `B.IOR` of a `TGPR2T` bundle, the next command must be the second `B.IOR` or a zero-participation `B.IOT`, unless zero participation was already seen; otherwise `Fault_BundleControl` is raised. A non-zero-participation `B.IOT` before both records are present also raises `Fault_BundleControl`.
+The command stream is checked earlier, as commands arrive. After the first `B.IOR` of a `TGPR2T` bundle, the next command must be the second `B.IOR` or a zero-participation `B.IOT`, unless zero participation was already seen; otherwise `Fault_BundleControl` is raised. The participating `B.IOT` checks that both records are present and adjacent. The fault is raised there if a zero-mask `B.IOT` separated them. With zero participation and no effective Local or Shared bindings, `BSTOP` can complete the block without allocating a destination, even when a zero-mask `B.IOT` separated the two records.
 
 <!-- PTO-READER-BLOCK: block-model-dispatch-tgpr2t-schema-boundaries role=boundaries -->
 ## Architectural boundaries
 
-This unit returns a boolean and raises no fault itself. The command-time stream and placement rules belong to the scalar-schema and commands owners. The mapping of the four selectors into operands belongs to the Tile instruction operands owner. The bit packing of GPR values into the Tile belongs to the Tile predicate-carrier execution owner.
+This unit returns boolean results for the closed schema and the decoded command checks. The [command dispatcher](commands.md) raises the corresponding command fault, and the [scalar schema](scalar-schema.md) handles individual B.IOR record placement. The mapping of the four selectors into operands belongs to the Tile instruction operands owner. The bit packing of GPR values into the Tile belongs to the Tile predicate-carrier execution owner.
 
 <!-- PTO-READER-BLOCK: block-model-dispatch-tgpr2t-schema-example role=example-usage -->
 ## Non-normative reading example
@@ -78,9 +78,11 @@ A bundle selects `TGPR2T` with data type `U8`. It sets dimension 0 to 4 and dime
 // PTO-UNIT: {"id":"PTO-BLOCK-MODEL-DISPATCH-TGPR2T-SCHEMA","surface":"block","classification":["model","dispatch","tgpr2t-schema"],"depends_on":["PTO-BLOCK-MODEL-DISPATCH-SCALAR-SCHEMA","PTO-TILE-MODEL-EXECUTION-PREDICATE-CARRIERS"]}
 // NDF-BEGIN: PTO-BLOCK-MODEL-DISPATCH-TGPR2T-SCHEMA-001
 // ndf: kind=contract level=L1 layer=block status=accepted
-// TGPR2T MUST consume exactly two contiguous source-only B.IOR records (3+1),
-// one terminating destination B.IOT, and one exact shape pair: LB1/LB0 is
-// 32/4 for CUBE_M32 or 16/8 for CUBE_M16. LB2 MUST have its default value one.
+// Participating TGPR2T MUST consume exactly two contiguous source-only B.IOR
+// records (3+1), one terminating destination B.IOT, and one exact shape pair.
+// A zero-mask B.IOT MAY retire between the two B.IOR records. If the records
+// are separated, a participating B.IOT MUST reject before binding. LB1/LB0
+// is 32/4 for CUBE_M32 or 16/8 for CUBE_M16. LB2 MUST have its default value one.
 // Wrong-split, surplus, or destination-bearing forms reject before allocation,
 // source reads, or publication.
 // NDF-END: PTO-BLOCK-MODEL-DISPATCH-TGPR2T-SCHEMA-001
@@ -117,6 +119,30 @@ begin
            BundleOperationGPRBindingValuesLegal(operation) &&
            TileTGPR2TRModeLegal(_BundleDataAttributes.rounding_mode) &&
            TileTGPR2TPadLegal();
+end;
+
+readonly func DecodedBundleCommandKeepsTGPR2TStreamLegal(
+    instruction: bits(64), form: integer {0..PTO_COMMAND_FORM_COUNT-1})
+    => boolean
+begin
+    let handler = CommandHandlerOfForm(form);
+    let zero_participation = handler == CommandHandler_BindBundleTileIO &&
+        PEMaskOfPEMode(DecodeCommandOperandRaw(
+            instruction, form, CommandField_PEMode)[2:0]) == Zeros{4};
+    return _BundleZeroParticipationSeen ||
+           !BundleTGPR2TSelected() ||
+           !_BundleScalarBindings[[0]].valid ||
+           _BundleScalarBindings[[1]].valid ||
+           handler == CommandHandler_BindBundleScalarIO ||
+           zero_participation;
+end;
+
+readonly func BundleTGPR2TScalarBindingsReadyForDestination() => boolean
+begin
+    return _BundleScalarBindings[[0]].valid &&
+           _BundleScalarBindings[[1]].valid &&
+           BundleScalarBindingImmediatelyFollowsFirst(
+               _BundleScalarBindings[[1]].command_pc);
 end;
 ```
 <!-- GENERATED-ASL-END: unit -->

@@ -1634,66 +1634,105 @@ def _scalar_sys_acre_fault_body(unit: AslUnit, purpose: str) -> list[str]:
     """Render validation and commit failures without recovery-context loss."""
 
     instruction, length = _scalar_sys_witness(unit, {"RRA_Type": 0})
-    if purpose == "missing":
-        lines = _scalar_sys_setup()
-        expected_fault = "Fault_ExecutionStateCheck"
-        expected_address = 0x180
-        assertions = [
-            "    assert _TrapContexts[[0]].valid;",
-            "    assert _TrapContexts[[0]].tpc == Zeros{PTO_XLEN} + 0x180;",
-        ]
-    elif purpose == "context":
-        lines = _scalar_sys_setup()
+    source_ring = 2 if purpose == "cross-ring" else 0
+    trap_ring = 1 if purpose == "cross-ring" else 0
+    has_saved_context = purpose != "missing"
+    commit_failure = purpose in {"commit", "cross-ring"}
+    continuation = 0x181 if commit_failure else 0x180
+    expected_fault = "Fault_InstructionPC" if commit_failure else "Fault_ExecutionStateCheck"
+    expected_trap_number = 32 if commit_failure else 0
+    expected_address = 0x181 if commit_failure else 0x180
+    lines = [
+        "    ResetProfileState();",
+        f"    SetCurrentACR({source_ring});",
+    ]
+    if has_saved_context:
         lines += [
-            "    _TrapContexts[[0]].valid = TRUE;",
-            "    _TrapContexts[[0]].source_acr = 0;",
-            "    _TrapContexts[[0]].tpc = Zeros{PTO_XLEN} + 0x241;",
-            "    _TrapContexts[[0]].bpc = Zeros{PTO_XLEN} + 0x220;",
-        ]
-        expected_fault = "Fault_ExecutionStateCheck"
-        expected_address = 0x180
-        assertions = [
-            "    assert _TrapContexts[[0]].valid;",
-            "    assert _TrapContexts[[0]].tpc == Zeros{PTO_XLEN} + 0x241;",
-            "    assert _TrapContexts[[0]].bpc == Zeros{PTO_XLEN} + 0x220;",
-        ]
-    elif purpose == "commit":
-        lines = [
-            "    ResetProfileState();",
-            "    SetCurrentACR(0);",
             "    WriteTPC(Zeros{PTO_XLEN} + 0x240);",
             "    WriteBPC(Zeros{PTO_XLEN} + 0x220);",
-            "    SaveTrapContext(0, 0);",
-            "    ClearFault();",
-            "    WriteTPC(Zeros{PTO_XLEN} + 0x100);",
-            "    BeginBundle(BundleKind_System, BundleTransfer_Fallthrough,",
-            "        Zeros{PTO_XLEN}, Zeros{PTO_XLEN} + 0x181,",
-            "        Zeros{PTO_XLEN}, FALSE);",
-            "    EnterBundleBody();",
+            "    _TQueueValid[[0]] = TRUE;",
+            "    _UQueueValid[[0]] = TRUE;",
+            f"    SaveTrapContext({source_ring}, {source_ring});",
+            f"    WriteContextRegister({source_ring}, 0x0f00, Zeros{{PTO_XLEN}} + {0x100 + source_ring});",
+            f"    WriteContextRegister({source_ring}, 0x0f41, Zeros{{PTO_XLEN}} + 0x320);",
+            "    for index = 0x0f44 to 0x0f4e do",
+            f"        WriteContextRegister({source_ring}, index, Zeros{{PTO_XLEN}} + index);",
+            "    end;",
         ]
-        expected_fault = "Fault_InstructionPC"
-        expected_address = 0x181
-        assertions = [
-            "    assert _TrapContexts[[0]].valid;",
-            "    assert _TrapContexts[[0]].tpc == Zeros{PTO_XLEN} + 0x240;",
-            "    assert _TrapContexts[[0]].bpc == Zeros{PTO_XLEN} + 0x220;",
+        if purpose == "context":
+            lines += [
+                f"    WriteContextRegister({source_ring}, 0x0f43, Zeros{{PTO_XLEN}} + 0x241);",
+            ]
+        lines += [
+            f"    let recoverable = TrapContextRecoverable({source_ring});",
+            f"    assert recoverable == {'FALSE' if purpose == 'context' else 'TRUE'};",
+            f"    let ecstate = ReadContextRegister({source_ring}, 0x0f00);",
+            "    var saved_bank: array [[15]] of Word;",
+            "    for offset = 0 to 14 do",
+            f"        saved_bank[[offset]] = ReadContextRegister({source_ring}, 0x0f40 + offset);",
+            "    end;",
         ]
-    else:
-        raise ValueError(f"unsupported ACRE fault purpose: {purpose}")
-
     lines += [
+        "    WriteTPC(Zeros{PTO_XLEN} + 0x100);",
+        "    BeginBundle(BundleKind_System, BundleTransfer_Fallthrough,",
+        f"        Zeros{{PTO_XLEN}}, Zeros{{PTO_XLEN}} + 0x{continuation:x},",
+        "        Zeros{PTO_XLEN}, FALSE);",
+        "    EnterBundleBody();",
+        "    WriteTPC(Zeros{PTO_XLEN} + 0x180);",
         "    _ArchitectureRequestEpoch = 7;",
         "    _ControlRequestOperand = Zeros{PTO_XLEN} + 0x555;",
         f"    let status = ExecuteScalarInstruction({bit_literal(instruction, 48)}, {length});",
         "    assert status == ScalarExecution_Rejected;",
         f"    assert _LastFault == {expected_fault};",
         f"    assert _FaultAddress == Zeros{{PTO_XLEN}} + 0x{expected_address:x};",
+        f"    assert _ACRTrapArgumentValid[[{trap_ring}]];",
+        f"    assert _ACRTrapNumber[[{trap_ring}]] == Zeros{{6}} + {expected_trap_number};",
+        f"    assert _ACRTrapArgument0[[{trap_ring}]] == _FaultAddress;",
+        f"    assert CurrentACR() == {trap_ring};",
+        f"    assert ReadTPC() == TrapVectorEntry({trap_ring}, _FaultAddress);",
         "    assert _BundleActive;",
         "    assert _BundleBodyActive;",
         "    assert _ArchitectureRequestEpoch == 7;",
         "    assert _ControlRequestOperand == Zeros{PTO_XLEN} + 0x555;",
-        *assertions,
     ]
+    if has_saved_context:
+        lines += [
+            f"    assert _TrapContexts[[{source_ring}]].valid;",
+            f"    assert _TrapContexts[[{source_ring}]].tpc == Zeros{{PTO_XLEN}} + 0x240;",
+            f"    assert _TrapContexts[[{source_ring}]].bpc == Zeros{{PTO_XLEN}} + 0x220;",
+            f"    assert ReadContextRegister({source_ring}, 0x0f43) == saved_bank[[3]];",
+            f"    assert ReadContextRegister({source_ring}, 0x0f00) == ecstate;",
+            "    for offset = 0 to 14 do",
+            f"        assert ReadContextRegister({source_ring}, 0x0f40 + offset) == saved_bank[[offset]];",
+            "    end;",
+            f"    let still_recoverable = TrapContextRecoverable({source_ring});",
+            f"    assert still_recoverable == {'FALSE' if purpose == 'context' else 'TRUE'};",
+        ]
+    if not has_saved_context or source_ring != trap_ring:
+        lines += [
+            f"    assert _TrapContexts[[{trap_ring}]].valid;",
+            f"    assert _TrapContexts[[{trap_ring}]].source_acr == {source_ring};",
+            f"    assert _TrapContexts[[{trap_ring}]].tpc == Zeros{{PTO_XLEN}} + 0x180;",
+            f"    assert ReadContextRegister({trap_ring}, 0x0f43) == Zeros{{PTO_XLEN}} + 0x180;",
+        ]
+    if purpose == "commit":
+        lines += [
+            "    _BundleSequentialPC = Zeros{PTO_XLEN} + 0x182;",
+            f"    let retried = ExecuteScalarInstruction({bit_literal(instruction, 48)}, {length});",
+            "    assert retried == ScalarExecution_Executed;",
+            "    assert _LastFault == Fault_None;",
+            "    assert ReadTPC() == Zeros{PTO_XLEN} + 0x240;",
+            "    assert ReadBPC() == Zeros{PTO_XLEN} + 0x320;",
+            "    assert _SystemRegisters.core_state == ecstate;",
+            "    assert _ReturnAddress == Zeros{PTO_XLEN} + 0x0f44;",
+            "    assert _TQueueValid[[0]] && _TQueue[[0]] == Zeros{PTO_XLEN} + 0x0f45;",
+            "    assert _UQueueValid[[0]] && _UQueue[[0]] == Zeros{PTO_XLEN} + 0x0f49;",
+            "    assert !_BundleActive && !_BundleBodyActive;",
+            "    assert !_TrapContexts[[0]].valid;",
+            "    assert ReadContextRegister(0, 0x0f40)[4] == '0';",
+            "    assert _ArchitectureRequestEpoch == 8;",
+            "    assert _ControlRequestOperand == Zeros{PTO_XLEN} + 0x550;",
+        ]
     return lines
 
 
@@ -2006,6 +2045,7 @@ def render_scalar_sys_avs(unit: AslUnit) -> list[tuple[Path, str]]:
             ("MISSING", "missing"),
             ("CONTEXT", "context"),
             ("COMMIT", "commit"),
+            ("CROSS-RING", "cross-ring"),
         ):
             points.append(
                 (

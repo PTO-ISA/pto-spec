@@ -280,15 +280,18 @@ readonly func MaterializeSharedTileForReadSchemaAtCapacity(
     data_type: TileDataType, layout: TileLayout,
     capacity_bytes: integer {0..262144}) => TileInfo
 begin
-    let zero_packed_tile_elements = ZeroPackedTileDefinedElements();
     assert SharedTileReadSchemaLegalAtCapacity(shared_tile_id, valid_rows,
         valid_columns, columns, data_type, layout, capacity_bytes);
-    var tile = SharedTileRecord(shared_tile_id).tile;
+    let shared = SharedTileRecord(shared_tile_id);
+    let zero_packed_tile_elements = ZeroPackedTileDefinedElements();
+    var tile = shared.tile;
     tile.allocated = TRUE;
-    tile.contents_defined = FALSE;
-    tile.defined_elements = Zeros{PTO_MODEL_TILE_ELEMENTS};
-    tile.defined_valid_elements = 0;
-    tile.packed_defined_elements = zero_packed_tile_elements;
+    if !shared.descriptor_valid then
+        tile.contents_defined = FALSE;
+        tile.defined_elements = Zeros{PTO_MODEL_TILE_ELEMENTS};
+        tile.defined_valid_elements = 0;
+        tile.packed_defined_elements = zero_packed_tile_elements;
+    end;
     tile.capacity_bytes = capacity_bytes;
     tile.rows = DerivedTileRows(capacity_bytes, columns, data_type);
     tile.columns = columns;
@@ -301,6 +304,7 @@ begin
     tile.cube_n_repeat = 0;
     tile.cube_cell_count = 0;
     tile.cube_storage_bytes = 0;
+    if shared.descriptor_valid then return tile; end;
     return MaterializeSharedTileReadValues(shared_tile_id, tile);
 end;
 

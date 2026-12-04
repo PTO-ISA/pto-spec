@@ -2,12 +2,14 @@
 // PTO-REVIEW: {"review_method":"formal-definition-read","outcome":"FORMAL-COMPLETE","reviewed_fields":["assembly","encoding","defaults","operation","state","memory","ordering","faults","reserved"]}
 // NDF-BEGIN: PTO-BSTART-MGATHER-CAS-SCHEMA-001
 // ndf: kind=contract level=L1 layer=block status=accepted
-// A participating BSTART.MGATHER.CAS block MUST contain explicit B.IOR, LB0,
-// one non-terminating Local B.IOT carrying IndexTile and ExpectedTile, and one
-// terminating Local B.IOT carrying ReplacementTile and destination. Omitted
-// LB1, LB2, and B.DATR MUST use the MGATHER.CAS defaults.
-// B.IOR RegSrc0 MUST supply the GM base; RegSrc1, RegSrc2, and RegDst MUST
-// encode zero.
+// A participating block MUST bind the explicit GM base B.IOR and follow
+// the optional range and GPR ExecutionMask schema in
+// PTO-INDEXED-TLSU-RANGE-BINDING-001. Dimensions MUST use effective values
+// under PTO-BUNDLE-DIMENSION-DEFAULT-001.
+// Its Local B.IOTs bind IndexTile with ExpectedTile, then ReplacementTile
+// with the destination.
+// The applicable PredicateCell ExecutionMask occupies the second source of
+// the terminating replacement/destination B.IOT.
 // NDF-END: PTO-BSTART-MGATHER-CAS-SCHEMA-001
 readonly func BSTARTMGATHERCASEncodingMatches(operation: CommandOperation) => boolean
 begin

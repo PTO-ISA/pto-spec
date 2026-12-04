@@ -14,14 +14,17 @@
 // completed before that fault in a partial Local destination or Shared
 // generation. A partial result MUST NOT be advertised as complete or
 // whole-parent-ready; multi-PE Shared producers MUST use B.ASSEMBLE with
-// explicit ranges.
+// explicit ranges. Ordinary Shared TLOAD with omitted LB2 MUST use ValidCol
+// as its physical Col and derive the omitted GM row stride from that Col.
 // NDF-END: PTO-BSTART-TLOAD-MEMORY-001
 // NDF-BEGIN: PTO-BSTART-TLOAD-CUBE-001
 // ndf: kind=contract level=L1 layer=block status=accepted
 // An explicit ND2M32, ND2M16, or ND2N8 B.DATR MUST select Local CUBE
 // conversion, MUST use the explicit BSTART DataType as the transfer type,
 // MUST require DTYPE_NONE in B.DATR.DataType, MUST interpret
-// LB1 as valid rows and LB0 as valid columns, and MUST reject LB2 or B.IOS.
+// effective LB1/LB0 as valid rows/columns, and MUST reject B.IOS. Normal
+// transport MUST require positive effective LB0/LB1 and effective LB2=1
+// under PTO-BUNDLE-DIMENSION-DEFAULT-001.
 // NDF-END: PTO-BSTART-TLOAD-CUBE-001
 readonly func BSTARTTLOADEncodingMatches(operation: CommandOperation) => boolean
 begin

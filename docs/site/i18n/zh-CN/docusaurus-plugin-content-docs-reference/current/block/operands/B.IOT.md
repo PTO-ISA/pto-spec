@@ -28,7 +28,7 @@ The current instruction contract is owned by the ASL source linked above.
 
 参与的 `B.IOT` 必须出现在活动块的头部，位于块启动之后、第一条主体指令之前。记录按编码顺序保存。`L = 1` 的记录关闭序列，之后参与的 `B.IOT` 会引发 `Fault_BundleControl`。
 
-处理程序先检查 SizeCode 编码，然后检查零参与，然后检查放置，然后检查 PE 掩码，最后追加记录。TGPR2T 块还要求在任何参与的 `B.IOT` 之前已有它的两条 `B.IOR` 记录。每个编码源都保存为相对选择器；下一条非修饰符头部命令会关闭随后 `B.SUBVIEW` 或 `B.ASSEMBLE` 可修饰的范围组。
+处理程序先检查 SizeCode 编码，遇到零参与时进入相应分支。对于 TGPR2T 的参与绑定，处理程序先检查两条 `B.IOR` 是否已绑定且紧邻，再检查块是否处于活动头部以及序列是否仍然开放，随后检查 PE 掩码和四条有效记录的上限，最后追加记录。每个编码源都保存为相对选择器；下一条非修饰符头部命令会关闭随后 `B.SUBVIEW` 或 `B.ASSEMBLE` 可修饰的范围组。
 
 设计要点：源在之后解析，而不是由 `B.IOT` 解析。`ResolveBundleRelativeTileSources` 在阶段 2 准备期间、分配任何目标之前，把每个选择器映射到物理 Tile。因此即使同一块中较早的绑定在同一手中有目标，所有源命名的仍是操作之前相对队列中的 Tile。
 
@@ -49,14 +49,14 @@ The current instruction contract is owned by the ASL source linked above.
 
 操作成功后，新分配目标发布为所属 hand 的最新代次；相对源身份仍可寻址。载荷生命周期另行管理：`.reuse` 保留普通源数据，裸源拼写请求最后使用。回收只作用于当前执行且被选中的 PE bank；后续引用仍解析到同一代次，因此可诊断已消费载荷，而不会悄然选择另一个 Tile。
 
-设计要点：只要 SizeCode 编码有效，`PEMode = 000` 就是严格无操作。在头部内，它记录零参与并打开零模式范围组；随后跳过放置、流、模式、分配与描述符检查，并推进 `TPC`。不会追加记录。
+[命令分派](../model/dispatch/commands.md)在处理程序运行前检查命令流位置。若 TIMG2COL 正在等待第二条 `B.IOR`，即使 `B.IOT` 的掩码为零，分派也会以 `Fault_BundleControl` 拒绝。通过前置检查和 SizeCode 校验后，`PEMode = 000` 跳过其余放置、模式、分配与描述符检查。在头部内，此分支记录零参与并打开零模式范围组。它推进 `TPC`，且不追加绑定。
 
 <!-- PTO-READER-BLOCK: block-b-iot-constraints role=constraints -->
 ## 合法性与故障边界
 
 - 仅源形式的 `SizeCode` 非零，或目标形式的 `SizeCode` 为 0 或 11 至 15 时，引发 `Fault_IllegalInstruction`。
 - 参与的 `B.IOT` 位于活动头部之外，或出现在序列关闭之后，引发 `Fault_BundleControl`。
-- 掩码与同一块中较早 Tile 绑定不同时引发 `Fault_TileLegality`。Tile 绑定表容纳 16 条记录；向已满的表追加也引发 `Fault_TileLegality`。
+- 掩码与同一块中较早 Tile 绑定不同时引发 `Fault_TileLegality`。在尚未关闭的序列中尝试追加第五条有效记录也会引发 `Fault_TileLegality`。
 - 相对源未指向存活的已分配 Tile 时，在阶段 2 准备期间、源读取、分配或操作效果之前引发 `Fault_TileLegality`。
 
 操作模式决定它接受多少条记录以及各记录承担的角色。不匹配时，在提交时、任何目标效果之前引发该操作的合法性故障。
@@ -316,7 +316,8 @@ Header command after BSTART and before the first body instruction. One or more e
         return TRUE;
     end;
 
-    if BundleTGPR2TSelected() && !BundleTGPR2TScalarBindingsComplete() then
+    if BundleTGPR2TSelected() &&
+       !BundleTGPR2TScalarBindingsReadyForDestination() then
         SetFault(Fault_BundleControl, ReadTPC());
         return FALSE;
     end;
@@ -324,7 +325,8 @@ Header command after BSTART and before the first body instruction. One or more e
         SetFault(Fault_BundleControl, ReadTPC());
         return FALSE;
     end;
-    if !BundleTileMaskCanAppend(mask) || (has_dst && size == 0) then
+    if !BundleTileMaskCanAppend(mask) || (has_dst && size == 0) ||
+       BundleTileBindingCount() >= 4 then
         SetFault(Fault_TileLegality, ReadTPC());
         return FALSE;
     end;

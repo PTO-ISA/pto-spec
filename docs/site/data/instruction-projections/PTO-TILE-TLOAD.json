@@ -2,7 +2,7 @@
   "schema": "pto.site-instruction-projection.v1",
   "unitId": "PTO-TILE-TLOAD",
   "ownerSource": "asl/tile/memory-and-data-movement/regular/TLOAD.asl",
-  "ownerSourceSha256": "7895d212ece9253a19ef3efc70307a9d17f44f8174869edfa47e3c5fd279ba02",
+  "ownerSourceSha256": "f0d4829a4b313b6c9890876ff050add23729fbe9e985f88564925e629776767d",
   "composition": {
     "owner": "PTO-TILE-TLOAD",
     "variants": [
@@ -250,16 +250,14 @@
           "zh-CN": "载入二维普通 GM 范围，并转换为持久的 Local CUBE 存储。"
         },
         "canonicalCommandCount": {
-          "en": "6-command minimum; 7-command complete form",
-          "zh-CN": "最短 6 条命令；完整形态 7 条命令"
+          "en": "4-command minimum; 8-command complete form",
+          "zh-CN": "最短 4 条命令；完整形态 8 条命令"
         },
-        "canonicalMinCommands": 6,
-        "canonicalMaxCommands": 7,
+        "canonicalMinCommands": 4,
+        "canonicalMaxCommands": 8,
         "minimumSequence": [
           "BSTART.TLOAD FP16",
           "B.DATR {ND2N8, DTYPE_NONE, Max, EQ, Default, 0, 0}",
-          "B.DIM a1, 0, ->LB0",
-          "B.DIM a2, 0, ->LB1",
           "B.IOT mask=1111, <last>, ->N<3>",
           "BSTOP"
         ],
@@ -268,6 +266,7 @@
           "B.DATR {ND2N8, DTYPE_NONE, Max, EQ, Default, 0, 0}",
           "B.DIM a1, 0, ->LB0",
           "B.DIM a2, 0, ->LB1",
+          "B.DIM zero, 1, ->LB2",
           "B.IOR a0, a3",
           "B.IOT mask=1111, <last>, ->N<3>",
           "BSTOP"
@@ -278,8 +277,8 @@
             "zh-CN": "CUBE 形态条件必选 B.DATR，并必须用 DTYPE_NONE 选择 ND2M32、ND2M16 或 ND2N8。"
           },
           {
-            "en": "Exactly two B.DIM commands write LB0 and LB1; LB2 is mutually exclusive with CUBE geometry and is forbidden.",
-            "zh-CN": "恰好两条 B.DIM 写 LB0 与 LB1；LB2 与 CUBE 几何互斥，禁止出现。"
+            "en": "LB0 and LB1 have positive effective values; LB2 has effective value one, whether omitted or explicitly set.",
+            "zh-CN": "LB0 与 LB1 的有效值为正；LB2 无论省略还是显式设置，其有效值均为一。"
           },
           {
             "en": "PadValueOrByteId fills only physical CUBE CELL tail positions after all valid GM reads succeed; it is not directional padding.",
@@ -301,8 +300,8 @@
               {
                 "name": "DataType",
                 "meaning": {
-                  "en": "Concrete b32, b16, b8, or b4 type supported by the selected CUBE mapping.",
-                  "zh-CN": "所选 CUBE 映射支持的具体 b32、b16、b8 或 b4 类型。"
+                  "en": "Concrete type supported by the selected CUBE mapping.",
+                  "zh-CN": "所选 CUBE 映射支持的具体类型。"
                 }
               }
             ]
@@ -343,34 +342,34 @@
           },
           {
             "mnemonic": "B.DIM",
-            "minOccurrences": 2,
-            "maxOccurrences": 2,
+            "minOccurrences": 0,
+            "maxOccurrences": 3,
             "repeatable": true,
-            "requirement": "conditional",
+            "requirement": "optional",
             "role": {
-              "en": "Conditionally required CUBE valid-shape inputs; write LB0 and LB1 exactly once.",
-              "zh-CN": "CUBE 形态条件必选的有效形状输入；LB0 与 LB1 各写一次。"
+              "en": "Optionally bind CUBE dimensions; omitted fields use their effective defaults.",
+              "zh-CN": "可选绑定 CUBE 维度；省略字段使用其有效默认值。"
             },
             "parameters": [
               {
                 "name": "LB0 / ValidCol",
                 "meaning": {
-                  "en": "Explicit nonzero valid columns.",
-                  "zh-CN": "显式非零有效列数。"
+                  "en": "Positive effective valid columns.",
+                  "zh-CN": "正数的有效列数。"
                 }
               },
               {
                 "name": "LB1 / ValidRow",
                 "meaning": {
-                  "en": "Explicit nonzero valid rows.",
-                  "zh-CN": "显式非零有效行数。"
+                  "en": "Positive effective valid rows.",
+                  "zh-CN": "正数的有效行数。"
                 }
               },
               {
                 "name": "LB2 / Col",
                 "meaning": {
-                  "en": "Forbidden; Layout, DataType, and the valid shape derive CELL geometry.",
-                  "zh-CN": "禁止；CELL 几何由 Layout、DataType 与有效形状推导。"
+                  "en": "Effective value one; geometry is derived from layout, data type, and valid shape.",
+                  "zh-CN": "有效值为一；几何由 layout、数据类型与有效形状推导。"
                 }
               }
             ]
@@ -488,16 +487,13 @@
           "zh-CN": "由一个参与 issuer 把完整二维逻辑 parent 载入一个绝对编号的 Core-private Shared 寄存器。"
         },
         "canonicalCommandCount": {
-          "en": "6-command minimum; 8-command complete form",
-          "zh-CN": "最短 6 条命令；完整形态 8 条命令"
+          "en": "3-command minimum; 8-command complete form",
+          "zh-CN": "最短 3 条命令；完整形态 8 条命令"
         },
-        "canonicalMinCommands": 6,
+        "canonicalMinCommands": 3,
         "canonicalMaxCommands": 8,
         "minimumSequence": [
           "BSTART.TLOAD FP16",
-          "B.DIM zero, 32, ->LB0",
-          "B.DIM zero, 4, ->LB1",
-          "B.DIM zero, 32, ->LB2",
           "B.IOS mask=0001, ->S7<1>",
           "BSTOP"
         ],
@@ -517,12 +513,16 @@
             "zh-CN": "B.IOS 是唯一 Shared 目标，并与 B.IOT 互斥。"
           },
           {
-            "en": "All three B.DIM commands are required: LB0 ValidCol, LB1 ValidRow, and LB2 physical Col.",
-            "zh-CN": "三条 B.DIM 都必选：LB0 ValidCol、LB1 ValidRow 与 LB2 物理 Col。"
+            "en": "B.DIM may bind any subset of the three dimensions. Omitted LB0/ValidCol and LB1/ValidRow use one; omitted LB2/Col uses the effective ValidCol.",
+            "zh-CN": "B.DIM 可绑定三个维度中的任意子集。省略 LB0/ValidCol 与 LB1/ValidRow 时取一；省略 LB2/Col 时取有效 ValidCol。"
           },
           {
             "en": "Shared TLOAD is ordinary layout only; B.DATR is optional but every padding field must remain zero.",
             "zh-CN": "Shared TLOAD 仅支持普通布局；B.DATR 可选，但所有 padding 字段必须保持零。"
+          },
+          {
+            "en": "B.IOR is optional. When omitted, GM base is zero and row stride is the dense byte stride derived from effective Col.",
+            "zh-CN": "B.IOR 可省略。省略时 GM 基地址为零，行跨度为根据有效 Col 推导的紧密字节跨度。"
           },
           {
             "en": "This canonical form has one participating issuer and publishes the complete logical parent. Multiple issuers require B.ASSEMBLE with explicit writer ranges.",
@@ -583,34 +583,46 @@
           },
           {
             "mnemonic": "B.DIM",
-            "minOccurrences": 3,
+            "minOccurrences": 0,
             "maxOccurrences": 3,
             "repeatable": true,
-            "requirement": "required",
+            "requirement": "optional",
             "role": {
-              "en": "Supply every Shared TLOAD dimension explicitly, one write-once LB per command.",
-              "zh-CN": "显式提供 Shared TLOAD 的全部维度；每条命令写一个只能写一次的 LB。"
+              "en": "Optionally override Shared TLOAD dimensions, with one write-once LB per command.",
+              "zh-CN": "可选覆盖 Shared TLOAD 维度；每条命令写一个只能写一次的 LB。"
             },
             "parameters": [
               {
                 "name": "LB0 / ValidCol",
                 "meaning": {
-                  "en": "Explicit nonzero valid columns.",
-                  "zh-CN": "显式非零有效列数。"
+                  "en": "Effective nonzero valid columns.",
+                  "zh-CN": "有效非零列数。"
+                },
+                "omission": {
+                  "en": "ValidCol is one.",
+                  "zh-CN": "ValidCol 取一。"
                 }
               },
               {
                 "name": "LB1 / ValidRow",
                 "meaning": {
-                  "en": "Explicit nonzero valid rows.",
-                  "zh-CN": "显式非零有效行数。"
+                  "en": "Effective nonzero valid rows.",
+                  "zh-CN": "有效非零行数。"
+                },
+                "omission": {
+                  "en": "ValidRow is one.",
+                  "zh-CN": "ValidRow 取一。"
                 }
               },
               {
                 "name": "LB2 / Col",
                 "meaning": {
-                  "en": "Explicit nonzero physical columns; ValidCol must not exceed Col.",
-                  "zh-CN": "显式非零物理列数；ValidCol 不得超过 Col。"
+                  "en": "Effective nonzero physical columns; ValidCol must not exceed Col.",
+                  "zh-CN": "有效非零物理列数；ValidCol 不得超过 Col。"
+                },
+                "omission": {
+                  "en": "Col is the effective ValidCol.",
+                  "zh-CN": "Col 取有效 ValidCol。"
                 }
               }
             ]
@@ -622,8 +634,8 @@
             "repeatable": false,
             "requirement": "optional",
             "role": {
-              "en": "Bind the participating issuer's two private-GPR address inputs.",
-              "zh-CN": "绑定参与 issuer 的两个私有 GPR 地址输入。"
+              "en": "Optionally bind the participating issuer's two private-GPR address inputs; omission selects base zero and dense stride.",
+              "zh-CN": "可选绑定参与 issuer 的两个私有 GPR 地址输入；省略时选择零基地址与紧密跨度。"
             },
             "parameters": [
               {
@@ -1202,8 +1214,8 @@
               "zh-CN": "CUBE 合法性与分配"
             },
             "purpose": {
-              "en": "Require explicit LB0/LB1, absent LB2, load-direction layout, supported dtype, a Local destination, and valid generation writers before the load.",
-              "zh-CN": "要求显式 LB0/LB1、缺少 LB2、load 方向 layout、受支持 dtype、Local 目标，并在载入前验证 generation writer。"
+              "en": "Require positive effective LB0/LB1 and effective LB2=1, load-direction layout, supported dtype, a Local destination, and valid generation writers before the load.",
+              "zh-CN": "要求有效 LB0/LB1 为正且有效 LB2=1，并在载入前验证 load 方向 layout、受支持 dtype、Local 目标及 generation writer。"
             },
             "symbols": [
               "BundleCubeTransportDimensionsLegal",
@@ -1233,8 +1245,8 @@
                 "zh-CN": "ValidRow 与 ValidCol 非零，ValidCol 不超过物理 Col，容量能够容纳解析后的形状。"
               },
               {
-                "en": "CUBE requires load-direction layout, supported dtype, explicit LB0/LB1, absent LB2, and a Local destination.",
-                "zh-CN": "CUBE 要求 load 方向 layout、受支持 dtype、显式 LB0/LB1、缺少 LB2 以及 Local 目标。"
+                "en": "CUBE requires load-direction layout, supported dtype, positive effective LB0/LB1, effective LB2=1, and a Local destination.",
+                "zh-CN": "CUBE 要求 load 方向 layout、受支持 dtype、正数的有效 LB0/LB1、有效 LB2=1 以及 Local 目标。"
               },
               {
                 "en": "PadValue is zero for ordinary Local/Shared and applies only to Local CUBE physical CELL tails.",

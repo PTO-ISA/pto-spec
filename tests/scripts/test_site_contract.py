@@ -241,6 +241,99 @@ class SiteContractTests(unittest.TestCase):
             "For multi-PE Shared B.ASSEMBLE, each actual PE reads its existing GM source stripe; encoded offset and writer size select only the destination range.",
             projection_text,
         )
+        ordinary_shared = next(
+            variant
+            for variant in projection["composition"]["variants"]
+            if variant["id"] == "ordinary-shared"
+        )
+        self.assertEqual(ordinary_shared["canonicalMinCommands"], 3)
+        self.assertEqual(ordinary_shared["canonicalMaxCommands"], 8)
+        self.assertEqual(
+            ordinary_shared["canonicalCommandCount"],
+            {
+                "en": "3-command minimum; 8-command complete form",
+                "zh-CN": "最短 3 条命令；完整形态 8 条命令",
+            },
+        )
+        self.assertEqual(
+            ordinary_shared["minimumSequence"],
+            [
+                "BSTART.TLOAD FP16",
+                "B.IOS mask=0001, ->S7<1>",
+                "BSTOP",
+            ],
+        )
+        shared_dimensions = next(
+            command
+            for command in ordinary_shared["commands"]
+            if command["mnemonic"] == "B.DIM"
+        )
+        self.assertEqual(
+            (
+                shared_dimensions["minOccurrences"],
+                shared_dimensions["maxOccurrences"],
+                shared_dimensions["requirement"],
+            ),
+            (0, 3, "optional"),
+        )
+        omissions = {
+            parameter["name"]: parameter["omission"]
+            for parameter in shared_dimensions["parameters"]
+        }
+        self.assertEqual(
+            omissions,
+            {
+                "LB0 / ValidCol": {
+                    "en": "ValidCol is one.",
+                    "zh-CN": "ValidCol 取一。",
+                },
+                "LB1 / ValidRow": {
+                    "en": "ValidRow is one.",
+                    "zh-CN": "ValidRow 取一。",
+                },
+                "LB2 / Col": {
+                    "en": "Col is the effective ValidCol.",
+                    "zh-CN": "Col 取有效 ValidCol。",
+                },
+            },
+        )
+        shared_address = next(
+            command
+            for command in ordinary_shared["commands"]
+            if command["mnemonic"] == "B.IOR"
+        )
+        self.assertEqual(
+            (shared_address["minOccurrences"], shared_address["requirement"]),
+            (0, "optional"),
+        )
+        address_omissions = {
+            parameter["name"]: parameter["omission"]
+            for parameter in shared_address["parameters"]
+        }
+        self.assertEqual(
+            address_omissions,
+            {
+                "RegSrc0": {
+                    "en": "Base address zero.",
+                    "zh-CN": "基地址为零。",
+                },
+                "RegSrc1": {
+                    "en": "Dense byte stride ceil(Col * element_bits / 8).",
+                    "zh-CN": "紧密字节跨度 ceil(Col * element_bits / 8)。",
+                },
+            },
+        )
+        relationships = {
+            (relationship["en"], relationship["zh-CN"])
+            for relationship in ordinary_shared["relationships"]
+        }
+        self.assertIn(
+            (
+                "B.IOR is optional. When omitted, GM base is zero and row stride is the dense byte stride derived from effective Col.",
+                "B.IOR 可省略。省略时 GM 基地址为零，行跨度为根据有效 Col 推导的紧密字节跨度。",
+            ),
+            relationships,
+        )
         first_fault_stage = next(
             stage
             for stage in projection["semanticExecution"]["stages"]

@@ -36,8 +36,10 @@
 // published RowMajor ND Shared source to a Local CUBE_M32/M16 destination;
 // Layout 23 has no Shared form. Function-2 TMOV with DTYPE_NONE and Layout 24
 // or 25 converts Local CUBE_M32/M16 raw elements to RowMajor ND Shared; Layout
-// 26 has no Shared form. ND2N8 TLOAD may carry U64 into CUBE_N8; all other U64
-// CUBE loads/stores remain illegal. These selectors MUST NOT create distinct
+// 26 has no Shared form. ND2M32 TLOAD and M322ND TSTORE admit FP64, S64, and
+// U64 using the Local double-CELL mapping in PTO-CUBE-M32-B64-DOUBLE-CELL-001.
+// ND2N8 TLOAD may also carry U64 into CUBE_N8. Other GM CUBE conversions
+// exclude these b64 types. These selectors MUST NOT create distinct
 // Tile instruction identities or alter Function-1 TSTORE GM behavior.
 // NDF-END: PTO-CUBE-CELL-TRANSPORT-001
 readonly func BDATREncodingMatches(operation: CommandOperation) => boolean

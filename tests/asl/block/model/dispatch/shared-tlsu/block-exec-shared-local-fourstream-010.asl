@@ -1,4 +1,4 @@
-// PTO-TEST: {"id":"PTO-AVS-BLOCK-SHARED-LOCAL-FOURSTREAM-010","source":"asl/block/model/dispatch/shared-tlsu.asl","requirements":["PTO-ARCH-PE-EXECUTION-CONTEXT-001","PTO-B-SHARED-WHOLE-PARENT-READY-001"],"kind":"execution","summary":"encoded Shared-to-Local TLSU writes only each selected PE's private Local destination","pass_condition":"four independent encoded streams retain the original two-PE mask; PE0 and PE1 receive complete copies in their own Local banks, while PE2 and PE3 allocate or fault nothing and the Core Shared parent stays unchanged","related_sources":["asl/block/model/dispatch/shared-tlsu.asl","asl/tile/model/memory/shared-movement.asl","asl/arch/state/pe-execution-context.asl"]}
+// PTO-TEST: {"id":"PTO-AVS-BLOCK-SHARED-LOCAL-FOURSTREAM-010","source":"asl/block/model/dispatch/shared-tlsu.asl","requirements":["PTO-ARCH-PE-EXECUTION-CONTEXT-001","PTO-B-SHARED-WHOLE-PARENT-READY-001","PTO-TMOV-CONTRACT-001"],"kind":"execution","summary":"encoded whole-parent Shared-to-Local TLSU preserves valid data and defined physical padding in each selected PE's private Local destination","pass_condition":"PE0 and PE1 receive the complete 128-byte parent including defined padding slot 1, PE2 and PE3 allocate or fault nothing, and the Core Shared parent stays unchanged","related_sources":["asl/tile/layout-and-rearrangement/layout/TMOV.asl","asl/tile/model/state/shared-registers.asl","asl/arch/state/pe-execution-context.asl"]}
 pure func SharedLocalFourStreamStart() => bits(64)
 begin
     var instruction: bits(64) = Zeros{64} + 0x00011181;
@@ -54,6 +54,10 @@ begin
         assert _Tiles[[destination_index]].contents_defined;
         assert ReadTileElement(destination_index, 0, 0) ==
             Zeros{PTO_XLEN} + 0x5a;
+        assert TileLogicalElementDefined(
+            _Tiles[[destination_index]], 1 as PackedTileElementIndex);
+        assert TileReadLogicalElement(_Tiles[[destination_index]],
+            1 as PackedTileElementIndex) == Zeros{PTO_XLEN} + 99;
     else
         assert !_Tiles[[destination_index]].allocated;
     end;
@@ -66,9 +70,11 @@ begin
         Zeros{PTO_XLEN} + 0x200);
     assert launched == KernelLifecycle_Started;
     SelectExecutionContext(0 as PTOModelCoreIdentity, 0 as MemoryAgentId);
-    ConfigureTile(0, 128, 1, 1, 1, 1, TileDataType_U64,
+    ConfigureTile(0, 128, 16, 1, 1, 1, TileDataType_U64,
         TileLayout_RowMajor);
     WriteTileElement(0, 0, 0, Zeros{PTO_XLEN} + 0x5a);
+    _Tiles[[0]] = TileInfoWithLogicalElementAndDefined(_Tiles[[0]],
+        1 as PackedTileElementIndex, Zeros{PTO_XLEN} + 99, TRUE);
     InstallSharedTile((Zeros{6} + 43) as SharedTileID,
         _Tiles[[0]], '1000');
     let prior = SharedTileRecord((Zeros{6} + 43) as SharedTileID);
@@ -83,6 +89,10 @@ begin
             assert _Tiles[[32]].allocated && _Tiles[[32]].contents_defined;
             assert ReadTileElement(32 as TileIndex, 0, 0) ==
                 Zeros{PTO_XLEN} + 0x5a;
+            assert TileLogicalElementDefined(_Tiles[[32]],
+                1 as PackedTileElementIndex);
+            assert TileReadLogicalElement(_Tiles[[32]],
+                1 as PackedTileElementIndex) == Zeros{PTO_XLEN} + 99;
         else
             assert !_Tiles[[32]].allocated;
         end;

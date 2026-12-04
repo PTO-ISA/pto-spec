@@ -12,6 +12,16 @@ begin
     assert !TileDataTypeEncodingValid(Zeros{5} + 31);
 
     assert !HardwareTCVTTypePairSupported(
+        TileDataType_U4X2, TileDataType_FP32);
+    assert !HardwareTCVTTypePairSupported(
+        TileDataType_FP32, TileDataType_S4X2);
+    assert !HardwareTCVTTypePairSupported(
+        TileDataType_E2M3, TileDataType_E3M2);
+    assert HardwareTCVTTypePairSupported(
+        TileDataType_U4X2, TileDataType_S32);
+    assert HardwareTCVTTypePairSupported(
+        TileDataType_S8, TileDataType_S4X2);
+    assert !HardwareTCVTTypePairSupported(
         TileDataType_FP32, TileDataType_E6M2);
     assert !HardwareTCVTTypePairSupported(
         TileDataType_HiF4X2, TileDataType_FP16);

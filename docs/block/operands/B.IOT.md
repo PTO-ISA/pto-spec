@@ -28,7 +28,7 @@ The current instruction contract is owned by the ASL source linked above.
 
 A participating `B.IOT` must appear in the header of an active block, after the block start and before the first body instruction. Records are kept in encoded order. A record with `L = 1` closes the sequence, and a later participating `B.IOT` raises `Fault_BundleControl`.
 
-The handler checks the SizeCode encoding first, then zero participation, then placement, then the PE mask, and then appends the record. A TGPR2T block additionally requires both of its `B.IOR` records before any participating `B.IOT`. Every encoded source is stored as a relative selector, and the next non-modifier header command closes the range group that a following `B.SUBVIEW` or `B.ASSEMBLE` may modify.
+The handler checks the SizeCode encoding and takes the zero-participation path when applicable. For a participating TGPR2T binding, it first checks that the two `B.IOR` records are present and adjacent. It then checks that the block is in its active header and the sequence is open, verifies the PE mask and four-record limit, and appends the record. Every encoded source is stored as a relative selector, and the next non-modifier header command closes the range group that a following `B.SUBVIEW` or `B.ASSEMBLE` may modify.
 
 Design point: sources are resolved later, not by `B.IOT`. `ResolveBundleRelativeTileSources` maps each selector to a physical Tile during stage-2 preparation, before any destination is allocated. All sources therefore name the Tiles that the relative queues held before the operation, even when an earlier binding in the same block has a destination in the same hand.
 
@@ -49,14 +49,14 @@ An accepted `B.IOT` changes only the pending binding record. It reads no Tile an
 
 After a successful operation, each newly allocated destination is published as the newest generation of its hand. Relative source identities remain addressable. Their payload lifetime is separate: `.reuse` retains ordinary source data, while a bare source requests last-use. Retirement affects the executing selected PE bank; a later reference still resolves the same generation and can therefore diagnose consumed payload rather than silently selecting a different Tile.
 
-Design point: `PEMode = 000` is a strict no-op once the SizeCode encoding is valid. Inside a header it records zero participation and opens a zero-mode range group; it then skips placement, stream, schema, allocation, and descriptor checks and advances `TPC`. No record is appended.
+The [command dispatcher](../model/dispatch/commands.md) checks stream placement before the handler runs. If TIMG2COL is waiting for its second `B.IOR`, the dispatcher rejects even a zero-mask `B.IOT` with `Fault_BundleControl`. After the preliminary checks and SizeCode validation, `PEMode = 000` skips the remaining placement, schema, allocation, and descriptor checks. In a header it records zero participation and opens a zero-mode range group. It advances `TPC` without appending a binding.
 
 <!-- PTO-READER-BLOCK: block-b-iot-constraints role=constraints -->
 ## Legality and fault boundary
 
 - A source-only form with nonzero `SizeCode`, or a destination form with `SizeCode` 0 or 11 to 15, raises `Fault_IllegalInstruction`.
 - A participating `B.IOT` outside an active header, or after the sequence is closed, raises `Fault_BundleControl`.
-- A mask that differs from an earlier Tile binding in the same block raises `Fault_TileLegality`. The Tile-binding table holds 16 records; appending to a full table also raises `Fault_TileLegality`.
+- A mask that differs from an earlier Tile binding in the same block raises `Fault_TileLegality`. In an open stream, attempting to append a fifth effective record also raises `Fault_TileLegality`.
 - A relative source that names no live allocated Tile raises `Fault_TileLegality` at stage-2 preparation, before source reads, allocation, or operation effects.
 
 The operation schema decides how many records it accepts and which roles they carry. A mismatch raises the operation's legality fault at commit, before any destination effect.
@@ -316,7 +316,8 @@ Header command after BSTART and before the first body instruction. One or more e
         return TRUE;
     end;
 
-    if BundleTGPR2TSelected() && !BundleTGPR2TScalarBindingsComplete() then
+    if BundleTGPR2TSelected() &&
+       !BundleTGPR2TScalarBindingsReadyForDestination() then
         SetFault(Fault_BundleControl, ReadTPC());
         return FALSE;
     end;
@@ -324,7 +325,8 @@ Header command after BSTART and before the first body instruction. One or more e
         SetFault(Fault_BundleControl, ReadTPC());
         return FALSE;
     end;
-    if !BundleTileMaskCanAppend(mask) || (has_dst && size == 0) then
+    if !BundleTileMaskCanAppend(mask) || (has_dst && size == 0) ||
+       BundleTileBindingCount() >= 4 then
         SetFault(Fault_TileLegality, ReadTPC());
         return FALSE;
     end;

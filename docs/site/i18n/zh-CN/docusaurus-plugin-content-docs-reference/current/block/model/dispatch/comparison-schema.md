@@ -127,7 +127,11 @@ begin
     let tile = _Tiles[[source]];
     let valid_columns = UInt(_BundleDimensions[[0]]) as integer {1..65535};
     let valid_rows = UInt(_BundleDimensions[[1]]) as integer {1..65535};
-    let columns = UInt(_BundleDimensions[[2]]) as integer {1..65535};
+    let columns = if !_BundleDimensionPresent[[2]] &&
+                         tile.layout == TileLayout_RowMajor then
+        valid_columns
+    else
+        UInt(_BundleDimensions[[2]]) as integer {1..65535};
     if tile.valid_rows != valid_rows ||
        tile.valid_columns != valid_columns then
         return FALSE;

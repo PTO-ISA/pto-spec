@@ -19,7 +19,7 @@ This unit is the central switch for block commands. After the top-level owner de
 
 The commands it routes include the header commands `B.CATR`, `B.DATR`, `B.FPATR`, `B.DIM`, `B.IOR`, `B.IOT`, `B.IOS`, `B.SUBVIEW`, and `B.ASSEMBLE`, the lifecycle commands `BSTART`, `BSTOP`, and `B.HINT`, the frame commands, the `HL.Q*` queue commands, and `MCOPY` and `MSET`.
 
-The unit also defines `BundleFixedPointAttributesCanBePlaced`, the placement rule for `B.FPATR`.
+The command handler uses `BundleFixedPointAttributesCanBePlaced` from the [command data attributes](command-data-attributes.md) unit to check `B.FPATR` placement.
 
 <!-- PTO-READER-BLOCK: block-model-dispatch-commands-concepts role=concepts-state -->
 ## Concepts and visible state
@@ -42,7 +42,7 @@ The function checks in a fixed order before any handler effect:
 
 If any fault is recorded, the function returns `CommandExecution_Rejected` and does not advance `TPC`.
 
-`B.FPATR` has a stricter placement rule. It must appear in the header, at most once, before any `B.IOR`, `B.IOT`, or `B.IOS`, and only when the selected operation is a Tile matrix operation or no operation descriptor is installed.
+`B.FPATR` must appear in the header, at most once, before any effective GPR, Local Tile, or Shared Tile binding. The selected operation must be a Tile matrix operation, or the operation descriptor must still be absent. An earlier zero-mask `B.IOT` or `B.IOS` alone leaves `B.FPATR` eligible.
 
 `B.DIM` in register form adds a GPR value and an optional `uimm17` and keeps the low 16 bits. The immediate form uses `imm8`. A second value for the same dimension raises `Fault_BundleControl`.
 

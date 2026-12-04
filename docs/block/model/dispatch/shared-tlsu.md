@@ -70,7 +70,7 @@ Suppose a `TSTORE` bundle binds Shared Tile `s2` with PE mask `1111`, sets `LB0`
 
 <!-- GENERATED-ASL-BEGIN: unit source=asl/block/model/dispatch/shared-tlsu.asl -->
 ```asl
-// PTO-UNIT: {"classification":["model","dispatch","shared-tlsu"],"depends_on":["PTO-ARCH-MEMORY-MODEL-GLOBAL-MEMORY-ACCESS","PTO-BLOCK-MODEL-DISPATCH-SHARED-TLSU-HELPERS","PTO-BLOCK-MODEL-DISPATCH-SHARED-TMOV-CUBE-TO-ND","PTO-BLOCK-MODEL-DISPATCH-SHARED-TMOV-ND-TO-CUBE","PTO-BLOCK-MODEL-FAULTS-ROLLBACK","PTO-BLOCK-MODEL-OPERANDS-LOCAL-GENERATION-CUBE-VALIDATION","PTO-BLOCK-MODEL-OPERANDS-LOCAL-GENERATION-CUBE-WRITER-EFFECTS","PTO-BLOCK-MODEL-OPERANDS-SHARED-GENERATION","PTO-BLOCK-MODEL-STATE-SOURCE-LIFETIME","PTO-TILE-MODEL-MEMORY-SHARED-MOVEMENT-TYPES","PTO-TILE-MODEL-MEMORY-SHARED-MOVEMENT-VALUES"],"id":"PTO-BLOCK-MODEL-DISPATCH-SHARED-TLSU","surface":"block"}
+// PTO-UNIT: {"classification":["model","dispatch","shared-tlsu"],"depends_on":["PTO-ARCH-MEMORY-MODEL-GLOBAL-MEMORY-ACCESS","PTO-BLOCK-MODEL-DISPATCH-DESTINATION-SHAPE","PTO-BLOCK-MODEL-DISPATCH-SHARED-TLSU-HELPERS","PTO-BLOCK-MODEL-DISPATCH-SHARED-TMOV-CUBE-TO-ND","PTO-BLOCK-MODEL-DISPATCH-SHARED-TMOV-ND-TO-CUBE","PTO-BLOCK-MODEL-FAULTS-ROLLBACK","PTO-BLOCK-MODEL-OPERANDS-LOCAL-GENERATION-CUBE-VALIDATION","PTO-BLOCK-MODEL-OPERANDS-LOCAL-GENERATION-CUBE-WRITER-EFFECTS","PTO-BLOCK-MODEL-OPERANDS-SHARED-GENERATION","PTO-BLOCK-MODEL-STATE-SOURCE-LIFETIME","PTO-TILE-MODEL-MEMORY-SHARED-MOVEMENT-TYPES","PTO-TILE-MODEL-MEMORY-SHARED-MOVEMENT-VALUES"],"id":"PTO-BLOCK-MODEL-DISPATCH-SHARED-TLSU","surface":"block"}
 readonly func BundleSharedTLSUSelected() => boolean
 begin
     if !_BundleOperation.valid ||
@@ -201,10 +201,10 @@ begin
         end;
         let valid_columns = UInt(_BundleDimensions[[0]]);
         let valid_rows = UInt(_BundleDimensions[[1]]);
-        let columns = UInt(_BundleDimensions[[2]]);
+        let columns = BundleDestinationPhysicalColumns(FALSE, 0);
         if valid_columns < 1 || valid_columns > 65535 ||
            valid_rows < 1 || valid_rows > 65535 ||
-           columns < 1 || columns > 65535 || valid_columns > columns then
+           columns < 1 || valid_columns > columns then
             SetFault(Fault_TileLegality, ReadTPC());
             return (FALSE, result_writer_effects);
         end;
@@ -501,8 +501,10 @@ begin
                         var per_pe_shared_tiles: CorePETileInfos;
                         for pe = 0 to PTO_MODEL_MEMORY_AGENTS - 1 do
                             let agent = pe as MemoryAgentId;
-                            per_pe_shared_tiles[[agent]] =
-                                MaterializeBundleSharedSubviewForPE(0, agent);
+                            if shared_mask[PTOPEMaskBitOfPEIdentity(agent)] == '1' then
+                                per_pe_shared_tiles[[agent]] =
+                                    MaterializeBundleSharedSubviewForPE(0, agent);
+                            end;
                         end;
                         result = TMOVSharedToLocalPerPEToValue(
                             target, per_pe_shared_tiles, shared_mask);
@@ -518,8 +520,10 @@ begin
                         var per_pe_shared_tiles: CorePETileInfos;
                         for pe = 0 to PTO_MODEL_MEMORY_AGENTS - 1 do
                             let agent = pe as MemoryAgentId;
-                            per_pe_shared_tiles[[agent]] =
-                                MaterializeBundleSharedSubviewForPE(0, agent);
+                            if shared_mask[PTOPEMaskBitOfPEIdentity(agent)] == '1' then
+                                per_pe_shared_tiles[[agent]] =
+                                    MaterializeBundleSharedSubviewForPE(0, agent);
+                            end;
                         end;
                         TMOVSharedToLocalPerPE(destination,
                             per_pe_shared_tiles, shared_mask);

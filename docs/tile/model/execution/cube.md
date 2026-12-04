@@ -85,8 +85,7 @@ TMATMUL_ACC <M=1, N=1, K=2, FP32>, AccTile, SrcTile0, SrcTile1, ->DstTile<Size>
 <!-- GENERATED-ASL-BEGIN: unit source=asl/tile/model/execution/cube.asl -->
 ```asl
 // PTO-UNIT: {"id":"PTO-TILE-MODEL-EXECUTION-CUBE","surface":"tile","classification":["model","execution","cube"],"depends_on":["PTO-TILE-MODEL-MEMORY-RESTART","PTO-TILE-MODEL-EXECUTION-MATRIX-SCALE","PTO-TILE-MODEL-STATE-TYPES"]}
-// PTO-REQ-CUBE-001: profile-defined matrix arithmetic with portable integer
-// defaults. CUBE operations name their Local destination D explicitly. ACC
+// PTO-REQ-CUBE-001: CUBE operations name their Local destination D explicitly. ACC
 // forms also name their Local accumulator input C explicitly;
 // C is snapshotted before D is written so D == C has read-old/write-new
 // behavior.
@@ -157,11 +156,6 @@ begin
     result.defined_valid_elements = 0;
     result.packed_defined_elements = zero_packed_tile_elements;
     var result_payload: TilePayload = destination_tile.payload;
-    let control = NumericExecutionControl {
-        rounding_mode = DecodeBundleRoundingSelection(
-            _BundleDataAttributes.rounding_mode).rounding_mode,
-        saturating = _BundleDataAttributes.saturating
-    };
     for row = 0 to left_tile.valid_rows - 1 looplimit 65536 do
         for column = 0 to right_tile.valid_columns - 1 looplimit 65536 do
             let result_element = TileStorageIndex(result,
@@ -179,7 +173,7 @@ begin
                         inner as integer {0..65535},
                         column as integer {0..65535}),
                     accumulator_data_type, left_tile.data_type,
-                    right_tile.data_type, control);
+                    right_tile.data_type);
             end;
             result_payload[[result_element]] = sum;
         end;
@@ -323,7 +317,7 @@ begin
                     left_scale_present, right_scale_present,
                     accumulator_data_type, left_tile.data_type,
                     right_tile.data_type, left_scale_tile.data_type,
-                    right_scale_tile.data_type);
+                    right_scale_tile.data_type, inner as integer {0..65535});
             end;
             result_payload[[result_element]] = sum;
         end;

@@ -2,11 +2,13 @@
 // PTO-REVIEW: {"review_method":"formal-definition-read","outcome":"FORMAL-COMPLETE","reviewed_fields":["assembly","encoding","defaults","operation","state","memory","ordering","faults","reserved"]}
 // NDF-BEGIN: PTO-BSTART-MGATHER-SCHEMA-001
 // ndf: kind=contract level=L1 layer=block status=accepted
-// A participating BSTART.MGATHER block MUST contain explicit B.IOR, LB0, and
-// exactly one terminating Local B.IOT carrying IndexTile and destination.
-// B.IOR RegSrc0 MUST supply the GM base; RegSrc1, RegSrc2, and RegDst MUST
-// encode zero.
-// Omitted LB1, LB2, and B.DATR MUST use the MGATHER defaults.
+// A participating block MUST bind the explicit GM base B.IOR and follow
+// the optional range and GPR ExecutionMask schema in
+// PTO-INDEXED-TLSU-RANGE-BINDING-001. Dimensions MUST use effective values
+// under PTO-BUNDLE-DIMENSION-DEFAULT-001.
+// Its Local B.IOT binds IndexTile and destination.
+// The applicable PredicateCell ExecutionMask occupies the second source of
+// the terminating destination B.IOT.
 // NDF-END: PTO-BSTART-MGATHER-SCHEMA-001
 readonly func BSTARTMGATHEREncodingMatches(operation: CommandOperation) => boolean
 begin

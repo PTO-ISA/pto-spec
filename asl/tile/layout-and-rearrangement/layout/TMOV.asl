@@ -6,6 +6,10 @@
 // Local source to one renamed Local destination after exact shape and carrier-width preflight.
 // Shared INSERT, PUBLISH, BROADCAST, and EXTRACT modes MUST use the distinct
 // BSTART.TMOV schemas and MUST preserve the accepted publication rules.
+// Ordinary NORM Shared-to-Local extraction MUST copy physical padding as raw
+// bits while preserving each copied slot's definedness. Each participating
+// PE's Local result MUST be fully defined exactly when every element in its
+// own valid rectangle is defined.
 // Function-2 Local CUBE_M32/M16 to Shared ND MUST use B.DATR Layout M322ND or
 // M162ND with DataType=DTYPE_NONE, preserve raw bits/backing type, normalize
 // only valid logical coordinates, and use the existing explicit B.ASSEMBLE
@@ -127,68 +131,22 @@ end;
 func TMOVSharedToLocal(destination: TileIndex, shared_tile_id: SharedTileID,
                        shared_tile: TileInfo, pe_mask: bits(4))
 begin
-    if pe_mask == Zeros{4} then return; end;
-    let destination_tile = _Tiles[[destination]];
-    assert destination_tile.capacity_bytes == shared_tile.capacity_bytes;
-    assert destination_tile.rows == shared_tile.rows &&
-           destination_tile.columns == shared_tile.columns &&
-           destination_tile.valid_rows == shared_tile.valid_rows &&
-           destination_tile.valid_columns == shared_tile.valid_columns &&
-           destination_tile.data_type == shared_tile.data_type &&
-           destination_tile.layout == shared_tile.layout;
-    // PE_MASK selects consumer PEs, not payload quarters. Every participating
-    // consumer observes the same complete published parent when no B.SUBVIEW
-    // narrows the source range.
-    for element = 0 to shared_tile.rows * shared_tile.columns - 1
-        looplimit 524288 do
-        _Tiles[[destination]] = TileInfoWithLogicalElement(
-            _Tiles[[destination]], element as PackedTileElementIndex,
-            ReadSharedTileWord(shared_tile_id,
-                element as PackedTileElementIndex));
-    end;
-    _Tiles[[destination]].contents_defined = TRUE;
-    MarkTileValidRegionDefined(destination);
+    let target = TileOutputValueTarget {
+        destination = destination, value = _Tiles[[destination]]
+    };
+    _Tiles[[destination]] = TMOVSharedToLocalToValue(
+        target, shared_tile_id, shared_tile, pe_mask);
 end;
 
 func TMOVSharedToLocalPerPE(destination: TileIndex,
                            per_pe_tiles: CorePETileInfos,
                            pe_mask: bits(4))
 begin
-    if pe_mask == Zeros{4} then return; end;
-    // A real PE request may materialize all peers' eligible descriptors for
-    // preflight, but it writes only its own private Local bank. The contextless
-    // aggregate helper retains its established all-selected batch behavior.
-    var first_pe : integer {0..3} = 0;
-    var last_pe : integer {0..3} = 3;
-    if _CurrentPEContextValid then
-        first_pe = _CurrentMemoryAgent as integer {0..3};
-        last_pe = first_pe;
-    end;
-    for pe = first_pe to last_pe do
-        let agent = pe as MemoryAgentId;
-        if pe_mask[PTOPEMaskBitOfPEIdentity(agent)] == '1' then
-            let source_tile = per_pe_tiles[[agent]];
-            let destination_tile = _Tiles[[destination]];
-            assert source_tile.allocated && source_tile.contents_defined;
-            assert destination_tile.capacity_bytes == source_tile.capacity_bytes;
-            assert destination_tile.rows == source_tile.rows &&
-                   destination_tile.columns == source_tile.columns &&
-                   destination_tile.valid_rows == source_tile.valid_rows &&
-                   destination_tile.valid_columns == source_tile.valid_columns &&
-                   destination_tile.data_type == source_tile.data_type &&
-                   destination_tile.layout == source_tile.layout;
-            for element = 0 to source_tile.rows * source_tile.columns - 1
-                looplimit 524288 do
-                let value = TileReadLogicalElement(source_tile,
-                    element as PackedTileElementIndex);
-                _Tiles[[destination]] = TileInfoWithLogicalElement(
-                    _Tiles[[destination]],
-                    element as PackedTileElementIndex, value);
-            end;
-        end;
-    end;
-    _Tiles[[destination]].contents_defined = pe_mask == '1111';
-    if pe_mask == '1111' then MarkTileValidRegionDefined(destination); end;
+    let target = TileOutputValueTarget {
+        destination = destination, value = _Tiles[[destination]]
+    };
+    _Tiles[[destination]] = TMOVSharedToLocalPerPEToValue(
+        target, per_pe_tiles, pe_mask);
 end;
 
 func TMOV(destination: TileIndex, source: TileIndex)
@@ -235,6 +193,22 @@ begin
     // DOC-END: operation
 end;
 
+readonly func TMOVDefinedValidElementCount(tile: TileInfo)
+    => integer {0..524288}
+begin
+    var count: integer {0..524288} = 0;
+    for row = 0 to tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to tile.valid_columns - 1 looplimit 65536 do
+            let element = TileLogicalLinearIndex(tile,
+                row as integer {0..65535}, column as integer {0..65535});
+            if TileLogicalElementDefined(tile, element) then
+                count = (count + 1) as integer {0..524288};
+            end;
+        end;
+    end;
+    return count;
+end;
+
 func TMOVSharedToLocalToValue(destination: TileOutputValueTarget,
                               shared_tile_id: SharedTileID,
                               shared_tile: TileInfo,
@@ -249,15 +223,29 @@ begin
            result.valid_columns == shared_tile.valid_columns &&
            result.data_type == shared_tile.data_type &&
            result.layout == shared_tile.layout;
-    for element = 0 to shared_tile.rows * shared_tile.columns - 1
-        looplimit 524288 do
-        result = TileInfoWithLogicalElement(result,
-            element as PackedTileElementIndex,
-            ReadSharedTileWord(shared_tile_id,
-                element as PackedTileElementIndex));
+    for row = 0 to shared_tile.rows - 1 looplimit 65536 do
+        for column = 0 to shared_tile.columns - 1 looplimit 65536 do
+            let index = TileLogicalLinearIndex(shared_tile,
+                row as integer {0..65535}, column as integer {0..65535});
+            result = TileInfoWithLogicalElementAndDefined(result, index,
+                TileReadLogicalElement(shared_tile, index),
+                TileLogicalElementDefined(shared_tile, index));
+        end;
     end;
-    result.contents_defined = TRUE;
-    return TileWithValidRegionDefined(result);
+    if TilePackedRowsHavePhysicalSlack(shared_tile) then
+        for row = 0 to shared_tile.rows - 1 looplimit 65536 do
+            let index = TilePackedRowSlackIndex(shared_tile,
+                row as integer {0..65535});
+            result = TileInfoWithPackedRowSlack(result,
+                row as integer {0..65535},
+                TileReadLogicalElement(shared_tile, index),
+                TileLogicalElementDefined(shared_tile, index));
+        end;
+    end;
+    result.defined_valid_elements = TMOVDefinedValidElementCount(result);
+    result.contents_defined = result.defined_valid_elements ==
+        result.valid_rows * result.valid_columns;
+    return result;
 end;
 
 func TMOVSharedToLocalPerPEToValue(
@@ -267,6 +255,7 @@ func TMOVSharedToLocalPerPEToValue(
 begin
     var result = destination.value;
     if pe_mask == Zeros{4} then return result; end;
+    var all_selected_contents_defined = TRUE;
     var first_pe : integer {0..3} = 0;
     var last_pe : integer {0..3} = 3;
     if _CurrentPEContextValid then
@@ -277,7 +266,7 @@ begin
         let agent = pe as MemoryAgentId;
         if pe_mask[PTOPEMaskBitOfPEIdentity(agent)] == '1' then
             let source_tile = per_pe_tiles[[agent]];
-            assert source_tile.allocated && source_tile.contents_defined;
+            assert source_tile.allocated;
             assert result.capacity_bytes == source_tile.capacity_bytes;
             assert result.rows == source_tile.rows &&
                    result.columns == source_tile.columns &&
@@ -285,19 +274,36 @@ begin
                    result.valid_columns == source_tile.valid_columns &&
                    result.data_type == source_tile.data_type &&
                    result.layout == source_tile.layout;
-            for element = 0 to source_tile.rows * source_tile.columns - 1
-                looplimit 524288 do
-                let value = TileReadLogicalElement(source_tile,
-                    element as PackedTileElementIndex);
-                result = TileInfoWithLogicalElement(result,
-                    element as PackedTileElementIndex, value);
+            for row = 0 to source_tile.rows - 1 looplimit 65536 do
+                for column = 0 to source_tile.columns - 1 looplimit 65536 do
+                    let index = TileLogicalLinearIndex(source_tile,
+                        row as integer {0..65535},
+                        column as integer {0..65535});
+                    result = TileInfoWithLogicalElementAndDefined(result,
+                        index, TileReadLogicalElement(source_tile, index),
+                        TileLogicalElementDefined(source_tile, index));
+                end;
             end;
+            if TilePackedRowsHavePhysicalSlack(source_tile) then
+                for row = 0 to source_tile.rows - 1 looplimit 65536 do
+                    let index = TilePackedRowSlackIndex(source_tile,
+                        row as integer {0..65535});
+                    result = TileInfoWithPackedRowSlack(result,
+                        row as integer {0..65535},
+                        TileReadLogicalElement(source_tile, index),
+                        TileLogicalElementDefined(source_tile, index));
+                end;
+            end;
+            all_selected_contents_defined =
+                all_selected_contents_defined &&
+                TMOVDefinedValidElementCount(source_tile) ==
+                    source_tile.valid_rows * source_tile.valid_columns;
         end;
     end;
-    result.contents_defined = pe_mask == '1111';
-    if pe_mask == '1111' then
-        result = TileWithValidRegionDefined(result);
-    end;
+    result.defined_valid_elements = TMOVDefinedValidElementCount(result);
+    result.contents_defined = all_selected_contents_defined &&
+        result.defined_valid_elements ==
+            result.valid_rows * result.valid_columns;
     return result;
 end;
 

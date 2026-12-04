@@ -15,16 +15,16 @@ This page is a generated reference view of the normative ASL unit.
 <!-- PTO-READER-BLOCK: arch-trap-context-purpose-scope role=purpose-scope -->
 ## Purpose and scope
 
-`asl/arch/state/trap-context.asl` owns six functions: `SavePortableTrapContext`, `SaveTrapContext`, `PortableTrapContextRecoverable`, `TrapContextRecoverable`, `RecoverPortableTrapContext` and `RecoverTrapContext`. They work on `_TrapContexts`, declared in `asl/arch/programming-model/execution-context.asl` as `array [[PTO_ACR_COUNT]] of TrapContext` with `PTO_ACR_COUNT` `16`, and on the context-register bank of the target ring.
+`asl/arch/state/trap-context.asl` owns the portable and context-register paths for saving, validating and recovering a trap context. They work on `_TrapContexts`, declared in `asl/arch/programming-model/execution-context.asl` as `array [[PTO_ACR_COUNT]] of TrapContext` with `PTO_ACR_COUNT` `16`, and on the context-register bank of the target ring. `ReadTrapContextRegisterImage` and `WriteTrapContextRegisterImage` let `ACRE` retain the exact ECSTATE and extended EBARG words when a same-ring fault would overwrite them.
 
-`TrapContext` is declared in `asl/arch/data-types/trap-context.asl` and has `41` fields; saving bundle control state, memory replay state, the queues and the predicate registers is what makes a trap resumable inside a bundle, not only at a bundle boundary.
+`TrapContext` is declared in `asl/arch/data-types/trap-context.asl` and has `47` fields; saving bundle control state, memory replay state, the queues and the predicate registers is what makes a trap resumable inside a bundle, not only at a bundle boundary.
 
 <!-- PTO-READER-BLOCK: arch-trap-context-concepts-state role=concepts-state -->
 ## What the two save paths record
 
-`SavePortableTrapContext(target, source)` marks the target slot valid, records `source_acr` and assigns all `41` fields of `_TrapContexts[[target]]` from the live context, and writes no context register.
+`SavePortableTrapContext(target, source)` marks the target slot valid, records `source_acr` and captures the live context in `_TrapContexts[[target]]`, canonicalizes saved subview bindings so derived temporary views are rematerialized, and writes no context register.
 
-`SaveTrapContext(target, source)` assigns the same fields except `memory_replay_state` and then writes the target ring's context registers through `WriteContextRegister`. Register `0x0f00` receives `core_state` with bits `3:0` replaced by `AccessControlRingBits(source)`; register `0x0f40` receives a control word that marks bit `4` with `1` and carries the source ring, `_BundleActive`, `_BundleBodyActive`, `BundleKindCode(_BARG.block_type)`, `BundleTransferCode(_BARG.transfer_type)` and `_BARG.taken`.
+`SaveTrapContext(target, source)` assigns the same fields except `memory_replay_state` and then writes the target ring's context registers through `WriteContextRegister`. Register `0x0f00` receives `core_state` with bits `3:0` replaced by `AccessControlRingBits(source)` and bit `4` set from `_BundleBodyActive`; register `0x0f40` receives a control word that marks bit `4` with `1` and carries the source ring, `_BundleActive`, `_BundleBodyActive`, `BundleKindCode(_BARG.block_type)`, `BundleTransferCode(_BARG.transfer_type)` and `_BARG.taken`.
 
 The queue loop runs `index` from `0` to `PTO_TEMPORARY_QUEUE_DEPTH - 1` (`3`, since `PTO_TEMPORARY_QUEUE_DEPTH` is `4`), writing `_TQueue[[index]]` to `0x0f45 + index` and `_UQueue[[index]]` to `0x0f49 + index`; the last two writes store `Zeros{PTO_XLEN}` in `0x0f4d` and `0x0f4e`.
 
@@ -63,7 +63,7 @@ A fault uses the other save: `SetFaultWithCause` routes a fault taken while ring
 - [Program counter](program-counter.md) owns `ReadTPC`, `ReadBPC`, `WriteTPC` and `WriteBPC`.
 - [Access control](../system-registers/access-control.md) owns `AccessControlRingBits`, `CurrentACR` and `TrapTargetForFault`.
 - [Context registers](../system-registers/context.md) owns the register helpers behind the `0x0f00` to `0x0f4e` writes.
-- [Memory ordering](../memory-model/ordering.md) is the dependency named on line 1.
+- [Execution context](../programming-model/execution-context.md) and [system-register addressing](../system-registers/addressing.md) are the dependencies named in the unit header.
 - [Fault precision](../memory-model/fault-precision.md) calls the context-register save on fault, service-request and interrupt entry.
 <!-- SUPPLEMENTARY-END -->
 
@@ -288,6 +288,32 @@ begin
     end;
     WriteContextRegister(target, 0x0f4d, Zeros{PTO_XLEN});
     WriteContextRegister(target, 0x0f4e, Zeros{PTO_XLEN});
+end;
+
+// The register portion of the image written by SaveTrapContext.
+type TrapContextRegisterImage of record {
+    ecstate: Word,
+    ebarg: array [[15]] of Word
+};
+
+readonly func ReadTrapContextRegisterImage(target: AccessControlRing)
+    => TrapContextRegisterImage
+begin
+    var image: TrapContextRegisterImage;
+    image.ecstate = ReadContextRegister(target, 0x0f00);
+    for offset = 0 to 14 do
+        image.ebarg[[offset]] = ReadContextRegister(target, 0x0f40 + offset);
+    end;
+    return image;
+end;
+
+func WriteTrapContextRegisterImage(target: AccessControlRing,
+                                   image: TrapContextRegisterImage)
+begin
+    WriteContextRegister(target, 0x0f00, image.ecstate);
+    for offset = 0 to 14 do
+        WriteContextRegister(target, 0x0f40 + offset, image.ebarg[[offset]]);
+    end;
 end;
 
 // A fresh kernel launch retires every recovery image owned by the previous

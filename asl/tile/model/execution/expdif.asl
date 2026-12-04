@@ -43,35 +43,20 @@ begin
     return ZeroExtend{PTO_XLEN}(result);
 end;
 
-func TileProfileMixedExpdifFP32(
-    source_type: TileDataType,
+func TileExpdifValueWithFlags(
+    data_type: TileDataType,
     left: Word,
     right: Word) => (Word, bits(5))
 begin
-    assert source_type == TileDataType_FP16 ||
-           source_type == TileDataType_BF16;
-    let (handled, discriminator_result) =
-        HardwareNumericMixedExpdifDiscriminator(left, right);
-    if handled then return (discriminator_result, Zeros{5}); end;
-
     let (difference, subtract_flags) = TileProfileBinaryWithFlags(
-        TileBinary_SUB,
-        TileDataType_FP32,
-        left,
-        right);
-    let (special_handled, special_result, special_flags) =
-        TileSFUUnarySpecialValue(
-            TileUnary_EXP,
-            TileDataType_FP32,
-            difference);
-    if special_handled then
+        TileBinary_SUB, data_type, left, right);
+    let (handled, special_result, special_flags) =
+        TileSFUUnarySpecialValue(TileUnary_EXP, data_type, difference);
+    if handled then
         return (special_result, subtract_flags OR special_flags);
     end;
-
     let (profile_result, profile_flags) = TileProfileUnary(
-        TileUnary_EXP,
-        TileDataType_FP32,
-        difference);
+        TileUnary_EXP, data_type, difference);
     return (profile_result, subtract_flags OR profile_flags);
 end;
 
@@ -93,26 +78,9 @@ begin
             ExactWidenFP16ToFP32(right)
         else
             ExactWidenBF16ToFP32(right);
-        return TileProfileMixedExpdifFP32(
-            source_operation_type, widened_left, widened_right);
+        return TileExpdifValueWithFlags(
+            destination_type, widened_left, widened_right);
     end;
 
-    let (difference, subtract_flags) = TileProfileBinaryWithFlags(
-        TileBinary_SUB,
-        destination_type,
-        left,
-        right);
-    let (handled, special_result, special_flags) =
-        TileSFUUnarySpecialValue(
-            TileUnary_EXP,
-            destination_type,
-            difference);
-    if handled then
-        return (special_result, subtract_flags OR special_flags);
-    end;
-    let (profile_result, profile_flags) = TileProfileUnary(
-        TileUnary_EXP,
-        destination_type,
-        difference);
-    return (profile_result, subtract_flags OR profile_flags);
+    return TileExpdifValueWithFlags(destination_type, left, right);
 end;

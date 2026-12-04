@@ -102,7 +102,6 @@ begin
     end;
     SetBundleDimension(0, Zeros{PTO_XLEN} + 2);
     SetBundleDimension(1, Zeros{PTO_XLEN} + 2);
-    SetBundleDimension(2, Zeros{PTO_XLEN} + 2);
     AddBundleTileBinding(
         TRUE,
         0,
@@ -146,11 +145,6 @@ begin
             ExactWidenFP16ToFP32(broadcast)
         else
             ExactWidenBF16ToFP32(broadcast);
-        let (profile_result, -) = TileProfileMixedExpdifFP32(
-            source_type,
-            widened_left,
-            widened_broadcast);
-        return profile_result;
     end;
     let (difference, -) = TileProfileBinaryWithFlags(
         TileBinary_SUB,
@@ -207,6 +201,7 @@ begin
     assert _Tiles[[destination]].layout == TileLayout_RowMajor;
     assert _Tiles[[destination]].data_type == destination_type;
     assert _Tiles[[destination]].capacity_bytes == 256;
+    assert _Tiles[[destination]].columns == 2;
     assert TileLogicalShapeMatch(destination, operands.source0);
     assert TileSourceContentsDefined(operands.source0);
     assert TileSourceContentsDefined(operands.source1);
@@ -220,6 +215,7 @@ begin
         broadcast_before);
     assert actual == expected;
     if source_type != destination_type then
+        assert NumericStatusFlags() == '10000';
         let wide_left = if source_type == TileDataType_FP16 then
             ExactWidenFP16ToFP32(source_before)
         else

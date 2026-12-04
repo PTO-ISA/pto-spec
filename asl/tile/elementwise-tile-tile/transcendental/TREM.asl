@@ -3,9 +3,10 @@
 // NDF-BEGIN: PTO-TREM-CONTRACT-001
 // ndf: kind=contract level=L1 layer=tile status=accepted
 // TREM MUST retain TEPL Mode 0 Function 4 while executing on the SFU engine.
-// Signed integer and floating modulo MUST use floor division so a nonzero
-// result has the divisor sign; unsigned integer modulo MUST use unsigned
-// remainder. Integer zero in the valid divisor rectangle MUST reject before
+// Signed integer modulo MUST use floor division so a nonzero result has the
+// divisor sign. Unsigned integer modulo MUST use unsigned remainder.
+// Floating results and flags MUST follow PTO-TILE-FLOAT-MODULO-001.
+// Integer zero in the valid divisor rectangle MUST reject before
 // effects. Shape defaults, PadValue, snapshots, and atomic publication MUST
 // follow the closed binary Tile contract.
 // The selected DataType MUST be the operation interpretation and new destination
@@ -56,6 +57,7 @@ begin
 
     // DOC-BEGIN: operation
     var result = destination;
+    var flags = Zeros{5};
     for row = 0 to rows - 1 looplimit 65536 do
         for column = 0 to columns - 1 looplimit 65536 do
             let r = row as integer {0..65535};
@@ -71,7 +73,11 @@ begin
                     value = TileIntegerDivRemValue(
                         TileBinary_REM, data_type, left_value, right_value);
                 else
-                    value = TileProfileFloatingModulo(data_type, left_value, right_value);
+                    let (remainder, step_flags) =
+                        ReferenceTileFloatingModulo(
+                            data_type, left_value, right_value);
+                    value = remainder;
+                    flags = flags OR step_flags;
                 end;
             else
                 value = BundleExecutionMaskDestinationValue(left.layout, r, c, Zeros{PTO_XLEN});
@@ -81,8 +87,10 @@ begin
     end;
     result = TileWithValidRegionDefined(result);
     let pad = CurrentBundlePadValue();
-    return if result.storage_kind == TileStorage_PredicateCell then
+    result = if result.storage_kind == TileStorage_PredicateCell then
         PredicateCellWithPadding(result, pad) else TileWithPadding(result, pad);
+    RecordNumericStatusFlags(flags);
+    return result;
     // DOC-END: operation
 end;
 

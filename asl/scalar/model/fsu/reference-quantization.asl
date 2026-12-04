@@ -365,19 +365,17 @@ end;
 // signs preserve that sign; cancellation chooses negative zero only under
 // roundTowardNegative. A format without a negative-zero encoding retains its
 // representable positive zero.
-pure func ReferenceScalarFPAddSubExactZero(
+pure func ReferenceFloatingAddSubExactZero(
     operation: FloatingBinaryOperation,
     rounding_mode: NumericRoundingMode,
-    source_type: bits(5),
-    left: Word,
-    right: Word) => Word
+    data_type: TileDataType,
+    left_class: NumericValueClass,
+    right_class: NumericValueClass) => Word
 begin
     assert operation == FloatingBinary_ADD ||
            operation == FloatingBinary_SUB;
-    let left_negative = ReferenceScalarFPClassIsNegative(
-        ReferenceScalarFPClass(left, source_type));
-    let right_negative = ReferenceScalarFPClassIsNegative(
-        ReferenceScalarFPClass(right, source_type));
+    let left_negative = ReferenceScalarFPClassIsNegative(left_class);
+    let right_negative = ReferenceScalarFPClassIsNegative(right_class);
     let effective_right_negative =
         if operation == FloatingBinary_SUB then !right_negative
         else right_negative;
@@ -385,8 +383,7 @@ begin
         if left_negative == effective_right_negative then left_negative
         else rounding_mode == NumericRound_RTM;
     let (signed_zero_available, positive_zero, negative_zero) =
-        HardwareNumericSignedZeroEncodings(
-            ReferenceScalarFPDataType(source_type));
+        HardwareNumericSignedZeroEncodings(data_type);
     if signed_zero_available && result_negative then return negative_zero; end;
     return positive_zero;
 end;
@@ -411,8 +408,10 @@ begin
     let exact_value = FloatingBinary(operation, left_value, right_value);
     if (operation == FloatingBinary_ADD ||
         operation == FloatingBinary_SUB) && exact_value == 0.0 then
-        let zero = ReferenceScalarFPAddSubExactZero(
-            operation, rounding_mode, source_type, left, right);
+        let zero = ReferenceFloatingAddSubExactZero(
+            operation, rounding_mode, ReferenceScalarFPDataType(source_type),
+            ReferenceScalarFPClass(left, source_type),
+            ReferenceScalarFPClass(right, source_type));
         return (zero, Zeros{5});
     end;
     if source_type == '00101' then
@@ -428,70 +427,4 @@ begin
         exact_value,
         source_type,
         rounding_mode);
-end;
-
-pure func ReferenceScalarFPBinarySpecial(
-    operation: FloatingBinaryOperation, source_type: bits(5),
-    left: Word, right: Word) => (boolean, Word, bits(5))
-begin
-    let left_class = ReferenceScalarFPClass(left, source_type);
-    let right_class = ReferenceScalarFPClass(right, source_type);
-    let signaling_nan = left_class == NumericValue_SignalingNaN ||
-        right_class == NumericValue_SignalingNaN;
-    if NumericValueClassIsNaN(left_class) ||
-       NumericValueClassIsNaN(right_class) then
-        return (TRUE, ReferenceScalarFPSpecialEncoding(
-            source_type, NumericValue_QuietNaN),
-            if signaling_nan then Zeros{5} + 1 else Zeros{5});
-    end;
-    let left_infinity = NumericValueClassIsInfinity(left_class);
-    let right_infinity = NumericValueClassIsInfinity(right_class);
-    let left_zero = NumericValueClassIsZero(left_class);
-    let right_zero = NumericValueClassIsZero(right_class);
-    let left_negative = ReferenceScalarFPClassIsNegative(left_class);
-    let right_negative = ReferenceScalarFPClassIsNegative(right_class);
-    let result_negative = left_negative != right_negative;
-    if operation == FloatingBinary_ADD || operation == FloatingBinary_SUB then
-        let effective_right_negative = if operation == FloatingBinary_SUB then
-            !right_negative else right_negative;
-        if left_infinity && right_infinity &&
-           left_negative != effective_right_negative then return (TRUE,
-            ReferenceScalarFPSpecialEncoding(source_type,
-                NumericValue_QuietNaN), Zeros{5} + 1);
-        elsif left_infinity then return (TRUE,
-            ReferenceScalarFPSignedInfinity(source_type, left_negative),
-            Zeros{5});
-        elsif right_infinity then return (TRUE,
-            ReferenceScalarFPSignedInfinity(source_type,
-                effective_right_negative), Zeros{5}); end;
-    elsif operation == FloatingBinary_MUL then
-        if (left_zero && right_infinity) ||
-           (left_infinity && right_zero) then return (TRUE,
-            ReferenceScalarFPSpecialEncoding(source_type,
-                NumericValue_QuietNaN), Zeros{5} + 1);
-        elsif left_infinity || right_infinity then return (TRUE,
-            ReferenceScalarFPSignedInfinity(source_type, result_negative),
-            Zeros{5});
-        elsif left_zero || right_zero then return (TRUE,
-            ReferenceScalarFPSignedZero(source_type, result_negative),
-            Zeros{5}); end;
-    elsif operation == FloatingBinary_DIV then
-        if (left_zero && right_zero) ||
-           (left_infinity && right_infinity) then return (TRUE,
-            ReferenceScalarFPSpecialEncoding(source_type,
-                NumericValue_QuietNaN), Zeros{5} + 1);
-        elsif left_infinity then return (TRUE,
-            ReferenceScalarFPSignedInfinity(source_type, result_negative),
-            Zeros{5});
-        elsif right_infinity then return (TRUE,
-            ReferenceScalarFPSignedZero(source_type, result_negative),
-            Zeros{5});
-        elsif right_zero then return (TRUE,
-            ReferenceScalarFPSignedInfinity(source_type, result_negative),
-            Zeros{5} + 2);
-        elsif left_zero then return (TRUE,
-            ReferenceScalarFPSignedZero(source_type, result_negative),
-            Zeros{5}); end;
-    end;
-    return (FALSE, Zeros{PTO_XLEN}, Zeros{5});
 end;

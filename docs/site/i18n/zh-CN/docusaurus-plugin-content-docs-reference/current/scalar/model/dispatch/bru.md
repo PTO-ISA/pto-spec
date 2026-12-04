@@ -56,11 +56,11 @@ This page is a generated reference view of the normative ASL unit.
 <!-- PTO-READER-BLOCK: scalar-model-dispatch-bru-boundaries role=boundaries -->
 ## 架构边界
 
-设置指令能否在当前指令束中执行，由顶层分派中的 `ScalarOperationApplicable` 更早检查。它要求存在活动的条件指令束体且其条件尚未设置；否则指令在设置指令执行之前引发 `Fault_BundleControl`；只保留顶层分派所做的指令束体进入转换。
+设置指令能否在当前指令束中执行，由顶层分派中的 `ScalarOperationApplicable` 更早检查。它要求存在活动的条件指令束体且其条件尚未设置；否则指令在设置指令产生运算效果之前引发 `Fault_BundleControl`。指令束体进入以及通常的指令尝试和陷阱进入效果仍可能发生。
 
 此处只有 `J` 和 `JR` 安装 TPC；其他 BRU 形式在成功后由顶层分派推进 TPC。
 
-`ScalarImplicitSourceOperandsLegal` 为 `C.SDI`、`C.SLLI`、`C.SRLI` 和 `C.SWI` 检查 T#1 的可用性。它没有列出 `C.CMP.EQI` 或 `C.CMP.NEI`。
+对于 `C.CMP.EQI` 和 `C.CMP.NEI`，顶层分派先通过 [`ScalarImplicitSourceOperandsLegal`](../types/operands.md) 检查隐含源，再调用此处理函数。
 
 <!-- PTO-READER-BLOCK: scalar-model-dispatch-bru-example role=example-usage -->
 ## 非规范阅读示例

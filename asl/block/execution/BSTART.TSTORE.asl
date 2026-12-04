@@ -4,7 +4,10 @@
 // ndf: kind=contract level=L1 layer=block status=accepted
 // Normal TSTORE MUST interpret B.IOR RegSrc1 as a byte row stride, MUST access
 // each selected GM element until the first fault while retaining prior stores,
-// and MUST preserve its Local or Shared source. Atomic Function 1 TSTORE uses
+// and MUST preserve its Local or Shared source. Normal Local NORM resolves
+// LB0/LB1/LB2 through PTO-BUNDLE-DIMENSION-DEFAULT-001 and uses the requested
+// top-left source rectangle under PTO-TSTORE-MEMORY-001.
+// Atomic Function 1 TSTORE uses
 // PTO-TSTORE-STRIDED-ATOMIC-RED-001 per-PE preflight and irrevocable drain.
 // Both modes MUST keep a pending Shared-source block active for retry without
 // reading payload, consuming bindings, or producing a GM effect.
@@ -16,7 +19,10 @@
 // An explicit M322ND, M162ND, or N82ND B.DATR MUST select Local CUBE
 // conversion, MUST use the explicit BSTART DataType as the transfer type,
 // MUST require DTYPE_NONE in B.DATR.DataType, MUST interpret
-// LB1 as valid rows and LB0 as valid columns, and MUST reject LB2 or B.IOS.
+// effective LB1/LB0 as valid rows/columns, and MUST reject B.IOS. Normal
+// transport MUST require positive effective LB0/LB1 and effective LB2=1
+// under PTO-BUNDLE-DIMENSION-DEFAULT-001. Atomic CUBE instead follows the
+// explicit dimension binding in PTO-TSTORE-STRIDED-ATOMIC-RED-001.
 // NDF-END: PTO-BSTART-TSTORE-CUBE-001
 readonly func BSTARTTSTOREEncodingMatches(operation: CommandOperation) => boolean
 begin

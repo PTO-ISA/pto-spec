@@ -110,7 +110,8 @@ MX 输入是 FP16、BF16、E4M3、E5M2、E2M1X2、E1M2X2 或 HiF4X2 之一。FP1
 // ndf: kind=contract level=L1 layer=tile status=accepted
 // Each Matrix-MX primary side MUST independently select group-32 E8M0 scale
 // for MX FP8/FP4 carriers or group-64 raw U32 scale for HiF4X2. HiF4X2 MUST
-// be accepted only by Matrix-MX input roles; ordinary Matrix MUST not gain it.
+// be accepted only by TMATMUL MX input roles. TGEMV MX MUST retain FP16,
+// BF16, E4M3, E5M2, E2M1X2, and E1M2X2 for each primary side.
 // Each Local scale MUST use one-block CUBE_M32 storage with a valid major no
 // greater than 32, while each Shared scale MUST remain an independently bound
 // ordinary Tile with the corresponding primary location. Shared ScaleA MUST
@@ -204,6 +205,16 @@ pure func TileMatrixFunctionIsGEMV(function: integer {0..31}) => boolean
 begin
     return function == 16 || function == 17 || function == 18 ||
            function == 20 || function == 21 || function == 22;
+end;
+
+pure func TileMatrixMXInputTypesLegal(
+    function: integer {0..31},
+    left_type: TileDataType, right_type: TileDataType) => boolean
+begin
+    return TileMXOperandPairLegal(left_type, right_type) &&
+           (!TileMatrixFunctionIsGEMV(function) ||
+            (left_type != TileDataType_HiF4X2 &&
+             right_type != TileDataType_HiF4X2));
 end;
 
 pure func TileMatrixFunctionAllowsCScale(

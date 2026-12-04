@@ -32,7 +32,7 @@ The current instruction contract is owned by the ASL source linked above.
 
 `RRA_Type` 是一个 4 位字段。只有取值 `0` 和 `1` 被接受，架构把它们视为完全别名：它们选择同一份保存的快照和同一次完整恢复。取值 `2` 到 `15` 为保留值，会在任何恢复效果之前以 `Fault_IllegalInstruction` 被拒绝。
 
-被接受的请求随后按三个有序步骤执行。首先在不改动任何东西的前提下校验当前环的已保存上下文。如果它不可恢复，处理程序引发 `Fault_ExecutionStateCheck` 并把已保存上下文原样写回，因此没有任何东西被消费。如果它可恢复，则提交该块；当提交失败时，已保存上下文同样保持不动，块也不退休。只有两个步骤都成功之后，已保存上下文才被恢复、被标记为不再有效，并记录请求类型。
+被接受的请求先校验当前环的已保存上下文，再提交 SYS 块，最后恢复上下文。若校验或提交引发进入同一环的故障，且该环已有模型有效位为真的陷阱记录，ACRE 会保留该记录、ECSTATE 和扩展 EBARG（含保存的队列字）。故障诊断和控制转移反映新故障。若发生同环故障且先前没有模型有效位为真的记录，则按正常故障进入流程保存新帧。跨环故障按正常故障进入流程在目标环保存陷阱帧，并保留源环原有的恢复映像。
 
 被恢复的状态包括程序计数器、核心状态字、指令束参数与提交参数、`T` 与 `U` 队列内容及其有效性、谓词寄存器，以及取自被恢复核心状态的当前环。
 
@@ -48,7 +48,7 @@ The current instruction contract is owned by the ASL source linked above.
 
 成功时块被退休，已保存上下文被恢复，其保存的有效性被消费，请求类型被记录，架构请求纪元加一。`TPC` 取被恢复上下文中保存的值，而不是前进 `4` 字节。
 
-只有当已保存的上下文被标记为有效、其被恢复的指令束控制字被标记为存在且合法、被恢复的环字段与被恢复的核心状态一致，并且两个被恢复的程序计数器的低位都为零时，块才会提交。校验步骤或提交步骤任一失败都会保留已保存上下文且不进行部分恢复，因此失败的 `ACRE` 可以重复执行。
+只有在已保存的上下文和指令束控制字均标记为有效、控制字合法、恢复的环字段与恢复的核心状态一致，并且两个恢复的程序计数器低位均为零时，才会提交该块。若校验或提交失败，ACRE 不会执行部分恢复。
 
 请求类型是从编码字段记录的，而不是从两个别名记录的，因此记录下来的值能区分 `0` 与 `1`，即使它们选择的恢复完全相同。
 
@@ -57,14 +57,14 @@ The current instruction contract is owned by the ASL source linked above.
 
 无效的块放置首先被拒绝，以 `Fault_BundleControl` 报出，此时连编码字段都还没有被考虑。
 
-保留的 `RRA_Type` 会在恢复效果之前引发 `Fault_IllegalInstruction`。不可恢复的已保存上下文会引发 `Fault_ExecutionStateCheck` 并保留该上下文。提交失败同样会保留该上下文。
+保留的 `RRA_Type` 会在恢复效果之前引发 `Fault_IllegalInstruction`。缺少上下文或上下文不可恢复时引发 `Fault_ExecutionStateCheck`。
 
 这里的「别名」是精确的：两个被接受的请求类型恢复同一份可见快照。希望它们具有不同恢复行为的配置档必须先给它们各自不同的架构身份，因为当前规则无法区分二者。
 
 <!-- PTO-READER-BLOCK: scalar-acre-example role=example -->
 ## 非规范示例
 
-`acre rra_type` 在 `RRA_Type=0` 时一步提交该块并恢复当前环的已保存上下文，同时把 `0` 记录为请求类型。在 `RRA_Type=2` 时，该指令以 `Fault_IllegalInstruction` 被拒绝，已保存上下文保持原样。
+`acre rra_type` 在 `RRA_Type=0` 时一步提交该块并恢复当前环的已保存上下文，同时把 `0` 记录为请求类型。取 `RRA_Type=2` 时，指令在恢复校验前因 `Fault_IllegalInstruction` 被拒绝。
 <!-- SUPPLEMENTARY-END -->
 
 ## Assembly

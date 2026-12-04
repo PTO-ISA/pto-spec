@@ -374,6 +374,17 @@ begin
     return TileVecArithmeticDataTypeSupported(data_type);
 end;
 
+pure func TileScalarBinaryDataTypeSupported(
+    operation: TileBinaryOperation, data_type: TileDataType) => boolean
+begin
+    if operation == TileBinary_ADD then
+        return TileA9DataTypeSupported(data_type);
+    elsif operation == TileBinary_DIV then
+        return TileA7DataTypeSupported(data_type);
+    end;
+    return TileBinaryDataTypeSupported(operation, data_type);
+end;
+
 readonly func TileLogicalShapeMatch(left: TileIndex, right: TileIndex) => boolean
 begin
     return TileDescriptorLegal(left) && TileDescriptorLegal(right) &&

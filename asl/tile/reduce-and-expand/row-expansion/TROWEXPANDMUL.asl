@@ -9,6 +9,8 @@
 // The complete BSTART, B.DIM, B.DATR, layout, PE-mask, integer DIV, numeric-status, padding, alias, snapshot, and atomic-publication rules remain unchanged.
 // The byte-offset legality check follows successful bundle and B.SUBVIEW preparation and precedes source snapshots, destination allocation/publication, numeric status, and payload effects.
 // ExecutionMask, Predicate-GPR/PredicateCell, PredInv, and Zero retain their existing meanings; inactive destination coordinates continue to use the existing MERGE/ZERO policy.
+// TF32, HF32, E4M3 and E5M2 steps MUST use the result and flag rules
+// of PTO-TILE-NARROW-ARITHMETIC-001.
 // NDF-END: PTO-TROWEXPANDMUL-CONTRACT-001
 readonly func TROWEXPANDMULOperation() => TileOperation
 begin

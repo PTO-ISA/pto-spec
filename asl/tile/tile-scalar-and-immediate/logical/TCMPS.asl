@@ -8,8 +8,9 @@
 // be non-four-bit and equal-width compatible with that type. The
 // omitted scalar is the operation-type all-zero encoding, and an explicit
 // scalar MUST be normalized and validated under that type. A CUBE PredicateCell
-// basis MUST equal the operation type; CUBE GPR fields, width, and U8
-// Low/High choice MUST derive from that type. The three carriers MUST remain
+// basis MUST equal the operation type. CUBE GPR field mapping MUST use the
+// operation type. Sat MUST select Low or High for U8, S8, E4M3, and E5M2
+// GPR production and MUST be zero for all other forms. The three carriers MUST remain
 // mutually exclusive and scalar-input/GPR-result roles distinct. Complete
 // legality preflight MUST precede snapshots and atomic carrier publication.
 // An eligible Local CUBE_M16/CUBE_M32 TCMPS MAY consume an explicit

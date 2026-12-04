@@ -36,7 +36,14 @@
 // ndf: kind=contract level=L1 layer=tile status=accepted
 // INC and DEC are U32 limit operations: inc returns zero at or above the
 // limit, while dec returns the limit for zero or above-limit old values.
+// Both ATOM and RED MUST use the low 32 bits of the old value and limit.
 // NDF-END: PTO-ATOM-RED-INC-DEC-SEMANTICS-001
+// NDF-BEGIN: PTO-ATOM-RED-MIN-MAX-SEMANTICS-001
+// ndf: kind=contract level=L1 layer=tile status=accepted
+// Indexed ATOM and RED MIN/MAX MUST compare the low DataType-width bits of
+// the old GM element and Tile input as signed S32/S64 or unsigned U32/U64.
+// ATOM MUST return the old GM element with its existing result representation.
+// NDF-END: PTO-ATOM-RED-MIN-MAX-SEMANTICS-001
 // NDF-BEGIN: PTO-ATOM-RED-POPC-SEMANTICS-001
 // ndf: kind=contract level=L1 layer=tile status=accepted
 // mscatter.popc contributes one U32 increment per valid effective GM address and

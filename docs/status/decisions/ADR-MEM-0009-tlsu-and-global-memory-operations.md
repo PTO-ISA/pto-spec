@@ -116,7 +116,8 @@
     "PTO-TPREFETCH-FOOTPRINT-001",
     "PTO-TSTORE-CUBE-001",
     "PTO-TSTORE-MEMORY-001",
-    "PTO-TSTORE-STRIDED-ATOMIC-RED-001"
+    "PTO-TSTORE-STRIDED-ATOMIC-RED-001",
+    "PTO-ATOM-RED-MIN-MAX-SEMANTICS-001"
   ],
   "affected_units": [
     "PTO-ARCH-SYSTEM-REGISTERS-ADDRESSING",
@@ -820,6 +821,10 @@ existing strided addressing avoid synthesizing an architectural IndexTile.
 Immutable admission, per-PE preflight and irrevocable post-effect drain
 preserve exactly-once reduction without a whole-block transaction. Source
 lifetime stays tied to participant completion, not source capture.
+The Local NORM omission clarification applies the existing effective LB2
+contract to Atomic TSTORE admission. A multi-column source must bind its
+physical Col explicitly. The owning clause is
+`PTO-TSTORE-STRIDED-ATOMIC-RED-001`.
 
 N1 deliberately supersedes the accepted #208 FP32 GM atomic FTZ policy:
 all four GM floating ADD types now preserve subnormal operands and gradual

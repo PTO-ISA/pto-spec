@@ -5,6 +5,8 @@
 // TCOLEXPANDSUB uses BSTART DataType as both the source operation DataType and destination DataType. Each Tile source descriptor keeps its backing DataType; a differing backing is legal only for equal-width non-packed carriers, whose raw bits are interpreted under the selected operation type without retagging or numeric conversion.
 // The full-shape source has the destination valid geometry. The broadcast geometry requires ValidRows >= 1 and ValidColumns equal to destination.ValidColumns; only BroadcastTile[0,c] supplies the broadcast value. All source valid regions remain fully defined. Numeric encoding validation uses the selected operation DataType for the full-shape source and selected broadcast elements; broadcast rows after row zero are defined but are not encoding-validated.
 // The complete BSTART, B.DIM, B.DATR, layout, PE-mask, integer DIV, numeric-status, padding, alias, snapshot, and atomic-publication rules remain unchanged.
+// TF32, HF32, E4M3 and E5M2 steps MUST use the result and flag rules
+// of PTO-TILE-NARROW-ARITHMETIC-001.
 // NDF-END: PTO-TCOLEXPANDSUB-CONTRACT-001
 readonly func TCOLEXPANDSUBOperation() => TileOperation
 begin

@@ -19,7 +19,7 @@ This page is a generated reference view of the normative ASL unit.
 
 它路由的命令包括头部命令 `B.CATR`、`B.DATR`、`B.FPATR`、`B.DIM`、`B.IOR`、`B.IOT`、`B.IOS`、`B.SUBVIEW` 和 `B.ASSEMBLE`，生命周期命令 `BSTART`、`BSTOP` 和 `B.HINT`，帧命令，`HL.Q*` 队列命令，以及 `MCOPY` 和 `MSET`。
 
-本单元还定义了 `BundleFixedPointAttributesCanBePlaced`，即 `B.FPATR` 的位置规则。
+命令处理器使用[命令数据属性](command-data-attributes.md)单元中的 `BundleFixedPointAttributesCanBePlaced` 检查 `B.FPATR` 的位置。
 
 <!-- PTO-READER-BLOCK: block-model-dispatch-commands-concepts role=concepts-state -->
 ## 概念与可见状态
@@ -42,7 +42,7 @@ This page is a generated reference view of the normative ASL unit.
 
 只要记录了任何故障，该函数就返回 `CommandExecution_Rejected`，且不推进 `TPC`。
 
-`B.FPATR` 的位置规则更严格。它必须出现在头部、至多一次、位于任何 `B.IOR`、`B.IOT` 或 `B.IOS` 之前，并且只在所选操作是 Tile 矩阵操作或尚未安装操作描述符时出现。
+`B.FPATR` 必须出现在头部，至多出现一次，并位于任何有效的 GPR、Local Tile 或 Shared Tile 绑定之前。所选操作必须是 Tile 矩阵操作，或者操作描述符尚未安装。此前仅出现零掩码的 `B.IOT` 或 `B.IOS` 时，仍可以使用 `B.FPATR`。
 
 寄存器形式的 `B.DIM` 把一个 GPR 值与可选的 `uimm17` 相加，并保留低 16 位。立即数形式使用 `imm8`。对同一维度给出第二个值会引发 `Fault_BundleControl`。
 

@@ -141,6 +141,7 @@ BSTOP
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/elementwise-tile-tile/transcendental/TREM.asl -->
 ```asl
     var result = destination;
+    var flags = Zeros{5};
     for row = 0 to rows - 1 looplimit 65536 do
         for column = 0 to columns - 1 looplimit 65536 do
             let r = row as integer {0..65535};
@@ -156,7 +157,11 @@ BSTOP
                     value = TileIntegerDivRemValue(
                         TileBinary_REM, data_type, left_value, right_value);
                 else
-                    value = TileProfileFloatingModulo(data_type, left_value, right_value);
+                    let (remainder, step_flags) =
+                        ReferenceTileFloatingModulo(
+                            data_type, left_value, right_value);
+                    value = remainder;
+                    flags = flags OR step_flags;
                 end;
             else
                 value = BundleExecutionMaskDestinationValue(left.layout, r, c, Zeros{PTO_XLEN});
@@ -166,8 +171,10 @@ BSTOP
     end;
     result = TileWithValidRegionDefined(result);
     let pad = CurrentBundlePadValue();
-    return if result.storage_kind == TileStorage_PredicateCell then
+    result = if result.storage_kind == TileStorage_PredicateCell then
         PredicateCellWithPadding(result, pad) else TileWithPadding(result, pad);
+    RecordNumericStatusFlags(flags);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

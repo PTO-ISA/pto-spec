@@ -2,11 +2,14 @@
 // PTO-REVIEW: {"review_method":"formal-definition-read","outcome":"FORMAL-COMPLETE","reviewed_fields":["assembly","encoding","defaults","operation","state","memory","ordering","faults","reserved"]}
 // NDF-BEGIN: PTO-BSTART-MGATHER-MASK-SCHEMA-001
 // ndf: kind=contract level=L1 layer=block status=accepted
-// A participating BSTART.MGATHER.MASK block MUST contain explicit B.IOR, LB0,
-// and exactly one terminating Local B.IOT carrying IndexTile, MaskTile, and
-// destination. Omitted LB1, LB2, and B.DATR MUST use the masked-gather defaults.
-// B.IOR RegSrc0 MUST supply the GM base; RegSrc1, RegSrc2, and RegDst MUST
-// encode zero.
+// A participating block MUST bind the explicit GM base B.IOR and follow
+// the optional range and GPR ExecutionMask schema in
+// PTO-INDEXED-TLSU-RANGE-BINDING-001. Dimensions MUST use effective values
+// under PTO-BUNDLE-DIMENSION-DEFAULT-001.
+// Its Local B.IOT binds IndexTile, operation MaskTile, and destination.
+// With an applicable PredicateCell ExecutionMask, the first B.IOT binds
+// IndexTile and operation MaskTile, and a second, terminating B.IOT binds
+// the ExecutionMask and destination.
 // NDF-END: PTO-BSTART-MGATHER-MASK-SCHEMA-001
 readonly func BSTARTMGATHERMASKEncodingMatches(operation: CommandOperation) => boolean
 begin

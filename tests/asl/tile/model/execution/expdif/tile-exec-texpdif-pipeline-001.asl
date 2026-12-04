@@ -1,4 +1,4 @@
-// PTO-TEST: {"id":"PTO-AVS-TILE-TEXPDIF-PIPELINE-001","source":"asl/tile/model/execution/expdif.asl","requirements":["PTO-INST-TILE-TEXPDIF","PTO-TEXPDIF-CONTRACT-001"],"kind":"execution","summary":"TEXPDIF uses typed SUB then natural EXP and exact widening before FP32 SUB for mixed pairs","pass_condition":"all five typed pairs produce profile results and mixed discriminators equal widen-first vectors, distinct from source-precision subtraction vectors","related_sources":["asl/tile/model/execution/expansion.asl","asl/tile/model/execution/unary.asl","asl/tile/model/execution/elementwise.asl"]}
+// PTO-TEST: {"id":"PTO-AVS-TILE-TEXPDIF-PIPELINE-001","source":"asl/tile/model/execution/expdif.asl","requirements":["PTO-INST-TILE-TEXPDIF","PTO-TEXPDIF-CONTRACT-001"],"kind":"execution","summary":"TEXPDIF uses typed SUB then natural EXP and exact widening before FP32 SUB for mixed pairs","pass_condition":"all five typed pairs produce profile results and mixed discriminators equal widen-first vectors, distinct from source-precision subtraction vectors, and report NX","related_sources":["asl/tile/model/execution/expansion.asl","asl/tile/model/execution/unary.asl","asl/tile/model/execution/elementwise.asl"]}
 func ExpectedTexdifSameType(data_type: TileDataType,
                             left: Word, right: Word) => (Word, bits(5))
 begin
@@ -52,7 +52,7 @@ begin
         Zeros{PTO_XLEN} + 0x3f80, Zeros{PTO_XLEN} + 0x3b00);
     assert bf16_mixed == Zeros{PTO_XLEN} + 0x402da16e;
     assert bf16_mixed != Zeros{PTO_XLEN} + 0x402df854;
-    assert fp16_mixed_flags == Zeros{5};
-    assert bf16_mixed_flags == Zeros{5};
+    assert fp16_mixed_flags == '10000';
+    assert bf16_mixed_flags == '10000';
     return 0;
 end;

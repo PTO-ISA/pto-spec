@@ -1,4 +1,4 @@
-// PTO-UNIT: {"id":"PTO-SCALAR-MODEL-SYS-SEMANTICS","surface":"scalar","classification":["model","sys","semantics"],"depends_on":["PTO-ARCH-SYSTEM-REGISTERS-ADDRESSING","PTO-ARCH-PROGRAMMING-MODEL-EXECUTION-CONTEXT","PTO-ARCH-STATE-CORE-SYNCHRONIZATION","PTO-ARCH-STATE-MESSAGE-BUFFER-STATE","PTO-BLOCK-MODEL-STATE-BARG","PTO-SCALAR-MODEL-AMO-SEMANTICS"]}
+// PTO-UNIT: {"id":"PTO-SCALAR-MODEL-SYS-SEMANTICS","surface":"scalar","classification":["model","sys","semantics"],"depends_on":["PTO-ARCH-SYSTEM-REGISTERS-ADDRESSING","PTO-ARCH-PROGRAMMING-MODEL-EXECUTION-CONTEXT","PTO-ARCH-STATE-CORE-SYNCHRONIZATION","PTO-ARCH-STATE-MESSAGE-BUFFER-STATE","PTO-ARCH-STATE-TRAP-CONTEXT","PTO-BLOCK-MODEL-STATE-BARG","PTO-SCALAR-MODEL-AMO-SEMANTICS"]}
 // PTO-REQ-SCALAR-SYS-001, PTO-REQ-MEMORY-RC-001: PTO base SSR access,
 // architectural time, and data/instruction fences.
 
@@ -259,21 +259,23 @@ begin
     end;
     let target = CurrentACR();
     let recovery_context = _TrapContexts[[target]];
+    let recovery_registers = ReadTrapContextRegisterImage(target);
     if !TrapContextRecoverable(target) then
         SetFault(Fault_ExecutionStateCheck, ReadPC());
-        if recovery_context.valid then
-            _TrapContexts[[target]] = recovery_context;
-        end;
+    elsif CompleteBundleAt(_BundleSequentialPC) then
+        let recovered = RecoverTrapContext(target);
+        assert recovered;
+        _ArchitectureRequestEpoch = _ArchitectureRequestEpoch + 1;
+        _ControlRequestOperand[3:0] = request_type;
         return;
     end;
-    if !CompleteBundleAt(_BundleSequentialPC) then
+    // If fault entry used the recovery ring, retain its previous image and
+    // leave the new fault diagnostics and vector entry in effect.
+    if recovery_context.valid && _LastFault != Fault_None &&
+       CurrentACR() == target then
         _TrapContexts[[target]] = recovery_context;
-        return;
+        WriteTrapContextRegisterImage(target, recovery_registers);
     end;
-    let recovered = RecoverTrapContext(target);
-    assert recovered;
-    _ArchitectureRequestEpoch = _ArchitectureRequestEpoch + 1;
-    _ControlRequestOperand[3:0] = request_type;
 end;
 
 readonly func IsSystemBlockScalarOperation(operation: ScalarOperation)

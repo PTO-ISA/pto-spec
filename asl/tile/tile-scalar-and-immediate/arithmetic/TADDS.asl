@@ -26,7 +26,7 @@ end;
 pure func TADDSDataTypeLegal(
     data_type: TileDataType) => boolean
 begin
-    return TileBinaryDataTypeSupported(
+    return TileScalarBinaryDataTypeSupported(
         TileBinary_ADD,
         data_type);
 end;

@@ -1645,7 +1645,8 @@ ISSUE360_GM_OBLIGATION_HELPERS = {
         "after_callers": {
             ("ExecuteBundleAtomicTSTOREOperation",
              "asl/block/model/dispatch/tlsu-atomic-tstore.asl"),
-            ("TSTORE", "asl/tile/model/memory/load-store.asl"),
+            ("TSTOREFromValue",
+             "asl/tile/memory-and-data-movement/regular/TSTORE.asl"),
         },
     },
 }
@@ -1660,6 +1661,80 @@ ISSUE360_GM_OBLIGATION_HELPER_CLASSIFICATION = (
 # unrelated helper, relocation, duplicate, or layout-bearing mutation still
 # fails closed. Current meaning is owned by ADR-TILE-0008 and
 # PTO-TILE-MODEL-EXECUTION-MASK-APPLICABILITY-001.
+RECONCILIATION_HELPER_DELTAS = {'BundleEffectiveTStoreColumns': {'after': [('asl/block/model/dispatch/tile-instruction-operands.asl',
+                                             set())],
+                                  'after_callers': {('BundleTileInstructionOperands',
+                                                     'asl/block/model/dispatch/tile-instruction-operands.asl'),
+                                                    ('ExecuteBundleNormalLocalTSTORE',
+                                                     'asl/block/model/dispatch/tile-instruction-operands.asl')},
+                                  'before': [],
+                                  'before_callers': set()},
+ 'BundleGMOVPeerWord': {'after': [('asl/block/model/dispatch/tlsu-gmov.asl', set())],
+                        'after_callers': {('CaptureBundleGMOVSourceSelection',
+                                           'asl/block/model/dispatch/tlsu-gmov.asl'),
+                                          ('ExecuteBundleGMOVOperation',
+                                           'asl/block/model/dispatch/tlsu-gmov.asl')},
+                        'before': [],
+                        'before_callers': set()},
+ 'ExecuteBundleNormalLocalTSTORE': {'after': [('asl/block/model/dispatch/tile-instruction-operands.asl',
+                                               {'RowMajor'})],
+                                    'after_callers': {('ExecuteBundleTileOperationLocallyWithAcceptedApplicabilityRules',
+                                                       'asl/block/model/dispatch/tile-execution.asl')},
+                                    'before': [],
+                                    'before_callers': set()},
+ 'TileExpdifValueWithFlags': {'after': [('asl/tile/model/execution/expdif.asl', set())],
+                              'after_callers': {('TileExpdifValueWithTypesAndFlags',
+                                                 'asl/tile/model/execution/expdif.asl')},
+                              'before': [],
+                              'before_callers': set()},
+ 'TileMatrixAccumulatorDestinationLegal': {'after': [],
+                                           'after_callers': set(),
+                                           'before': [('asl/tile/model/legality/matrix-shape.asl', set())],
+                                           'before_callers': {('TileOperandsLegal_TMATMUL_ACC',
+                                                               'asl/tile/model/legality/matrix-shape.asl'),
+                                                              ('TileOperandsLegal_TMATMUL_MX_ACC',
+                                                               'asl/tile/model/legality/matrix-shape.asl')}},
+ 'TileMatrixMXInputTypesLegal': {'after': [('asl/tile/model/legality/matrix-functions.asl', set())],
+                                 'after_callers': {('ExecuteBundleTMATMULOperation',
+                                                    'asl/block/model/dispatch/cube-tmatmul.asl')},
+                                 'before': [],
+                                 'before_callers': set()},
+ 'TileMatrixResultShapeLegal': {'after': [('asl/tile/model/legality/matrix-shape.asl', set())],
+                                'after_callers': {('TileMatrixDestinationLegal',
+                                                   'asl/tile/model/legality/matrix-shape.asl'),
+                                                  ('TileOperandsLegal_TMATMUL_ACC',
+                                                   'asl/tile/model/legality/matrix-shape.asl'),
+                                                  ('TileOperandsLegal_TMATMUL_MX_ACC',
+                                                   'asl/tile/model/legality/matrix-shape.asl')},
+                                'before': [],
+                                'before_callers': set()},
+ 'TileNarrowArithmeticDataType': {'after': [('asl/tile/model/numeric/reference-conversion.asl', set())],
+                                  'after_callers': {('ReferenceTileNarrowBinary',
+                                                     'asl/tile/model/numeric/reference-conversion.asl'),
+                                                    ('ReferenceTileUnaryFinite',
+                                                     'asl/tile/model/numeric/reference-conversion.asl'),
+                                                    ('TileProfileBinaryWithFlags',
+                                                     'asl/tile/model/execution/elementwise.asl')},
+                                  'before': [],
+                                  'before_callers': set()},
+ 'TileProfileBinary': {'after': [],
+                       'after_callers': set(),
+                       'before': [('asl/tile/model/execution/elementwise.asl', set())],
+                       'before_callers': {('ExecuteTileBinary', 'asl/tile/model/execution/elementwise.asl')}},
+ 'TileScalarBinaryDataTypeSupported': {'after': [('asl/tile/model/legality/dtype-layout.asl', set())],
+                                       'after_callers': {('SelectedBundleClosedTileScalarBinarySchemaLegal',
+                                                          'asl/block/model/dispatch/tile-scalar-schema.asl'),
+                                                         ('TADDSDataTypeLegal',
+                                                          'asl/tile/tile-scalar-and-immediate/arithmetic/TADDS.asl'),
+                                                         ('TDIVSDataTypeLegal',
+                                                          'asl/tile/tile-scalar-and-immediate/arithmetic/TDIVS.asl'),
+                                                         ('TileOperandsLegal_ExecuteTileScalar',
+                                                          'asl/tile/model/legality/operand-schema.asl'),
+                                                         ('TileOperandsLegal_ExecuteTileScalarToValue',
+                                                          'asl/tile/model/legality/destination-value.asl')},
+                                       'before': [],
+                                       'before_callers': set()}}
+
 EXECUTION_MASK_HELPER_DEFINITION_DELTAS = {
     "BundleExecutionMaskActiveAt": {
         "before": [],
@@ -1739,7 +1814,7 @@ EXECUTION_MASK_HELPER_DEFINITION_DELTAS = {
     },
     "BundleTileInstructionOperands": {
         "before": [("asl/block/model/dispatch/tile-schema.asl", set())],
-        "after": [("asl/block/model/dispatch/tile-instruction-operands.asl", LOCAL_CUBE_LAYOUTS)],
+        "after": [("asl/block/model/dispatch/tile-instruction-operands.asl", LOCAL_CUBE_LAYOUTS | {"RowMajor"})],
     },
     "ExecuteTileCompareCellAs": {
         "before": [("asl/tile/model/execution/comparison.asl", set())],
@@ -3065,7 +3140,8 @@ def _layout_predicate_function(name: str) -> bool:
     if name.startswith("TileOperandsLegal_"):
         return True
     if name in {
-        "TileMatrixMLayoutLegal", "TileMatrixBiasShapeLegal", "TileElementwiseLayoutSupported",
+        "TileMatrixMLayoutLegal", "TileMatrixBiasShapeLegal", "TileMatrixResultShapeLegal",
+        "TileElementwiseLayoutSupported",
         "TileReductionAndExpansionLayoutSupported", "TileCellRearrangementLayoutLegal",
         "TileDescriptorLegal", "TileGenericIndexingPermitted", "TileLayoutShapeLegal",
         "TileCubeDescriptorLegal", "TileCubeDescriptorShapeLegal",
@@ -3223,6 +3299,22 @@ def _operation_model(meta: dict[str, Any], content: str, reach: dict[str, Any], 
     # RowMajor.  Only an explicit authoritative RowMajor predicate contributes
     # RowMajor here; generic descriptor predicates provide the remaining
     # accepted layouts.
+    # The TSTORE RowMajor statement qualifies only Normal Local NORM. Other
+    # forms continue through the generic descriptor predicate. Do not turn
+    # that conditional statement into an unconditional role restriction.
+    if mnemonic == "TSTORE" and re.search(
+        r"Normal Local NORM stores.*?RowMajor source", contract, re.IGNORECASE
+    ) and "TileDescriptorLegal" in reachable_names:
+        has_explicit_row_major = False
+        dispatch = definitions.get("ExecuteBundleTileOperationLocallyWithAcceptedApplicabilityRules", [])
+        normal = definitions.get("ExecuteBundleNormalLocalTSTORE", [])
+        dispatch_guard = ("CurrentBundleTileLayout() == TileLayout_RowMajor &&\n"
+                          "       _Tiles[[operands.source0]].layout == TileLayout_RowMajor then")
+        if (len(dispatch) != 1 or dispatch_guard not in dispatch[0]["body"] or
+                len(normal) != 1 or
+                "tile.layout != TileLayout_RowMajor" not in normal[0]["body"] or
+                "!TileOperandsLegal_TSTORE(operands.address, operands.scalar0, source)" not in normal[0]["body"]):
+            errors.append("TSTORE Normal Local NORM guarded dispatch changed")
     if has_explicit_row_major:
         for role in roles:
             if not contract_layouts[role["field"]]:
@@ -4430,6 +4522,24 @@ def _helper_deltas(before: dict[str, Any], after: dict[str, Any], before_defs: d
                     "owner_decision": ISSUE349_PREDICATECELL_CLASSIFICATION,
                 })
                 continue
+            if name in RECONCILIATION_HELPER_DELTAS:
+                spec = RECONCILIATION_HELPER_DELTAS[name]
+                def shape(rows):
+                    return sorted((row["path"], tuple(sorted(row["layouts"]))) for row in rows)
+                def expected(rows):
+                    return sorted((path, tuple(sorted(layouts))) for path, layouts in rows)
+                before_callers = _direct_callers(before_defs, name)
+                after_callers = _direct_callers(after_defs, name)
+                valid = (shape(old_defs) == expected(spec["before"]) and
+                         shape(new_defs) == expected(spec["after"]) and
+                         before_callers == spec["before_callers"] and
+                         after_callers == spec["after_callers"])
+                if not valid:
+                    errors.append(f"reconciliation helper owner/layout/caller closure mismatch: {name}")
+                rows.append({"name": name, "classification": "reconciled helper closure" if valid else "UNCLASSIFIED",
+                             "before": old_defs, "after": new_defs,
+                             "before_callers": sorted(before_callers), "after_callers": sorted(after_callers)})
+                continue
             if name in EXECUTION_MASK_HELPER_DEFINITION_DELTAS:
                 spec = EXECUTION_MASK_HELPER_DEFINITION_DELTAS[name]
                 old_shape = sorted(
@@ -4974,6 +5084,32 @@ def _census_texts(before_map: dict[str, str], after_map: dict[str, str], baselin
     errors.extend(e)
     after_reach, e, after_defs = _helper_snapshot(after_map, after_meta)
     errors.extend(e)
+    # These store helpers remain defined but no longer occur in the generic
+    # operation reachability closure after the by-value store split. Audit
+    # their owner, layout domain and every caller independently of reachability.
+    store_path = "asl/tile/model/memory/load-store.asl"
+    tstore_path = "asl/tile/memory-and-data-movement/regular/TSTORE.asl"
+    store_helpers = {
+        "ExecuteTileStoreSnapshot": (
+            tstore_path, {("TSTOREFromValue", tstore_path)}),
+        "ExecuteTileStoreSnapshotProgress": (
+            tstore_path, {
+                ("ExecuteTileStoreSnapshot", tstore_path),
+                ("ProgressKernelGMObligationsForCore",
+                 "asl/tile/model/memory/gm-obligation-progress.asl"),
+            }),
+        "TileStoreFootprintIsValidated": (
+            store_path, {("TSTOREFromValue", tstore_path)}),
+        "TileStoreHasActiveElements": (
+            store_path, {("TSTOREFromValue", tstore_path)}),
+    }
+    if "TSTOREFromValue" in after_defs:
+        for name, (owner, callers) in store_helpers.items():
+            definitions = after_defs.get(name, [])
+            if (len(definitions) != 1 or definitions[0]["path"] != owner or
+                    set(LAYOUT_RE.findall(definitions[0]["body"])) or
+                    _direct_callers(after_defs, name) != callers):
+                errors.append(f"TSTORE by-value helper owner/layout/caller closure mismatch: {name}")
     errors.extend(_issue371_b64_closure(after_map, after_defs))
     errors.extend(_issue374_shared_matrix_closure(after_defs))
     baseline_fixture, fixture_errors, fixture_payload = _load_baseline_fixture(before_inventory, baseline)
@@ -6291,7 +6427,9 @@ def _issue360_gm_obligation_helper_mutation_canaries() -> None:
         row["name"] for row in result["common_helper_deltas"]
         if row.get("classification") == ISSUE360_GM_OBLIGATION_HELPER_CLASSIFICATION
     }
-    if not result["pass"] or not set(ISSUE360_GM_OBLIGATION_HELPERS).issubset(classified):
+    independently_checked = {"ExecuteTileStoreSnapshot", "ExecuteTileStoreSnapshotProgress",
+                             "TileStoreFootprintIsValidated", "TileStoreHasActiveElements"}
+    if not result["pass"] or not (set(ISSUE360_GM_OBLIGATION_HELPERS) - independently_checked).issubset(classified):
         raise AssertionError(
             "Issue #360 helper owner/layout/caller inventory is incomplete: "
             + "; ".join(result["errors"][:12])
@@ -6547,6 +6685,41 @@ def _issue360_gm_obligation_helper_mutation_canaries() -> None:
         raise AssertionError("Issue #397 Shared subview helper owner drift did not fail closed")
 
 
+def _reconciliation_mutation_canaries() -> None:
+    paths = source_paths(BASELINE_OBJECT, "working-tree")
+    baseline = _ref_texts(BASELINE_OBJECT, paths)
+    candidate = _ref_texts("working-tree", paths)
+    cases = [
+        ("asl/tile/model/legality/matrix-shape.asl",
+         "_Tiles[[destination]].layout == _Tiles[[left]].layout;",
+         "TRUE;", "unclassified relation delta"),
+        ("asl/block/model/dispatch/tile-execution.asl",
+         "_Tiles[[operands.source0]].layout == TileLayout_RowMajor then",
+         "_Tiles[[operands.source0]].layout != TileLayout_RowMajor then",
+         "TSTORE Normal Local NORM guarded dispatch changed"),
+    ]
+    for path, original, replacement, expected in cases:
+        if original not in candidate[path]:
+            raise AssertionError(f"reconciliation canary source missing: {original}")
+        mutated = dict(candidate)
+        mutated[path] = mutated[path].replace(original, replacement, 1)
+        result = _census_texts(baseline, mutated, BASELINE_OBJECT,
+                               "reconciliation-mutated", enforce_closure=False)
+        if not any(expected in error for error in result["errors"]):
+            raise AssertionError(f"reconciliation mutation escaped: {original}")
+
+    mutated = dict(candidate)
+    path = "asl/block/model/dispatch/tile-instruction-operands.asl"
+    mutated[path] += ("\nfunc UnauthorizedStoreCaller() => boolean\nbegin\n"
+                      "    return ExecuteBundleNormalLocalTSTORE(DefaultTileInstructionOperands());\nend;\n")
+    result = _census_texts(baseline, mutated, BASELINE_OBJECT,
+                           "reconciliation-extra-caller", enforce_closure=False)
+    if not any("reconciliation helper owner/layout/caller closure mismatch: ExecuteBundleNormalLocalTSTORE" in error
+               for error in result["errors"]):
+        raise AssertionError("unlisted normal TSTORE helper caller escaped")
+
+
+
 def self_test() -> None:
     base = _fixture()
     good = _census_texts(base, base, "fixture-baseline", "fixture-candidate", enforce_closure=False)
@@ -6621,6 +6794,7 @@ def self_test() -> None:
     result = _census_texts(base, missing, "fixture-baseline", "fixture-candidate", enforce_closure=False)
     if result["pass"] or not any("missing authoritative PTO-INSTRUCTION" in error or "inventory changed" in error for error in result["errors"]):
         raise AssertionError("missing inventory owner canary failed closed")
+    _reconciliation_mutation_canaries()
     _real_relation_mutation_canaries()
     _execution_mask_support_mutation_canaries()
     _issue349_predicatecell_helper_mutation_canaries()

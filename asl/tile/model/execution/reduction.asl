@@ -1,6 +1,13 @@
 // PTO-UNIT: {"id":"PTO-TILE-MODEL-EXECUTION-REDUCTION","surface":"tile","classification":["model","execution","reduction"],"depends_on":["PTO-TILE-MODEL-EXECUTION-ELEMENTWISE","PTO-TILE-MODEL-STATE-TYPES"]}
 // PTO-REQ-TEPL-REDUCE-001: exact row, column, and index reductions.
 
+// NDF-BEGIN: PTO-TILE-ARG-REDUCTION-NAN-001
+// ndf: kind=executable level=L3 layer=tile status=accepted
+// When every element of a floating-point ARGMIN or ARGMAX axis is NaN, the
+// result MUST be U32 index zero. The ordinary typed MIN/MAX steps and the
+// accumulation of their numeric flags MUST still execute.
+// NDF-END: PTO-TILE-ARG-REDUCTION-NAN-001
+
 pure func TileReductionOneEncoding(
     data_type: TileDataType) => Word
 begin
@@ -138,6 +145,9 @@ begin
             operation == TileReduction_PRODUCT;
         let first_inner =
             if identity_reduction then 0 else 1;
+        let index_reduction =
+            operation == TileReduction_ARGMIN ||
+            operation == TileReduction_ARGMAX;
 
         if first_inner < inner_count then
             for inner = first_inner to inner_count - 1
@@ -159,9 +169,11 @@ begin
                 accumulator = next;
                 accumulated_flags =
                     accumulated_flags OR element_flags;
-                if selected &&
-                   (operation == TileReduction_ARGMIN ||
-                    operation == TileReduction_ARGMAX) then
+                // Canonicalizing a NaN does not select a new index.
+                if index_reduction && selected &&
+                   (!TileDataTypeIsFloating(operation_type) ||
+                    !NumericValueClassIsNaN(
+                        TileNumericValueClass(operation_type, next))) then
                     selected_index =
                         inner as integer {0..65535};
                 end;
@@ -176,8 +188,7 @@ begin
             result_tile,
             destination_row as integer {0..65535},
             destination_column as integer {0..65535});
-        if operation == TileReduction_ARGMIN ||
-           operation == TileReduction_ARGMAX then
+        if index_reduction then
             result_tile = TileInfoWithLogicalElement(result_tile,
                 destination_element, NaturalToWord(
                     selected_index as integer {0..262144}));

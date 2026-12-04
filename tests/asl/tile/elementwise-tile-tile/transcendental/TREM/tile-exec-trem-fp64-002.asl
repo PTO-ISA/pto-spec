@@ -1,4 +1,4 @@
-// PTO-TEST: {"id":"PTO-AVS-TILE-TREM-FP64-002","source":"asl/tile/elementwise-tile-tile/transcendental/TREM.asl","requirements":["PTO-INST-TILE-TREM","PTO-TREM-CONTRACT-001"],"kind":"execution","summary":"TREM computes binary64 remainder with an unbounded exact truncation quotient","pass_condition":"maximum finite binary64 modulo positive one is positive zero without numeric flags","related_sources":["asl/tile/model/numeric/reference-conversion.asl"]}
+// PTO-TEST: {"id":"PTO-AVS-TILE-TREM-FP64-002","source":"asl/tile/elementwise-tile-tile/transcendental/TREM.asl","requirements":["PTO-INST-TILE-TREM","PTO-TREM-CONTRACT-001"],"kind":"execution","summary":"TREM computes binary64 remainder with an unbounded exact floor quotient","pass_condition":"maximum finite binary64 modulo positive one is positive zero without numeric flags","related_sources":["asl/tile/model/numeric/reference-conversion.asl"]}
 func main() => integer
 begin
     ResetProfileState();

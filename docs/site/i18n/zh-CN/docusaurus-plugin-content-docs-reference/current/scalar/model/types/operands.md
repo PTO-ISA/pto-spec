@@ -51,9 +51,9 @@ GPR 源总是合法。队列源仅在该条目的有效位置位时合法。`Sca
 
 设计要点：队列读取不消耗条目。同一条目可以供多条指令使用，读取队列后发生故障的指令也没有改变该队列。在本单元中，条目只有在之后又发生四次压入时才被移出队列。
 
-`C.SDI`、`C.SLLI`、`C.SRLI` 和 `C.SWI` 读取 T#1，但不在字段中指明它，`ScalarImplicitSourceOperandsLegal` 要求它们的 T#1 有效。`C.CMP.EQI` 和 `C.CMP.NEI` 也隐式读取 T#1，但该函数不检查它们。
+`C.CMP.EQI`、`C.CMP.NEI`、`C.SDI`、`C.SLLI`、`C.SRLI` 和 `C.SWI` 隐式读取 `T#1`。`ScalarImplicitSourceOperandsLegal` 检查其可用性。
 
-设计要点：对这四个运算，可用性在顶层合法性检查期间、族处理函数运行之前检查。若 T#1 为空，指令会在任何处理函数效果之前引发 `Fault_IllegalInstruction`，而不是读取陈旧值。
+[标量分派器](../dispatch/top-level.md) 在调用指令族处理函数之前执行该检查。
 
 `WriteCompressedTResult` 总是压入 T。使用它的压缩形式（例如 `C.LDI` 和 `C.SLLI`）没有目标字段；`C.MOVI` 和 `C.MOVR` 则写入编码的 `RegDst`。
 
@@ -119,7 +119,9 @@ readonly func ScalarImplicitSourceOperandsLegal(
     => boolean
 begin
     case operation of
-        when ScalarOperation_C_SDI,
+        when ScalarOperation_C_CMP_EQI,
+             ScalarOperation_C_CMP_NEI,
+             ScalarOperation_C_SDI,
              ScalarOperation_C_SLLI,
              ScalarOperation_C_SRLI =>
             return TemporaryQueueSourceAvailable(TRUE, 0);

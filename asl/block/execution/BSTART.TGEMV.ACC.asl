@@ -9,7 +9,7 @@
 // MUST equal one.
 // AType and BType must be supported ordinary Matrix types from one numeric
 // class. C is one explicit Local MxN accumulator source and D is a newly
-// published destination; C and D may use one architectural Tile name. M is
+// published destination. C and D MUST satisfy PTO-CUBE-ACCUMULATOR-OUTPUT-001. M is
 // fixed to one and every Shared binding is illegal.
 // TransA and TransB MUST remain zero and every Shared binding MUST reject.
 // Every common nonzero Local PE mask is legal; mask zero is a strict no-op.

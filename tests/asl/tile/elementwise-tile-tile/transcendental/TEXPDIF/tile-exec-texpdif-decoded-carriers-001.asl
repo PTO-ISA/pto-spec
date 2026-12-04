@@ -56,14 +56,14 @@ begin
     assert ReadTileElement(destination, 1, 0) == Zeros{PTO_XLEN};
     assert _Tiles[[1]].data_type == TileDataType_U16;
     assert _Tiles[[2]].data_type == TileDataType_S16;
-    let (expected0, flags0) = TileExpdifValueWithTypesAndFlags(
+    let (expected0, -) = TileExpdifValueWithTypesAndFlags(
         TileDataType_FP16, TileDataType_FP32,
         Zeros{PTO_XLEN} + 0x2000, Zeros{PTO_XLEN} + 0x0001);
-    let (expected1, flags1) = TileExpdifValueWithTypesAndFlags(
+    let (expected1, -) = TileExpdifValueWithTypesAndFlags(
         TileDataType_FP16, TileDataType_FP32,
         Zeros{PTO_XLEN} + 0x3c00, Zeros{PTO_XLEN});
     assert expected0 == ReadTileElement(destination, 0, 0);
     assert expected1 == ReadTileElement(destination, 0, 1);
-    assert NumericStatusFlags() == (flags0 OR flags1);
+    assert NumericStatusFlags() == '10000';
     return 0;
 end;

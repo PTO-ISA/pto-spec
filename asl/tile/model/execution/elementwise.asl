@@ -260,20 +260,6 @@ begin
     end;
 end;
 
-func TileProfileFloatingModulo(data_type: TileDataType,
-                                               left: Word, right: Word) => Word
-begin
-    let (result, -) = ReferenceTileFloatingModulo(data_type, left, right);
-    return result;
-end;
-
-func TileProfileFloatingModuloFlags(
-    data_type: TileDataType, left: Word, right: Word) => bits(5)
-begin
-    let (-, flags) = ReferenceTileFloatingModulo(data_type, left, right);
-    return flags;
-end;
-
 func TileProfileBinaryWithFlags(
     op: TileBinaryOperation,
     data_type: TileDataType,
@@ -303,9 +289,7 @@ begin
             result,
             if invalid then Zeros{5} + 1 else Zeros{5});
     elsif op == TileBinary_REM then
-        return (
-            TileProfileFloatingModulo(data_type, left, right),
-            TileProfileFloatingModuloFlags(data_type, left, right));
+        return ReferenceTileFloatingModulo(data_type, left, right);
     else
         let control = DefaultNumericExecutionControl();
         var operation: FloatingBinaryOperation;
@@ -316,6 +300,9 @@ begin
             when TileBinary_DIV => operation = FloatingBinary_DIV;
             when TileBinary_EXPDIF => unreachable;
             otherwise => unreachable;
+        end;
+        if TileNarrowArithmeticDataType(data_type) then
+            return ReferenceTileNarrowBinary(operation, data_type, left, right);
         end;
         return ScalarFPBinaryProfile(
             operation,
@@ -351,6 +338,7 @@ begin
     // Snapshot both sources before the first destination write. This defines
     // source/destination aliasing as read-before-write.
     var result = destination_tile;
+    var flags = Zeros{5};
     for row = 0 to left_tile.valid_rows - 1 looplimit 65536 do
         for column = 0 to left_tile.valid_columns - 1 looplimit 65536 do
             let left_element = TileLogicalLinearIndex(left_tile,
@@ -363,9 +351,13 @@ begin
             if BundleExecutionMaskActiveAt(
                    left_tile.layout, row as integer {0..65535},
                    column as integer {0..65535}) then
-                value = TileProfileBinary(op, operation_type,
-                    TileReadLogicalElement(left_tile, left_element),
-                    TileReadLogicalElement(right_tile, right_element));
+                let (active_value, active_flags) =
+                    TileProfileBinaryWithFlags(
+                        op, operation_type,
+                        TileReadLogicalElement(left_tile, left_element),
+                        TileReadLogicalElement(right_tile, right_element));
+                value = active_value;
+                flags = flags OR active_flags;
             else
                 value = BundleExecutionMaskDestinationValue(
                     left_tile.layout, row as integer {0..65535},
@@ -380,6 +372,7 @@ begin
             PredicateCellWithPadding(result, CurrentBundlePadValue())
             else TileWithPadding(result, CurrentBundlePadValue());
     end;
+    RecordNumericStatusFlags(flags);
     return result;
 end;
 

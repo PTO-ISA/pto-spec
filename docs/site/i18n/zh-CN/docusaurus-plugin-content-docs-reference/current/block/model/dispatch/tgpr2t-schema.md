@@ -48,12 +48,12 @@ NDF 条款 `PTO-BLOCK-MODEL-DISPATCH-TGPR2T-SCHEMA-001` 固定了操作数载体
 
 设计要点：NDF 条款 `PTO-BLOCK-MODEL-DISPATCH-TGPR2T-BOUNDARY-001` 规定结果是普通的数值 U8 CUBE Tile，既不是 PredicateCell，也不是 `TSEL` 或 `TSELS` 的隐式掩码。因此数据类型固定为 `U8`，并且整 Tile 检查属于本 schema，在处理器运行和结果发布之前完成。
 
-命令流在命令到达时更早受到检查。在 `TGPR2T` 指令束的第一个 `B.IOR` 之后，除非此前已出现零参与，下一条命令必须是第二个 `B.IOR` 或零参与的 `B.IOT`，否则引发 `Fault_BundleControl`。在两条记录都到齐之前出现非零参与的 `B.IOT` 也会引发 `Fault_BundleControl`。
+命令流在命令到达时更早受到检查。在 `TGPR2T` 指令束的第一个 `B.IOR` 之后，除非此前已出现零参与，下一条命令必须是第二个 `B.IOR` 或零参与的 `B.IOT`，否则引发 `Fault_BundleControl`。参与的 `B.IOT` 检查两条记录是否已绑定并且紧邻。如果零掩码 `B.IOT` 将两条记录隔开，则在参与的 `B.IOT` 处引发故障。如果只有零参与且没有有效的 Local 或 Shared 绑定，即使零掩码 `B.IOT` 将两条记录隔开，`BSTOP` 仍可完成该块，无需分配目标。
 
 <!-- PTO-READER-BLOCK: block-model-dispatch-tgpr2t-schema-boundaries role=boundaries -->
 ## 架构边界
 
-本单元返回布尔值，自身不引发故障。命令时的流规则与放置规则属于标量 schema 和命令所有者。四个选择子到操作数的映射属于 Tile 指令操作数所有者。把 GPR 值按位打包进 Tile 属于 Tile 谓词载体执行所有者。
+本单元为封闭 schema 和解码命令检查返回布尔值。[命令分派](commands.md)引发相应的命令故障，[标量 schema](scalar-schema.md)检查各条 B.IOR 记录的位置。四个选择子到操作数的映射属于 Tile 指令操作数所有者。把 GPR 值按位打包进 Tile 属于 Tile 谓词载体执行所有者。
 
 <!-- PTO-READER-BLOCK: block-model-dispatch-tgpr2t-schema-example role=example-usage -->
 ## 非规范阅读示例
@@ -78,9 +78,11 @@ NDF 条款 `PTO-BLOCK-MODEL-DISPATCH-TGPR2T-SCHEMA-001` 固定了操作数载体
 // PTO-UNIT: {"id":"PTO-BLOCK-MODEL-DISPATCH-TGPR2T-SCHEMA","surface":"block","classification":["model","dispatch","tgpr2t-schema"],"depends_on":["PTO-BLOCK-MODEL-DISPATCH-SCALAR-SCHEMA","PTO-TILE-MODEL-EXECUTION-PREDICATE-CARRIERS"]}
 // NDF-BEGIN: PTO-BLOCK-MODEL-DISPATCH-TGPR2T-SCHEMA-001
 // ndf: kind=contract level=L1 layer=block status=accepted
-// TGPR2T MUST consume exactly two contiguous source-only B.IOR records (3+1),
-// one terminating destination B.IOT, and one exact shape pair: LB1/LB0 is
-// 32/4 for CUBE_M32 or 16/8 for CUBE_M16. LB2 MUST have its default value one.
+// Participating TGPR2T MUST consume exactly two contiguous source-only B.IOR
+// records (3+1), one terminating destination B.IOT, and one exact shape pair.
+// A zero-mask B.IOT MAY retire between the two B.IOR records. If the records
+// are separated, a participating B.IOT MUST reject before binding. LB1/LB0
+// is 32/4 for CUBE_M32 or 16/8 for CUBE_M16. LB2 MUST have its default value one.
 // Wrong-split, surplus, or destination-bearing forms reject before allocation,
 // source reads, or publication.
 // NDF-END: PTO-BLOCK-MODEL-DISPATCH-TGPR2T-SCHEMA-001
@@ -117,6 +119,30 @@ begin
            BundleOperationGPRBindingValuesLegal(operation) &&
            TileTGPR2TRModeLegal(_BundleDataAttributes.rounding_mode) &&
            TileTGPR2TPadLegal();
+end;
+
+readonly func DecodedBundleCommandKeepsTGPR2TStreamLegal(
+    instruction: bits(64), form: integer {0..PTO_COMMAND_FORM_COUNT-1})
+    => boolean
+begin
+    let handler = CommandHandlerOfForm(form);
+    let zero_participation = handler == CommandHandler_BindBundleTileIO &&
+        PEMaskOfPEMode(DecodeCommandOperandRaw(
+            instruction, form, CommandField_PEMode)[2:0]) == Zeros{4};
+    return _BundleZeroParticipationSeen ||
+           !BundleTGPR2TSelected() ||
+           !_BundleScalarBindings[[0]].valid ||
+           _BundleScalarBindings[[1]].valid ||
+           handler == CommandHandler_BindBundleScalarIO ||
+           zero_participation;
+end;
+
+readonly func BundleTGPR2TScalarBindingsReadyForDestination() => boolean
+begin
+    return _BundleScalarBindings[[0]].valid &&
+           _BundleScalarBindings[[1]].valid &&
+           BundleScalarBindingImmediatelyFollowsFirst(
+               _BundleScalarBindings[[1]].command_pc);
 end;
 ```
 <!-- GENERATED-ASL-END: unit -->

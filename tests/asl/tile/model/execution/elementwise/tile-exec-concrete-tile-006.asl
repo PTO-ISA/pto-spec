@@ -25,20 +25,19 @@ begin
         Zeros{PTO_XLEN} + 4, Zeros{PTO_XLEN} + 5);
     let matrix_accumulate = TileProfileMatrixAccumulate(
         Zeros{PTO_XLEN} + 1, Zeros{PTO_XLEN} + 2, Zeros{PTO_XLEN} + 3,
-        TileDataType_U64, TileDataType_U64, TileDataType_U64,
-        DefaultNumericExecutionControl());
+        TileDataType_U32, TileDataType_U16, TileDataType_U16);
     let matrix_bias = TileProfileMatrixBias(Zeros{PTO_XLEN} + 7,
-        Zeros{PTO_XLEN} + 2, TileDataType_U64, TileDataType_U64);
+        Zeros{PTO_XLEN} + 2, TileDataType_U32, TileDataType_U32);
     let matrix_scaled_accumulate = TileProfileMatrixScaledAccumulate(
-        Zeros{PTO_XLEN} + 5, Zeros{PTO_XLEN} + 2,
-        Zeros{PTO_XLEN} + 3, Zeros{PTO_XLEN} + 4,
-        Zeros{PTO_XLEN} + 6, TRUE, TRUE, TileDataType_FP32,
+        Zeros{PTO_XLEN} + 0x40a00000, Zeros{PTO_XLEN} + 0x38,
+        Zeros{PTO_XLEN} + 0x3c, Zeros{PTO_XLEN} + 0x7f,
+        Zeros{PTO_XLEN} + 0x7f, TRUE, TRUE, TileDataType_FP32,
         TileDataType_E4M3, TileDataType_E5M2,
-        TileDataType_E8M0, TileDataType_E8M0);
+        TileDataType_E8M0, TileDataType_E8M0, 0);
     assert tile_expand == Zeros{PTO_XLEN} + 9;
     assert matrix_accumulate == Zeros{PTO_XLEN} + 7;
     assert matrix_bias == Zeros{PTO_XLEN} + 9;
-    assert matrix_scaled_accumulate == Zeros{PTO_XLEN} + 149;
+    assert matrix_scaled_accumulate == Zeros{PTO_XLEN} + 0x40c00000;
 
     WriteTPC(Zeros{PTO_XLEN} + 0x120);
     WriteBPC(Zeros{PTO_XLEN} + 0x100);

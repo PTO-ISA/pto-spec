@@ -6,19 +6,38 @@ begin
     SetCurrentACR(0);
     WriteTPC(Zeros{PTO_XLEN} + 0x240);
     WriteBPC(Zeros{PTO_XLEN} + 0x220);
+    _TQueueValid[[0]] = TRUE;
+    _UQueueValid[[0]] = TRUE;
     SaveTrapContext(0, 0);
-    ClearFault();
+    WriteContextRegister(0, 0x0f00, Zeros{PTO_XLEN} + 256);
+    WriteContextRegister(0, 0x0f41, Zeros{PTO_XLEN} + 0x320);
+    for index = 0x0f44 to 0x0f4e do
+        WriteContextRegister(0, index, Zeros{PTO_XLEN} + index);
+    end;
+    let recoverable = TrapContextRecoverable(0);
+    assert recoverable == TRUE;
+    let ecstate = ReadContextRegister(0, 0x0f00);
+    var saved_bank: array [[15]] of Word;
+    for offset = 0 to 14 do
+        saved_bank[[offset]] = ReadContextRegister(0, 0x0f40 + offset);
+    end;
     WriteTPC(Zeros{PTO_XLEN} + 0x100);
     BeginBundle(BundleKind_System, BundleTransfer_Fallthrough,
         Zeros{PTO_XLEN}, Zeros{PTO_XLEN} + 0x181,
         Zeros{PTO_XLEN}, FALSE);
     EnterBundleBody();
+    WriteTPC(Zeros{PTO_XLEN} + 0x180);
     _ArchitectureRequestEpoch = 7;
     _ControlRequestOperand = Zeros{PTO_XLEN} + 0x555;
     let status = ExecuteScalarInstruction('000000000000000000000001000000000011000000101011', 32);
     assert status == ScalarExecution_Rejected;
     assert _LastFault == Fault_InstructionPC;
     assert _FaultAddress == Zeros{PTO_XLEN} + 0x181;
+    assert _ACRTrapArgumentValid[[0]];
+    assert _ACRTrapNumber[[0]] == Zeros{6} + 32;
+    assert _ACRTrapArgument0[[0]] == _FaultAddress;
+    assert CurrentACR() == 0;
+    assert ReadTPC() == TrapVectorEntry(0, _FaultAddress);
     assert _BundleActive;
     assert _BundleBodyActive;
     assert _ArchitectureRequestEpoch == 7;
@@ -26,5 +45,27 @@ begin
     assert _TrapContexts[[0]].valid;
     assert _TrapContexts[[0]].tpc == Zeros{PTO_XLEN} + 0x240;
     assert _TrapContexts[[0]].bpc == Zeros{PTO_XLEN} + 0x220;
+    assert ReadContextRegister(0, 0x0f43) == saved_bank[[3]];
+    assert ReadContextRegister(0, 0x0f00) == ecstate;
+    for offset = 0 to 14 do
+        assert ReadContextRegister(0, 0x0f40 + offset) == saved_bank[[offset]];
+    end;
+    let still_recoverable = TrapContextRecoverable(0);
+    assert still_recoverable == TRUE;
+    _BundleSequentialPC = Zeros{PTO_XLEN} + 0x182;
+    let retried = ExecuteScalarInstruction('000000000000000000000001000000000011000000101011', 32);
+    assert retried == ScalarExecution_Executed;
+    assert _LastFault == Fault_None;
+    assert ReadTPC() == Zeros{PTO_XLEN} + 0x240;
+    assert ReadBPC() == Zeros{PTO_XLEN} + 0x320;
+    assert _SystemRegisters.core_state == ecstate;
+    assert _ReturnAddress == Zeros{PTO_XLEN} + 0x0f44;
+    assert _TQueueValid[[0]] && _TQueue[[0]] == Zeros{PTO_XLEN} + 0x0f45;
+    assert _UQueueValid[[0]] && _UQueue[[0]] == Zeros{PTO_XLEN} + 0x0f49;
+    assert !_BundleActive && !_BundleBodyActive;
+    assert !_TrapContexts[[0]].valid;
+    assert ReadContextRegister(0, 0x0f40)[4] == '0';
+    assert _ArchitectureRequestEpoch == 8;
+    assert _ControlRequestOperand == Zeros{PTO_XLEN} + 0x550;
     return 0;
 end;
