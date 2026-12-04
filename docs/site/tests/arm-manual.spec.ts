@@ -4,11 +4,11 @@ import {expect, test} from '@playwright/test';
 const representatives = [
   {section: 'scalar', mnemonic: 'ADD', helper: 'ExecuteADD', source: 'let d = UInt(RegDst);'},
   {section: 'float', mnemonic: 'FMADD', helper: 'ExecuteFMADD', source: 'let d = UInt(RegDst);'},
-  {section: 'block', mnemonic: 'B.IOT', helper: 'BIOTZeroMaskNoEffect'},
-  {section: 'cube', mnemonic: 'TMATMUL', helper: 'TMATMULOperandsLegal'},
-  {section: 'vector', mnemonic: 'TADD', helper: 'ExecuteTADD'},
-  {section: 'vector', mnemonic: 'TEXP', helper: 'ExecuteTEXP'},
-  {section: 'tma', mnemonic: 'TLOAD', helper: 'TLOADGMAddress'},
+  {section: 'block', mnemonic: 'B.IOT', helper: 'ExecuteBIOT', source: 'let has_src0 = CommandOperandPresent(form, CommandField_SrcTile0);'},
+  {section: 'cube', mnemonic: 'TMATMUL', helper: 'TMATMUL', source: 'let accumulate = FALSE;'},
+  {section: 'vector', mnemonic: 'TADD', helper: 'ExecuteTADDToValue', source: 'let left = _Tiles[[source_left]];'},
+  {section: 'vector', mnemonic: 'TEXP', helper: 'ExecuteTEXPToValue', source: 'let input = _Tiles[[source]];'},
+  {section: 'tma', mnemonic: 'TLOAD', helper: 'TLOADToValue', source: 'if TileLayoutIsCube(tile.layout) then'},
 ] as const;
 
 test.describe('static manual', () => {
@@ -17,8 +17,7 @@ test.describe('static manual', () => {
   test('all seven instruction categories can be read with JavaScript disabled', async ({page}) => {
     test.setTimeout(120_000);
     for (const representative of representatives) {
-      const {section, mnemonic, helper} = representative;
-      const sourceExcerpt = 'source' in representative ? representative.source : `func ${helper}(`;
+      const {section, mnemonic, helper, source: sourceExcerpt} = representative;
       await page.goto(`/instructions/${section}/`);
       const entry = page.locator('main table').getByRole('link', {name: mnemonic, exact: true});
       await expect(entry).toHaveCount(1);
