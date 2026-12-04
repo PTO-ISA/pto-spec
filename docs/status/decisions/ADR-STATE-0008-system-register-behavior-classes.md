@@ -22,6 +22,7 @@
     "PTO-ARCH-COMMIT-EVENT-CONFORMANCE-001",
     "PTO-ARCH-STATE-CLOSURE-001",
     "PTO-RELEASE-VERIFICATION",
+    "PTO-SCALAR-EBSTATEP-STORAGE-001",
     "PTO-SOURCE-HIERARCHY",
     "PTO-THREAD-ID-PE-IDENTITY-001",
     "PTO-TILE-CAPACITY-PER-PE"
@@ -36,6 +37,7 @@
     "PTO-ARCH-SYSTEM-REGISTERS-INTERRUPT",
     "PTO-ARCH-SYSTEM-REGISTERS-MAINTENANCE",
     "PTO-ARCH-SYSTEM-REGISTERS-TIMER",
+    "PTO-SCALAR-MODEL-SYS-REGISTERS",
     "PTO-SCALAR-MODEL-SYS-SEMANTICS"
   ],
   "resolves": [],
@@ -62,6 +64,21 @@
         "PTO-ARCH-STATE-PE-EXECUTION-CONTEXT",
         "PTO-SCALAR-MODEL-SYS-SEMANTICS",
         "PTO-ARCH-SYSTEM-REGISTERS-ADDRESSING"
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "baseline": "1d87f9351e0376a6a7bbd9751e50c617edc7616b",
+      "approvers": [
+        "zhoubot"
+      ],
+      "issue": "https://github.com/PTO-ISA/pto-spec/issues/447",
+      "affected_ndf": [
+        "PTO-SCALAR-EBSTATEP-STORAGE-001"
+      ],
+      "affected_units": [
+        "PTO-ARCH-DATA-TYPES-SYSTEM-REGISTERS",
+        "PTO-SCALAR-MODEL-SYS-REGISTERS"
       ]
     }
   ],
@@ -178,6 +195,20 @@ system-register behavior owner rather than creating a second identity ADR.
 Current behavior is owned by `PTO-THREAD-ID-PE-IDENTITY-001` in
 `asl/scalar/model/sys/semantics.asl`; the catalog is its projection. The common
 entry and independent context lifecycle remain owned by ADR-SCALAR-0007's ASL.
+
+## 2026-12-04 amendment: aligned EBSTATEP pointer storage (#447)
+
+The repository owner selected clear-on-write alignment for the manager-only,
+per-ACR `EBSTATEP_ACRn` pointer. Writes clear bits 5 through 0, reads return the
+aligned stored value, and neither operation performs an implicit memory access.
+The current behavior is owned by `PTO-SCALAR-EBSTATEP-STORAGE-001` in
+`asl/scalar/model/sys/registers.asl`, with the catalog behavior class as its
+projection.
+
+仓库所有者为仅 manager 可访问、按 ACR 分 bank 的 `EBSTATEP_ACRn` 指针选择了
+写入清零对齐语义。写入时清零第 5 至 0 位，读取返回对齐后的存储值，两个操作都不
+隐式执行内存访问。当前行为由 `asl/scalar/model/sys/registers.asl` 中的
+`PTO-SCALAR-EBSTATEP-STORAGE-001` 所有，目录行为类别是其投影。
 
 The old zero-value class did not distinguish PE1..PE3. The selected interface
 uses the existing read-only address, with no writable identity storage, retired

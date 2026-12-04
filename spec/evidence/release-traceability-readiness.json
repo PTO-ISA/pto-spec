@@ -2050,6 +2050,9 @@
         "ADR-TILE-0004"
       ],
       "tests": [
+        "PTO-AVS-BLOCK-B-HINT-BR-LIKELY-001",
+        "PTO-AVS-BLOCK-B-HINT-BR-LIKELY-IMMEDIATE-BIT-001",
+        "PTO-AVS-BLOCK-B-HINT-BR-LIKELY-ZERO-001",
         "PTO-AVS-BLOCK-B-HINT-TRACE-PREDECESSOR-SEQUENTIAL-003",
         "PTO-AVS-BLOCK-B-HINT-TRACE-PREDECESSOR-TAKEN-002"
       ]
@@ -19134,6 +19137,18 @@
     },
     {
       "executable": false,
+      "id": "PTO-SCALAR-EBSTATEP-STORAGE-001",
+      "owners": [
+        "asl/scalar/model/sys/registers.asl"
+      ],
+      "readiness_subjects": [],
+      "tests": [
+        "PTO-AVS-EBSTATEP-ACR-BANK-001",
+        "PTO-AVS-SCALAR-MODEL-SYS-REGISTERS-STATIC-001"
+      ]
+    },
+    {
+      "executable": false,
       "id": "PTO-SCVTF-DECISION-BINDING-001",
       "owners": [
         "asl/scalar/fsu/SCVTF.asl"
@@ -22975,7 +22990,7 @@
     "asl/arch/data-types/numeric-formats.asl": "8ee9de4f827345dc26721d216327705c976f361411430f543807960a9c73ad1a",
     "asl/arch/data-types/packed.asl": "4ec9fb1eb2d1b14dcba562a5dc1462724c407fa67e5887ac99eb919887777d42",
     "asl/arch/data-types/rounding.asl": "0050120f15047421e9da2836731c9ac5acd525e17f502117ef01290d09895daa",
-    "asl/arch/data-types/system-registers.asl": "05a29bdd847ac88520f201b74b6c3c5214522097c5e1c18c7b4d876014835abc",
+    "asl/arch/data-types/system-registers.asl": "809af029e0f6bd8f8e07e8e0e90b57bc78138f892fd7f8db4dfe585a1a48a5b2",
     "asl/arch/data-types/tile-data-types.asl": "70ed87af56adda4d346a76eced16dbb5d80dd53e04b1212d11aeb9d6448f94e0",
     "asl/arch/data-types/trap-context.asl": "4c28fd97eab7daa90f4e75f7dbca8cc097d460c6c12b1c14efc4202416e58229",
     "asl/arch/dispatch/top-level.asl": "d206442b9d3d30fd3c63f50ee2406189686885d33ffb77368f86edc1d1f09a0b",
@@ -23081,7 +23096,7 @@
     "asl/block/execution/BSTART.TPREFETCH.asl": "fb66dba8141fc4b3dc772993be7d44d6d344b0ae24323b864e1085e49e0deeb9",
     "asl/block/execution/BSTART.TSTORE.asl": "547ba0133f76edb627b1e9cf5618127ed6190e5daa113ed4d5762fa63cb7fe9c",
     "asl/block/execution/BSTART.VEC.asl": "731187e320403204296527c060445d02f47a3918410f86882a7a71e6e070f30c",
-    "asl/block/lifecycle/B.HINT.asl": "919addae4e4fdeb13a3d9c093435592e5c57e8b1ae7ce7e4e23575550e133b66",
+    "asl/block/lifecycle/B.HINT.asl": "0bed27666f29cfd239aeaa87e589303f582600bcdb7a7e9bbefdda6bc8cdc9c3",
     "asl/block/lifecycle/BSTART.asl": "9f622fc62f222bd93ad0f995b462886bb3671b06b7883f953e29c3ea03a22c8f",
     "asl/block/lifecycle/BSTOP.asl": "611fb3f41f8cbad764c9ac1242dd434c6d79c9f455761495c667892804a64e17",
     "asl/block/lifecycle/C.BSTOP.asl": "59fac2318ea048fa034053174a5234ca5771c17edb47ea0ca49bfb5748138813",
@@ -23098,7 +23113,7 @@
     "asl/block/lifecycle/MCOPY.asl": "321ae9bb33ba7b261493abfd010f4b21439ff99ec4b0ecf2783eca69bac3d392",
     "asl/block/lifecycle/MSET.asl": "0deb6c01ef637cd7af46835f690497478e69c05a3e2a57dcfaefddda7dc9ba3f",
     "asl/block/model/commit/effects.asl": "7c3dc08f1eff735d3ae43c6cf8521a99ee7a03565a969ae4c29d7674619eb085",
-    "asl/block/model/commit/validation.asl": "4184f0d763fc959e7eecd03146cdc78a58effee5a6d03a54d08d4dff9dc46ad0",
+    "asl/block/model/commit/validation.asl": "aebd800782df8a62c46245500797766bb97bc0cddef16d70390b27618edae2ef",
     "asl/block/model/dispatch/binary-operation-classification.asl": "e7ba0606cd504b488d3619026a732054dbb477faf6106ad1513c20177b520c65",
     "asl/block/model/dispatch/bundle-gpr-input-count.asl": "6c67a79d2552e282e93fef8d70eea15460b4347d128ea3bdaf392f00d1d79032",
     "asl/block/model/dispatch/cell-rearrangement-schema.asl": "545249a64e49ad13840c0a829e92b95ab67f973ae2c6c64b0d54e2a01ee7cf9c",
@@ -23160,7 +23175,7 @@
     "asl/block/model/lifecycle/begin.asl": "34d7923f48b2635f5ba6373e0dd03b972d28b1f9c588c41baf5da875064c86e1",
     "asl/block/model/lifecycle/enter-stop.asl": "d5f977bb2248fb33078f42aae3e086375a562ed1e83c64dc49d53b82af2ac9f4",
     "asl/block/model/lifecycle/lifetime.asl": "91932a6b580468009e798b0599416dc48028bd94cd942b033c2e37c7213e1ebb",
-    "asl/block/model/lifecycle/reset.asl": "9ae5b53401b221ee668ee01a9f08311087da8dd6cc2c54163a93cfc3dd420510",
+    "asl/block/model/lifecycle/reset.asl": "1275fa4147eda36c9a7e5d00983f3cd0f2bf3a7442e7dabcbb84d3242f795b08",
     "asl/block/model/memory/timg2col-gm.asl": "6fba4b3cba79ea3a34d4ed8703cfad74240485651dabc24b10601227eb46e2c8",
     "asl/block/model/memory/weight-to-shared-gm.asl": "72e752ec70c4fb78d325f7001d5414321aac1f8f1a557b819dabfd604fa4bb10",
     "asl/block/model/operands/local-generation-cube-validation.asl": "f298ecfdbff13ddfc5651b7110141590c362e0322e1f1e73a9ff9c680e390490",
@@ -23186,10 +23201,10 @@
     "asl/block/model/state/barg.asl": "b4136ceee8d6874cb9a05497776dad35a5454e797b86c850050b5864f1bb902c",
     "asl/block/model/state/binding-state.asl": "46b650a4830ca540fa274c2ad3cdfd70910d71795761f16b92160fd2d7a96a3a",
     "asl/block/model/state/control-state.asl": "8b602e069766fc5e2304193cc09d39bec146305783a9c7f86c7cc8d6f254a2c4",
-    "asl/block/model/state/descriptor-state.asl": "4444094b15bb623c41c17b184dc6363b1a1afe3b587b2cc805ecfee108a8bc9e",
+    "asl/block/model/state/descriptor-state.asl": "caec96225b36572913c389de0eae4873af429e9c266e4967f93dc907a654ce0a",
     "asl/block/model/state/shared-generation-state.asl": "ba5462366ad91545876540fd0724c77863b1f3cb5682d49a516a7a6a83ab82a4",
     "asl/block/model/state/source-lifetime.asl": "64e4f6dbb495e0622f0a07fbf6b65847474718bff8cdc24b7bc8ac605e2fc4a2",
-    "asl/block/model/state/types.asl": "412cf73e860ef432389ecc555112ea61881d951b992fcc087019cf2e7b60db6f",
+    "asl/block/model/state/types.asl": "ef8e5c07bfdbeb028e0b83f5fffb62556a50eab6348db31cac4b56941dabce14",
     "asl/block/operands/B.ASSEMBLE.asl": "9c707f5262bdfac6649e1e3736da6d51a5adddf5dd2aa8f0636ea6c6419a5509",
     "asl/block/operands/B.IOR.asl": "ccbf1e044bbdc34351520908860941f76cd785c2759b97fde01c0216bb642756",
     "asl/block/operands/B.IOS.asl": "52531c74fb588c402f7b6f835dd638d0caebadad6b293f59f5e58902cf1e680d",
@@ -23649,7 +23664,7 @@
     "asl/scalar/model/fsu/reference-quantization.asl": "4362fd87078b965d2e1730608497f0711da18a819a918e349c60952ce5c4fe5b",
     "asl/scalar/model/fsu/reference-scalar-fp-specials.asl": "9117a0f1e58e0f915254d37915a68ce634182fe48eec90f2783012fbbf2125c1",
     "asl/scalar/model/fsu/scalar-fp.asl": "afcd3d5944b894f777127a613dfd20c4ed256d1fe42d39cb42033c694c2777a5",
-    "asl/scalar/model/sys/registers.asl": "cce59fe60cae4a8a1b8aa9d5cf711c04cf393ade084e991118e4868a12b9322c",
+    "asl/scalar/model/sys/registers.asl": "d6a6172e6a9efb0f9a5f477e34121e7b040a99ccaff66b665cc894cb79a0186a",
     "asl/scalar/model/sys/semantics.asl": "7a2ec186fc95ca2a661eaa310a26d9e2f3ca66ff2e17a709c8d068a6d3ecffbf",
     "asl/scalar/model/types/operands.asl": "70a0647be3216a896f83fa25d5e4f00b49b620d20dc691d4011f4ac478cdd2b8",
     "asl/scalar/model/types/operations.asl": "ace26d2dd88298716d8dafaacb18b3858639c87dc2caa0326327e703b3adcf88",
@@ -23935,7 +23950,7 @@
     "docs/arch/data-types/numeric-formats.md": "407eb50ba29a2dda2818ac30f1af400da3d90c946d4745e0a15f5f843b125f62",
     "docs/arch/data-types/packed.md": "dab4770d3bfec6a78640e4e4fbfff019701f2cc5ea38e42ddc24b533003b4a25",
     "docs/arch/data-types/rounding.md": "cd6c2e1f4b836f2d1e50618d34f5fbca00d901e3d63964fe3eb6318294c6cd79",
-    "docs/arch/data-types/system-registers.md": "a6afc70350979d06b28453df70894a3e8bb50b3e20268db7d6b1a499cf7975cc",
+    "docs/arch/data-types/system-registers.md": "5cc21d4c8dc2525e32419a5c39ea0edf064d9052d91e8a8fb5da75eefa33b108",
     "docs/arch/data-types/tile-data-types.md": "0e38052304ad8ff66d11bbab0747b80660b6cb17413fa4793733b93a74424484",
     "docs/arch/data-types/trap-context.md": "367b3e6f1e2851cd0e87a5c5eb8ed4043826c88629344b9e9e919daacb198899",
     "docs/arch/dispatch/top-level.md": "ba43229397a6308a0bb2ded6b5dce839f1e1d95b1b9940dc553c39fe43e826f9",
@@ -24041,7 +24056,7 @@
     "docs/block/execution/BSTART.TPREFETCH.md": "68dd72fa93d39ff20c4f7ad2702bacbde6c06fc11fcfba09e9f72254e187df30",
     "docs/block/execution/BSTART.TSTORE.md": "ee08423e863cb814a6825e8abbacf385ef6d4435a1538203ebb5d519851fccab",
     "docs/block/execution/BSTART.VEC.md": "3a1b98db176d656375573101aa2aac0507a45c80feca369bcb1ce4e5da6f1341",
-    "docs/block/lifecycle/B.HINT.md": "426d68c7b7b45ee624a08ddbe15c3c8689392e830992f0f7f6114f79e733bba0",
+    "docs/block/lifecycle/B.HINT.md": "a8f74a3eed0e6058c1568e08ff94388a66892b5461d4212059aad6ed6959d269",
     "docs/block/lifecycle/BSTART.md": "f7b30fa073f5db6a46cb4cbf14f48d9061d71d83a71b1a3aa91a48644a7ee0e5",
     "docs/block/lifecycle/BSTOP.md": "ed857e2ef8e56e7a046d1f616339d5e0b4a22b8ecb350249afab5ba4e65ca84f",
     "docs/block/lifecycle/C.BSTOP.md": "d5d30eaf27a742064dcc90568647b9833a1930fdcf3c723db2a1281f446bfcaa",
@@ -24058,7 +24073,7 @@
     "docs/block/lifecycle/MCOPY.md": "761342b1151b23d6ae24c6bfc0a49291e64cb2973533ff4e9dcb96c186261cb8",
     "docs/block/lifecycle/MSET.md": "6df8a2951d9bb81eefd80b00923d18e762a07879ef23d2b69a5748fe598d8f5f",
     "docs/block/model/commit/effects.md": "84cf40a0ed7dc1dd9248a328f6dba39ac6daa58094d0c309ca5c1de8a285622c",
-    "docs/block/model/commit/validation.md": "d02c26f8d89df3428ecd061a269670e455afef7a8af9e765de1e2d30dc15fae3",
+    "docs/block/model/commit/validation.md": "b089e87b1ba0130cda0d0002959132dbd00ceb562f4f14cb4d689ea138016c3c",
     "docs/block/model/dispatch/binary-operation-classification.md": "df0599d6b3d121862149a884f64996b56a7d801ef718172d1ec0b5602e566f53",
     "docs/block/model/dispatch/bundle-gpr-input-count.md": "018b7d6bf4108d0e82ceccb2ccd97290210a2ed72a874a3452c2c2a852c543fe",
     "docs/block/model/dispatch/cell-rearrangement-schema.md": "c3c56a4e28e232233c7844a1545e455b6d339362be176dd0d35527ba3ebc4be9",
@@ -24120,7 +24135,7 @@
     "docs/block/model/lifecycle/begin.md": "60aa71b7477697a26783dbb95dd7edf0a354264b419e7312ad4ec6117bfc10e1",
     "docs/block/model/lifecycle/enter-stop.md": "e86ca857c5c1ff8ca3359cc9e6294674f5bc9b7fcaf0e9c080ed7068a4018d21",
     "docs/block/model/lifecycle/lifetime.md": "012a3c9f3cd21ebb49a60fb4908cc2ef8380f135ebbee56a9719911886d7c4e8",
-    "docs/block/model/lifecycle/reset.md": "56924bf8ac879b3f5ea0e41d8ebe587895e752977c0ef4bdb8901ae65b686f7a",
+    "docs/block/model/lifecycle/reset.md": "efe6be65831c7ab17c88de2d675028f65e7cf4892de0cab95e5dd2201a38663e",
     "docs/block/model/memory/timg2col-gm.md": "569cdece4d949659acdd37a8aba04a6311d78748633c0c4cac2b8de29ccb7c88",
     "docs/block/model/memory/weight-to-shared-gm.md": "9eec952da21d1fb7074d704935d5bcaf978a43b3b1d7006d9e9c0162bb7512d6",
     "docs/block/model/operands/local-generation-cube-validation.md": "404fa1c49ff5006907d01109eb91fc1923c4241ea6848192e9e42928ce11a43c",
@@ -24146,10 +24161,10 @@
     "docs/block/model/state/barg.md": "b184baccb2191d8b8d7ddd637cabd7cdf5fcd12a4bb9256b685ad1de3535987b",
     "docs/block/model/state/binding-state.md": "6ccbc8e18e3357afdd9890b88fdea711f78a17d6b1bb771248979f3f1406c22b",
     "docs/block/model/state/control-state.md": "9fb516c99480204b1ae375f12cf5178e09fc13226ed62a3698deebad218e2835",
-    "docs/block/model/state/descriptor-state.md": "e2856afb0ad557d3919e807e1ea8a194af2dee416b87c20f87b871fcc90d11f9",
+    "docs/block/model/state/descriptor-state.md": "5668bc02e2c8574a8edaf886ca7d39da1cce3d14de3e5d8edf77d4b82de569af",
     "docs/block/model/state/shared-generation-state.md": "23bd3740f882ef531990fac2959e154db0f5ffe7d7c4b9a79e52bd5a5deb0244",
     "docs/block/model/state/source-lifetime.md": "72e57eb489b76c649a2f71cc4ac0464f71e37f0d1703f3bc04d5f9dc23656531",
-    "docs/block/model/state/types.md": "911eb424a75eb7afb0bd7a7fb995afe005e8d8a4217bafe2fd153700f3d6fb01",
+    "docs/block/model/state/types.md": "1d881e7a9fb7720ef2b2b91e74204627b5ea65adc05538d0c2b44bc10e913211",
     "docs/block/operands/B.ASSEMBLE.md": "04e204e3b66890407f3a98d05ce53dce2606723258764a06b9e91b4d81be6512",
     "docs/block/operands/B.IOR.md": "e05751b31af17b42c566cf2448515de845de57db6a48c739250db46489b6fdaa",
     "docs/block/operands/B.IOS.md": "54b801d8d74b20a10bcfce02330b46a1153cf3ab890ab6fea27227b97821d9c0",
@@ -24609,7 +24624,7 @@
     "docs/scalar/model/fsu/reference-quantization.md": "331f1b3b97ceb5f26a4807bb6226afeabae9091e8a5ad794b990d9d2c442df6d",
     "docs/scalar/model/fsu/reference-scalar-fp-specials.md": "135acd271f645868d48f99746cdb6759032b3e724bb9641955a0ac0bfcffaa99",
     "docs/scalar/model/fsu/scalar-fp.md": "b05228b3499c81c02f9105fd3d2cbbbde2ad718fc9cb7e233919449f32fb9cbb",
-    "docs/scalar/model/sys/registers.md": "1ba0a2ae2f7a046d9475a991016d7a112311e99f7901de7ea713668387cd44fe",
+    "docs/scalar/model/sys/registers.md": "52a9257d7e0269c864b9a570b42697df89a9934e3f736b09661e4c0f3e5eeb7b",
     "docs/scalar/model/sys/semantics.md": "c5458d6b2a6cc317ded3ada810941710fdc61d2ecc150e01e786916de3ca5eff",
     "docs/scalar/model/types/operands.md": "3b06a7eec259af5ab214b6ca6651a632dd9d005b1a0f86d938a7bce28a8a1c28",
     "docs/scalar/model/types/operations.md": "516bdff49135ddcef5334ce363464fb77c3cba592d9229afe53576d98585fa6f",
@@ -24867,7 +24882,7 @@
     "docs/tile/tile-scalar-and-immediate/logical/TSHRS.md": "62dcde9b4bd2846b61d257f45d12890656f1dd8e1b2c3af16fa6bccb52efbef4",
     "docs/tile/tile-scalar-and-immediate/logical/TXORS.md": "c1cb91235562bf626eb318e5b43c35d9fbc381b68c060a89bc816cc918980805",
     "spec/evidence/adr-index.json": "24a2b6bd23e64f3b22ccad9f09c03809c3b0c86ceef81ef8dcd45c6d0f6bf925",
-    "spec/evidence/instruction-contract-closure.json": "4c1a272d217c35c5d58f477581f2cc9e2006735b062ca2f8c51231b22bb91214",
+    "spec/evidence/instruction-contract-closure.json": "d6b317f62f18ebf499e8ce1b140224547ba417f720da90283f5b9944f43096f5",
     "tests/asl/arch/data-types/fault/arch-fault-complete-trap-envelope-001.asl": "6c18bfdff0279b6d4fbaf3cb3c8e1ee111b4d5e82e1688136b88be6fa7902ba3",
     "tests/asl/arch/data-types/fault/arch-static-fault-contract-001.asl": "09298fe7a9f3232db427f7d0f0b8a64d3cf22fb5374675f2e1a72145d8ef89ee",
     "tests/asl/arch/data-types/floating-point/arch-static-floating-point-contract-001.asl": "88ba63e7b74ee830e8e5ea54b14571d9a12631ea4a92e9e1a9aab30f4579af1e",
@@ -25425,7 +25440,10 @@
     "tests/asl/block/execution/BSTART.TSTORE/block-fault-bstart-tstore-cube-descriptor-004.asl": "e378c0bf09f375b3766477d93ae473c6475695ec802c861564e7504cf62ab83f",
     "tests/asl/block/execution/BSTART.VEC/block-bound-bstart-vec-engine-001.asl": "e4834cdb579b1b086ec87d1204e80cdb4aeed4d8d9b40c75eaba3c8bd2748056",
     "tests/asl/block/execution/BSTART.VEC/block-decode-bstart-vec-canonical-001.asl": "b9ed51004dbdad48675f865663c3ef851f4e8facebeefff4b822f93fbff02287",
-    "tests/asl/block/lifecycle/B.HINT/block-decode-b-hint-canonical-001.asl": "95d4d296b057dd14acd2d1f56c2353caab4284827b7f04771b610a642785da3e",
+    "tests/asl/block/lifecycle/B.HINT/block-bound-b-hint-br-likely-zero-001.asl": "4f97576bbeb9eedc05a65cd830f0742e812fc2cc63b26cebed8eede2d8346427",
+    "tests/asl/block/lifecycle/B.HINT/block-decode-b-hint-br-likely-immediate-bit-001.asl": "60e444a9fa8c31c7cd2cd7af3965f27005384f5bc1f577b8127ec268e7fe4938",
+    "tests/asl/block/lifecycle/B.HINT/block-decode-b-hint-canonical-001.asl": "550309d5ba31487c37c8044e1e62ae28faffe5df9ada36383827205a1f30be64",
+    "tests/asl/block/lifecycle/B.HINT/block-exec-b-hint-br-likely-001.asl": "44118a5bf7ba50c5ac18e11373a7e0dceb3539c3882c75abdff6ea425f87b131",
     "tests/asl/block/lifecycle/B.HINT/block-exec-b-hint-fields-001.asl": "07f35a1b66ce7618853adc2aa2a4f2a3841d4b5f02f38c59d38555ec35e46112",
     "tests/asl/block/lifecycle/B.HINT/block-fault-b-hint-duplicate-001.asl": "5dcc30eaef7f8656a65e8c6e25c541bbacf8f1525a9435c9319797999c5d22d5",
     "tests/asl/block/lifecycle/B.HINT/block-fault-b-hint-placement-001.asl": "331bbecaaef65b82c89def309c9b13fa46a514a4f81386b23b0ce7b2d8be0898",
@@ -28301,7 +28319,8 @@
     "tests/asl/scalar/model/dispatch/sys/scalar-state-register-transfers-1024-to-1279-001.asl": "5a685cb90c7b8fbfaf45be70d18bd6fcae0cb11712149bb74a602ff4e8251480",
     "tests/asl/scalar/model/dispatch/sys/scalar-state-register-transfers-1280-to-1535-001.asl": "69ea988ca7d2a77d7cb4829b77a83879adc08c198f2e2c861981e257b0508a79",
     "tests/asl/scalar/model/dispatch/sys/scalar-state-register-transfers-1536-to-1791-001.asl": "d0b4783e90afcc65ee30c54e8fd5743fa2a13fe76c97fe6c70cf1c76bf45da0d",
-    "tests/asl/scalar/model/dispatch/sys/scalar-state-register-transfers-1792-to-1871-001.asl": "71a35e5988a7721568dd3fe050b7953b7d6f5cab06d0b7490062231c5ca02c6e",
+    "tests/asl/scalar/model/dispatch/sys/scalar-state-register-transfers-1792-to-1871-001.asl": "b478eb9bfc09ff5ed25997ce89438880b4d61ea0c1c2027baf28a527208b9120",
+    "tests/asl/scalar/model/dispatch/sys/scalar-state-register-transfers-2048-to-2056-001.asl": "dcafb3811775ef5ff9526d8010c774c6f69fc65bf9b2b8d2d2e280b962959306",
     "tests/asl/scalar/model/dispatch/sys/scalar-state-register-transfers-256-to-511-001.asl": "d5541d2e8fca94104b17c6e9f3b5346d48061cbdc83f608a4e6a09680c572bd6",
     "tests/asl/scalar/model/dispatch/sys/scalar-state-register-transfers-512-to-767-001.asl": "87ed95319520d5debc9e7c622f16788fe0e3b1069b9ed3eb6276730069fd8c93",
     "tests/asl/scalar/model/dispatch/sys/scalar-state-register-transfers-768-to-1023-001.asl": "70c85e1e9296db35de40a9cfbb71a540c5d31404c0f41578e32c55d0aecd955c",
@@ -28340,8 +28359,9 @@
     "tests/asl/scalar/model/fsu/scalar-fp/scalar-exec-reference-fp32-010.asl": "c3eaf19ea6485d6ac6fa245c8acb53c739207b4b5642998905898d77c2c5a709",
     "tests/asl/scalar/model/fsu/scalar-fp/scalar-exec-reference-fp64-011.asl": "907afb52d53988ece18450a1be7286a196fc94f07eefa2666bc1e1cc2fb48e79",
     "tests/asl/scalar/model/fsu/scalar-fp/scalar-static-scalar-fp-contract-001.asl": "a331b8ae7bd4e3ee2b881ac22a80600332b47f656eec5dd2d39cb17919de2a6c",
+    "tests/asl/scalar/model/sys/registers/scalar-state-ebstatep-acr-bank-001.asl": "1bb397d78343e3c568fb34d8a1f3503008ccf5289bf0dd83e83c910613abb564",
     "tests/asl/scalar/model/sys/registers/scalar-state-msgb-config-001.asl": "b0226c3c97abe9c615cdbaf53f9619b11e80e6adf31e0f051747d6412db08c34",
-    "tests/asl/scalar/model/sys/registers/scalar-static-registers-contract-001.asl": "1e6ccc57aa4299b7e1b4bd480761016bfbbac7bfc31f860849926d3514fa56e0",
+    "tests/asl/scalar/model/sys/registers/scalar-static-registers-contract-001.asl": "f0740dc3b2d7d814356be891973dc4cf6a9a57f656c72903107f05f1d69b2326",
     "tests/asl/scalar/model/sys/semantics/scalar-bound-core-pgas-endpoints-001.asl": "3d08df3440b97f2c5297f182d6aea473d65e619797ebf6f5d96a08418826cb33",
     "tests/asl/scalar/model/sys/semantics/scalar-exec-service-request-control-001.asl": "8b881d9ae8cd32714b66fbce1d06e2074aa2bd99f86fd39240ad43475b43d0c1",
     "tests/asl/scalar/model/sys/semantics/scalar-exec-system-001.asl": "a87761d9f2e8e110269e2c85f80877e100a8340043ad4ce19c48a45d0148ff95",
@@ -29430,9 +29450,9 @@
     "mnemonic_count": 671,
     "mnemonic_semantic_gap_count": 0,
     "mnemonics_without_semantic_tests": [],
-    "requirement_count": 1150,
+    "requirement_count": 1151,
     "status": "closed",
-    "test_count": 4555,
+    "test_count": 4560,
     "uncovered_executable_requirement_count": 0,
     "uncovered_executable_requirements": [],
     "uncovered_unit_count": 0,
@@ -40018,13 +40038,43 @@
       "source": "asl/block/attributes/B.FPATR.asl"
     },
     {
+      "id": "PTO-AVS-BLOCK-B-HINT-BR-LIKELY-001",
+      "kind": "execution",
+      "path": "tests/asl/block/lifecycle/B.HINT/block-exec-b-hint-br-likely-001.asl",
+      "requirements": [
+        "PTO-B-HINT-LIFECYCLE-001"
+      ],
+      "sha256": "44118a5bf7ba50c5ac18e11373a7e0dceb3539c3882c75abdff6ea425f87b131",
+      "source": "asl/block/lifecycle/B.HINT.asl"
+    },
+    {
+      "id": "PTO-AVS-BLOCK-B-HINT-BR-LIKELY-IMMEDIATE-BIT-001",
+      "kind": "decode-positive",
+      "path": "tests/asl/block/lifecycle/B.HINT/block-decode-b-hint-br-likely-immediate-bit-001.asl",
+      "requirements": [
+        "PTO-B-HINT-LIFECYCLE-001"
+      ],
+      "sha256": "60e444a9fa8c31c7cd2cd7af3965f27005384f5bc1f577b8127ec268e7fe4938",
+      "source": "asl/block/lifecycle/B.HINT.asl"
+    },
+    {
+      "id": "PTO-AVS-BLOCK-B-HINT-BR-LIKELY-ZERO-001",
+      "kind": "boundary",
+      "path": "tests/asl/block/lifecycle/B.HINT/block-bound-b-hint-br-likely-zero-001.asl",
+      "requirements": [
+        "PTO-B-HINT-LIFECYCLE-001"
+      ],
+      "sha256": "4f97576bbeb9eedc05a65cd830f0742e812fc2cc63b26cebed8eede2d8346427",
+      "source": "asl/block/lifecycle/B.HINT.asl"
+    },
+    {
       "id": "PTO-AVS-BLOCK-B-HINT-DECODE-001",
       "kind": "decode-positive",
       "path": "tests/asl/block/lifecycle/B.HINT/block-decode-b-hint-canonical-001.asl",
       "requirements": [
         "PTO-INST-BLOCK-B-HINT"
       ],
-      "sha256": "95d4d296b057dd14acd2d1f56c2353caab4284827b7f04771b610a642785da3e",
+      "sha256": "550309d5ba31487c37c8044e1e62ae28faffe5df9ada36383827205a1f30be64",
       "source": "asl/block/lifecycle/B.HINT.asl"
     },
     {
@@ -53641,6 +53691,16 @@
       "source": "asl/block/model/dispatch/start.asl"
     },
     {
+      "id": "PTO-AVS-EBSTATEP-ACR-BANK-001",
+      "kind": "state-transition",
+      "path": "tests/asl/scalar/model/sys/registers/scalar-state-ebstatep-acr-bank-001.asl",
+      "requirements": [
+        "PTO-SCALAR-EBSTATEP-STORAGE-001"
+      ],
+      "sha256": "1bb397d78343e3c568fb34d8a1f3503008ccf5289bf0dd83e83c910613abb564",
+      "source": "asl/scalar/model/sys/registers.asl"
+    },
+    {
       "id": "PTO-AVS-FSU-FABS-BOUND-001",
       "kind": "boundary",
       "path": "tests/asl/scalar/fsu/FABS/scalar-bound-fabs-values-001.asl",
@@ -63160,8 +63220,10 @@
       "id": "PTO-AVS-SCALAR-MODEL-SYS-REGISTERS-STATIC-001",
       "kind": "static-invariant",
       "path": "tests/asl/scalar/model/sys/registers/scalar-static-registers-contract-001.asl",
-      "requirements": [],
-      "sha256": "1e6ccc57aa4299b7e1b4bd480761016bfbbac7bfc31f860849926d3514fa56e0",
+      "requirements": [
+        "PTO-SCALAR-EBSTATEP-STORAGE-001"
+      ],
+      "sha256": "f0740dc3b2d7d814356be891973dc4cf6a9a57f656c72903107f05f1d69b2326",
       "source": "asl/scalar/model/sys/registers.asl"
     },
     {
@@ -65821,7 +65883,15 @@
       "kind": "state-transition",
       "path": "tests/asl/scalar/model/dispatch/sys/scalar-state-register-transfers-1792-to-1871-001.asl",
       "requirements": [],
-      "sha256": "71a35e5988a7721568dd3fe050b7953b7d6f5cab06d0b7490062231c5ca02c6e",
+      "sha256": "b478eb9bfc09ff5ed25997ce89438880b4d61ea0c1c2027baf28a527208b9120",
+      "source": "asl/scalar/model/dispatch/sys.asl"
+    },
+    {
+      "id": "PTO-AVS-SCALAR-SYS-REG-XFER-2048-2056-001",
+      "kind": "state-transition",
+      "path": "tests/asl/scalar/model/dispatch/sys/scalar-state-register-transfers-2048-to-2056-001.asl",
+      "requirements": [],
+      "sha256": "dcafb3811775ef5ff9526d8010c774c6f69fc65bf9b2b8d2d2e280b962959306",
       "source": "asl/scalar/model/dispatch/sys.asl"
     },
     {
@@ -80686,6 +80756,8 @@
         "ADR-TILE-0004"
       ],
       "semantic_tests": [
+        "PTO-AVS-BLOCK-B-HINT-BR-LIKELY-001",
+        "PTO-AVS-BLOCK-B-HINT-BR-LIKELY-ZERO-001",
         "PTO-AVS-BLOCK-B-HINT-DUPLICATE-001",
         "PTO-AVS-BLOCK-B-HINT-FIELDS-001",
         "PTO-AVS-BLOCK-B-HINT-PLACEMENT-001",
@@ -80696,6 +80768,9 @@
       "source": "asl/block/lifecycle/B.HINT.asl",
       "surface": "block",
       "tests": [
+        "PTO-AVS-BLOCK-B-HINT-BR-LIKELY-001",
+        "PTO-AVS-BLOCK-B-HINT-BR-LIKELY-IMMEDIATE-BIT-001",
+        "PTO-AVS-BLOCK-B-HINT-BR-LIKELY-ZERO-001",
         "PTO-AVS-BLOCK-B-HINT-DECODE-001",
         "PTO-AVS-BLOCK-B-HINT-DUPLICATE-001",
         "PTO-AVS-BLOCK-B-HINT-FIELDS-001",
@@ -100231,6 +100306,7 @@
         "PTO-AVS-SCALAR-SYS-REG-XFER-1280-1535-001",
         "PTO-AVS-SCALAR-SYS-REG-XFER-1536-1791-001",
         "PTO-AVS-SCALAR-SYS-REG-XFER-1792-1871-001",
+        "PTO-AVS-SCALAR-SYS-REG-XFER-2048-2056-001",
         "PTO-AVS-SCALAR-SYS-REG-XFER-256-511-001",
         "PTO-AVS-SCALAR-SYS-REG-XFER-512-767-001",
         "PTO-AVS-SCALAR-SYS-REG-XFER-768-1023-001",
@@ -100255,6 +100331,7 @@
         "PTO-AVS-SCALAR-SYS-REG-XFER-1280-1535-001",
         "PTO-AVS-SCALAR-SYS-REG-XFER-1536-1791-001",
         "PTO-AVS-SCALAR-SYS-REG-XFER-1792-1871-001",
+        "PTO-AVS-SCALAR-SYS-REG-XFER-2048-2056-001",
         "PTO-AVS-SCALAR-SYS-REG-XFER-256-511-001",
         "PTO-AVS-SCALAR-SYS-REG-XFER-512-767-001",
         "PTO-AVS-SCALAR-SYS-REG-XFER-768-1023-001",
@@ -100476,11 +100553,13 @@
         "ADR-STATE-0017"
       ],
       "semantic_tests": [
+        "PTO-AVS-EBSTATEP-ACR-BANK-001",
         "PTO-AVS-MSGB-CONFIG-001"
       ],
       "source": "asl/scalar/model/sys/registers.asl",
       "surface": "scalar",
       "tests": [
+        "PTO-AVS-EBSTATEP-ACR-BANK-001",
         "PTO-AVS-MSGB-CONFIG-001",
         "PTO-AVS-SCALAR-MODEL-SYS-REGISTERS-STATIC-001"
       ]
