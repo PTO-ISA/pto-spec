@@ -1023,6 +1023,18 @@
         "en": "SSRGET and HL.SSRGET read the selected endpoint of the executing Core's configured PGAS pair. The values have no memory or translation effects and no guest-visible write path. Existing read-only rejection applies to SSRSET, HL.SSRSET, and SSRSWAP.",
         "zh-CN": "SSRGET 与 HL.SSRGET 读取执行 Core 的 PGAS 配置中所选的边界值。值不产生内存或地址转换效果，也没有 guest 可见写入路径。SSRSET、HL.SSRSET 与 SSRSWAP 继续适用现有只读拒绝规则。"
       }
+    },
+    {
+      "id": "PTO-SCALAR-EBSTATEP-STORAGE-001",
+      "source_path": "asl/scalar/model/sys/registers.asl",
+      "title": {
+        "en": "Aligned EBSTATEP pointer storage",
+        "zh-CN": "EBSTATEP 对齐指针存储"
+      },
+      "summary": {
+        "en": "EBSTATEP is manager-only pointer storage banked by Access Control Ring. Writes clear bits 5 through 0, reads return the aligned stored value, and register access performs no implicit memory operation.",
+        "zh-CN": "EBSTATEP 是仅 manager 可访问、按访问控制环分 bank 的指针存储。写入时清零第 5 至 0 位，读取返回对齐后的存储值，寄存器访问不隐式执行内存操作。"
+      }
     }
   ]
 }
