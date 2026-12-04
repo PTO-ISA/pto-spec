@@ -5097,7 +5097,7 @@
     "TGEMV_MX_BIAS"
   ],
   "candidate": "HEAD",
-  "candidate_head": "89b9ffe8c3a947597be107ed7b3fab18216a1495",
+  "candidate_head": "7c71447ffee4337edcdef18a31087c0688076ab9",
   "candidate_identity": "immutable-asl-tree",
   "candidate_only_authorized_against": "577e7b06422d87ec09c925401b477b4e524eded3",
   "changed_records": [
@@ -253826,6 +253826,6 @@
   },
   "refreshed_dispatch_baseline": "cbd64442b0585271fed2db633578b9fb1541e1d9",
   "schema": "pto.layout-relation-census.v3",
-  "source_path_count": 976,
+  "source_path_count": 978,
   "tile_location_normative_refs": []
 }
