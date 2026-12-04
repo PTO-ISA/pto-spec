@@ -3,6 +3,14 @@ func main() => integer
 begin
     ResetProfileState();
     WriteTPC(Zeros{PTO_XLEN} + 0x180);
+    BeginBundleAt(
+        ReadTPC(),
+        BundleKind_Floating,
+        BundleTransfer_Conditional,
+        Zeros{PTO_XLEN} + 0x240,
+        Zeros{PTO_XLEN} + 0x180,
+        Zeros{PTO_XLEN} + 0x184,
+        FALSE);
     let started = ExecuteCommandInstruction(Zeros{64} + 0x00005001, 32);
     assert started == CommandExecution_Executed;
     assert _BARG.transfer_type == BundleTransfer_Indirect;
