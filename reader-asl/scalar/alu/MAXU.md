@@ -1,0 +1,37 @@
+---
+id: PTO-SCALAR-MAXU
+baseline_commit: da417d26816aaeaf859e68fa0df68ef1a43fefcb
+status: RECONCILED
+---
+
+## Decode
+
+```asl
+let d = UInt(RegDst);
+let n = UInt(SrcL);
+let m = UInt(SrcR);
+```
+
+## Operation
+
+```asl
+let left = Reg5[n];
+let right = Reg5[m];
+
+let result = if UInt(left) > UInt(right) then left else right;
+Reg5[d] = result;
+```
+
+## Internal reconciliation
+
+<!-- NOT FOR MANUAL -->
+- [Mnemonic owner](../../../asl/scalar/alu/MAXU.asl) — fields, defaults, applicability and accepted contract.
+- [Scalar form catalog](../../../spec/catalog/scalar-forms.json) — `maxu_32_b8789571339d`
+- [top-level.asl](../../../asl/scalar/model/dispatch/top-level.asl) — `ExecuteScalarInstructionCore`
+- [Generated decode](../../../scripts/generate-asl-decoders) — `DecodeScalarForm`, `ScalarOperationOfForm`, `DecodeScalarOperandRaw`
+- [alu.asl](../../../asl/scalar/model/dispatch/alu.asl) — `ExecuteDecodedALUForm → ExecuteDecodedSimpleBinary`
+- [semantics.asl](../../../asl/scalar/model/alu/semantics.asl) — `ScalarBinary`
+
+The unsigned XLEN comparison selects one unchanged full source word. Equal words have the
+same bit pattern. The shared Scalar boundary covers decoding, applicability, operand
+readiness and sequential retirement.
