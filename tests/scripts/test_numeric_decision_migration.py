@@ -156,8 +156,9 @@ class NumericDecisionMigrationTest(unittest.TestCase):
 
     def test_accepted_adr_counts_match_generated_contracts(self) -> None:
         retired_rounding_domain_count = 3
-        retired_numeric_operation_count = 6
-        retired_numeric_subnormal_tuple_count = 66
+        # The historical ADR counts also include the now-retired FEXP form.
+        retired_numeric_operation_count = 7
+        retired_numeric_subnormal_tuple_count = 77
         rounding = json.loads(
             (ROOT / "spec/evidence/numeric-rounding-selector-contract.json").read_text(
                 encoding="utf-8"

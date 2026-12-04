@@ -2,9 +2,9 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-C-CMP-EQI-DECODE-001","source":"asl/scalar/bru/C.CMP.EQI.asl","requirements":["PTO-INST-SCALAR-C-CMP-EQI"],"kind":"decode-positive","summary":"canonical C.CMP.EQI catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000000000000101100', 16) == 26;
-    assert ScalarOperationOfForm(26) == ScalarOperation_C_CMP_EQI;
-    assert ScalarHandlerOfForm(26) == ScalarHandler_ExecuteCompare;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000000000000101100', 26, ScalarField_simm5) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000000000000101100', 16) == 24;
+    assert ScalarOperationOfForm(24) == ScalarOperation_C_CMP_EQI;
+    assert ScalarHandlerOfForm(24) == ScalarHandler_ExecuteCompare;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000000000000101100', 24, ScalarField_simm5) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

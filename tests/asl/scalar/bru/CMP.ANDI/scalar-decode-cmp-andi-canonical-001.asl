@@ -2,11 +2,11 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-CMP-ANDI-DECODE-001","source":"asl/scalar/bru/CMP.ANDI.asl","requirements":["PTO-INST-SCALAR-CMP-ANDI"],"kind":"decode-positive","summary":"canonical CMP.ANDI catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000010000001010101', 32) == 56;
-    assert ScalarOperationOfForm(56) == ScalarOperation_CMP_ANDI;
-    assert ScalarHandlerOfForm(56) == ScalarHandler_ExecuteCompareLogical;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000010000001010101', 56, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000010000001010101', 56, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000010000001010101', 56, ScalarField_simm12) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000010000001010101', 32) == 54;
+    assert ScalarOperationOfForm(54) == ScalarOperation_CMP_ANDI;
+    assert ScalarHandlerOfForm(54) == ScalarHandler_ExecuteCompareLogical;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000010000001010101', 54, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000010000001010101', 54, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000010000001010101', 54, ScalarField_simm12) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

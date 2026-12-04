@@ -1105,13 +1105,13 @@ def _scalar_sys_execution_body(
             lines.append("    _SystemRegisters.thread_ptr = Zeros{PTO_XLEN} + 0x111;")
         if name == "ACRC":
             lines.append("    SetCurrentACR(2);")
-        if name == "FENCE.D":
+        if name == "DSB":
             lines += [
                 "    _ReservationValid = TRUE;",
                 "    _InstructionCacheEpoch = 7;",
                 "    StartMemoryEventCapture(2);",
             ]
-        elif name == "FENCE.I":
+        elif name == "ISB":
             lines += [
                 "    _ReservationValid = TRUE;",
                 "    _InstructionCacheEpoch = 7;",
@@ -1193,7 +1193,7 @@ def _scalar_sys_execution_body(
             ]
             if name == "BSE":
                 lines.append("    assert !MessageBufferEnabledForCurrentContext();")
-        elif name == "FENCE.D":
+        elif name == "DSB":
             lines += [
                 "    assert _LastFencePredecessor == Ones{4};",
                 "    assert _LastFenceSuccessor == Ones{4};",
@@ -1206,7 +1206,7 @@ def _scalar_sys_execution_body(
                 "    assert _MemoryEvents[[0]].fence_predecessor == Ones{4};",
                 "    assert _MemoryEvents[[0]].fence_successor == Ones{4};",
             ]
-        elif name == "FENCE.I":
+        elif name == "ISB":
             lines += [
                 "    assert !_ReservationValid;",
                 "    assert _InstructionCacheEpoch == 8;",
@@ -1703,7 +1703,7 @@ def _scalar_sys_fence_data_body(
     successor: int,
     agent: int,
 ) -> list[str]:
-    """Render one exact FENCE.D mask, event, and visibility boundary."""
+    """Render one exact DSB mask, event, and visibility boundary."""
 
     instruction, length = _scalar_sys_witness(
         unit,
@@ -2016,7 +2016,7 @@ def render_scalar_sys_avs(unit: AslUnit) -> list[tuple[Path, str]]:
                     _scalar_sys_acre_fault_body(unit, purpose),
                 )
             )
-    if unit.mnemonic == "FENCE.D":
+    if unit.mnemonic == "DSB":
         points.extend(
             (
                 (

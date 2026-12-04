@@ -970,23 +970,23 @@
   "sources": [
     {
       "path": "spec/evidence/numeric-contract-decision-inputs.json",
-      "sha256": "3a2cdf03d2dda04b77cae761ac2b0098664a5ce63354e2970a2e875e4e44fcf9"
+      "sha256": "e58e120abf3d457de4d3d928a2ad3e615759f4600d60ceaa081a18ab81922610"
     },
     {
       "path": "spec/evidence/public-numeric-type-baseline.json",
-      "sha256": "1db162a52ce13f5ac105c6ea11a97478c04d2ba0d100678691cf13ede9d1191d"
+      "sha256": "f560db1fc9041cac8d662d11687737e5ff10e77be93cf352723bc00252d28bf8"
     },
     {
       "path": "spec/evidence/numeric-contracts.json",
-      "sha256": "b0e6276a922998c90039d6da4744d2c254f7de172d5c369453e6ae518d8a3edf"
+      "sha256": "084fb15fb98a07e87a10bf2ec214e831aebd00e7553a65b92f069f1a88fc3926"
     },
     {
       "path": "spec/evidence/executable-model-comparison.json",
-      "sha256": "05ee56b8b1b82669226eae91e6ecd81fbb1d2df738fe705cbee025438d7b6ce3"
+      "sha256": "a691a3370855e940c1588abd6846cb5e35c4809608e9e7e461402aa9a5cdb9fe"
     },
     {
       "path": "asl/tile/model/numeric/formats.asl",
-      "sha256": "58e4072d9238c53ac865cda0d214dcb2c8602f9c8d13329e64506761f10d8ff0"
+      "sha256": "055fe47a00e2d5ca6d16b62c1f085ba6e5d8a82eb1c135ef83a4bdde30087bb4"
     },
     {
       "path": "tests/asl/tile/model/numeric/formats/tile-exec-conversion-001.asl",

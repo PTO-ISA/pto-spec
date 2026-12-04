@@ -2,9 +2,9 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-HL-SETRET-DECODE-001","source":"asl/scalar/bru/HL.SETRET.asl","requirements":["PTO-INST-SCALAR-HL-SETRET"],"kind":"decode-positive","summary":"canonical HL.SETRET catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000101000001110000000000001110', 48) == 267;
-    assert ScalarOperationOfForm(267) == ScalarOperation_HL_SETRET;
-    assert ScalarHandlerOfForm(267) == ScalarHandler_SetReturnAddress;
-    assert DecodeScalarOperandRaw('000000000000000000000101000001110000000000001110', 267, ScalarField_imm32) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000101000001110000000000001110', 48) == 264;
+    assert ScalarOperationOfForm(264) == ScalarOperation_HL_SETRET;
+    assert ScalarHandlerOfForm(264) == ScalarHandler_SetReturnAddress;
+    assert DecodeScalarOperandRaw('000000000000000000000101000001110000000000001110', 264, ScalarField_imm32) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

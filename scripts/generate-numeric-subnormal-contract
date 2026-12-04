@@ -206,7 +206,7 @@ def generate() -> dict[str, Any]:
         for row in domain_rows
         for operation_key in row["operation_keys"]
     ]
-    require(len(operation_rows) == 87, "ADR-NUM-0010 operation applicability count drift")
+    require(len(operation_rows) == 86, "ADR-NUM-0010 operation applicability count drift")
 
     independent = formats["independent_comparison"]
     require(

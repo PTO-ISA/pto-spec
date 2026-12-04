@@ -90,17 +90,6 @@ class ScalarFsuValidationShardTest(unittest.TestCase):
             )[1],
             0x10,
         )
-        self.assertEqual(
-            expected(
-                scalar_form("FEXP"),
-                0x3FF0000000000000,
-                0,
-                0,
-                0,
-                1,
-            ),
-            (0x4005BF0A8B145769, 0x10),
-        )
 
     def test_conversion_rejects_reserved_types_before_source_read(self) -> None:
         for mnemonic in ("FCVT", "FCVTA", "FCVTM", "FCVTN", "FCVTP", "FCVTZ",

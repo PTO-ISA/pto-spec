@@ -90,6 +90,11 @@ class AslCatalogProjectionTest(unittest.TestCase):
                 "DMA.FREE.S",
                 "MCOPY.DL",
                 "MCOPY.DS",
+                "J",
+                "JR",
+                "BC.IALL",
+                "BC.IVA",
+                "FEXP",
             },
         )
         vector_root = next(item for item in reservations if item["mnemonic"] == "V.*")

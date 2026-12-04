@@ -4,7 +4,7 @@
   "status": "proposal-complete-two-decisions-accepted",
   "input": {
     "path": "spec/evidence/numeric-contract-decision-inputs.json",
-    "sha256": "3a2cdf03d2dda04b77cae761ac2b0098664a5ce63354e2970a2e875e4e44fcf9",
+    "sha256": "e58e120abf3d457de4d3d928a2ad3e615759f4600d60ceaa081a18ab81922610",
     "public_repository": "https://github.com/hw-native-sys/pto-isa",
     "public_commit": "712cbe9f23df5d5362be5e8327599f4285317473"
   },
@@ -16,17 +16,17 @@
   },
   "scalar_flag_contract": {
     "path": "spec/evidence/scalar-numeric-flag-contract.json",
-    "sha256": "60085126a6b1472553dc4a40806f93c1eeee4df20fd8343940cd2b2014046c96",
+    "sha256": "99c8b070d3c380240fd3c39d22e0f19ed54d10a701b9b55cfe1a0e04e0408078",
     "status": "state-owner-matrix-closed-profile-production-open",
     "acceptance_record": "docs/status/decisions/ADR-NUM-0002-scalar-numeric-flag-state-and-ownership.md",
-    "producer_owner_closed_form_count": 30,
+    "producer_owner_closed_form_count": 29,
     "architecture_condition_closed_form_count": 11,
-    "profile_condition_open_form_count": 19,
+    "profile_condition_open_form_count": 18,
     "adr0089_complete": false
   },
   "rounding_selector_contract": {
     "path": "spec/evidence/numeric-rounding-selector-contract.json",
-    "sha256": "208da5d2e83e50e571b53fa14e488cdfb9cb17642e186091e39361fa0f9eb778",
+    "sha256": "7c1fa03edfdee21c2fc3d19ffa97d659843aa946ef2f9473bd0b82bd933871b5",
     "status": "rounding-selection-and-domain-rules-accepted-other-numeric-dimensions-open",
     "acceptance_record": "docs/status/decisions/ADR-NUM-0008-numeric-rounding-semantics.md",
     "scalar_active_selector_count": 8,
@@ -34,14 +34,14 @@
     "bundle_rmode_selector_count": 8,
     "external_selector_class_count": 4,
     "affected_domain_count": 13,
-    "affected_operation_count": 94,
+    "affected_operation_count": 93,
     "affected_hook_count": 21,
     "accepted_domain_rounding_rule_count": 13,
     "adr0047_complete": true
   },
   "subnormal_contract": {
     "path": "spec/evidence/numeric-subnormal-contract.json",
-    "sha256": "4a8b8065e3ff5f5d0a58edbc0fc8a9b172c6314b5a5c0cc32142fbac8bf52fdf",
+    "sha256": "e8c92c2175d7c837f4c7701512894bc7564e5be9539154960758a6ea18dfd9d0",
     "status": "named-hardware-profile-subnormal-policy-accepted-other-numeric-decisions-open",
     "acceptance_record": "docs/status/decisions/ADR-NUM-0010-hardware-subnormal-policy.md",
     "subnormal_capable_type_count": 11,
@@ -49,9 +49,9 @@
     "configuration_vector_count": 8,
     "non_applicable_type_count": 14,
     "affected_domain_count": 11,
-    "affected_operation_count": 87,
-    "operation_applicability_row_count": 87,
-    "conditional_operation_type_tuple_count": 957,
+    "affected_operation_count": 86,
+    "operation_applicability_row_count": 86,
+    "conditional_operation_type_tuple_count": 946,
     "affected_hook_count": 19,
     "accepted_decision_count": 1,
     "accepted_complete_domain_rule_count": 0,
@@ -61,7 +61,7 @@
   },
   "special_value_contract": {
     "path": "spec/evidence/numeric-special-value-contract.json",
-    "sha256": "7bdab0bfbd420dcbfbb5b4d694e1f02a26dccbfcf6ddbc1367a4f717f3c9c81c",
+    "sha256": "6a8d4dbcc8ea2ac94cca3bf55d95ac227d99d24e40a297bbc3acd256118c0f4e",
     "status": "named-hardware-special-value-checkpoint-accepted-adr0088-open",
     "acceptance_record": "docs/status/decisions/ADR-NUM-0011-hardware-special-value-checkpoint.md",
     "format_count": 25,
@@ -80,7 +80,7 @@
   },
   "format_namespace_contract": {
     "path": "spec/evidence/numeric-format-namespace-contract.json",
-    "sha256": "422626f8f591cc06e928b98741753de54669c316d3bf9b90b72553a1b74cb61e",
+    "sha256": "e12cc05bafa8c334de4e65a8876d824186e981180e3d419903ec9e2f8efeaa42",
     "status": "namespace-carrier-and-value-classification-closed-operation-rules-open",
     "acceptance_record": "docs/status/decisions/ADR-NUM-0004-numeric-format-namespace-ownership.md",
     "classification_checkpoint_id": "ADR-NUM-0014-SC2:ADR-NUM-0015-SC1",
@@ -116,7 +116,7 @@
   },
   "public_type_baseline": {
     "path": "spec/evidence/public-numeric-type-baseline.json",
-    "sha256": "64b4bee6fa4863f571005b6dd771d176638c26fe2ead2939e2a077a01b30f7fe",
+    "sha256": "f560db1fc9041cac8d662d11687737e5ff10e77be93cf352723bc00252d28bf8",
     "status": "public-type-identity-catalog-binding-and-target-availability-closed-result-and-legality-open",
     "acceptance_record": "docs/status/decisions/ADR-NUM-0006-public-numeric-type-identity-and-availability.md",
     "public_type_count": 16,
@@ -133,7 +133,7 @@
   },
   "public_integer_conversion": {
     "path": "spec/evidence/public-integer-conversion-contract.json",
-    "sha256": "4752335121b65967e3fd43a770e2be0acc5281ea35a57066cb00bce50cad93a3",
+    "sha256": "df85bc8bf34d79feddd0dbac6c8b510ba9fc934a18321817e4f033ae93123faa",
     "status": "public-integer-conversion-result-subset-closed-profile-support-and-other-results-open",
     "acceptance_record": "docs/status/decisions/ADR-NUM-0007-public-integer-conversion-result-subset.md",
     "public_integer_type_count": 8,
@@ -172,7 +172,7 @@
   },
   "variation_point_contract": {
     "path": "spec/evidence/numeric-variation-point-ownership.json",
-    "sha256": "b88f5cfb6c4f9ce6f1a0daec84e138db2c652dd3bdf206d029b04cbf7cddf7d0",
+    "sha256": "d647fcb42d79a573808354be7474f1c631a788ade395434ffc456b0fcc976914",
     "status": "variation-point-discovery-and-ownership-closed-result-bounds-open",
     "acceptance_record": "docs/status/decisions/ADR-NUM-0005-numeric-variation-point-ownership.md",
     "variation_point_count": 69,
@@ -266,11 +266,11 @@
     }
   ],
   "profile_hooks": [
+    "FPMulAdd",
     "FloatingExponential",
     "FloatingRoundNearest",
     "ScalarFPBinaryProfile",
     "ScalarFPConvertProfile",
-    "FPMulAdd",
     "ScalarFPToIntegerProfile",
     "ScalarFPUnaryProfile",
     "ScalarIntegerToFPProfile",
@@ -520,9 +520,8 @@
     {
       "domain": "scalar-unary",
       "lane": "N1",
-      "operation_count": 3,
+      "operation_count": 2,
       "operation_keys": [
-        "scalar:fexp_32_592ef5288c7d",
         "scalar:frecip_32_3d51f4f727ea",
         "scalar:fsqrt_32_84b3495cc6c7"
       ],
@@ -1126,7 +1125,7 @@
     "accepted_decision_count": 2,
     "numeric_domain_count": 14,
     "accepted_domain_rule_count": 0,
-    "numeric_operation_count": 96,
+    "numeric_operation_count": 95,
     "numeric_hook_count": 24,
     "numeric_variation_point_count": 69,
     "selected_variation_route_count": 13,

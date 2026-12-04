@@ -2,11 +2,11 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-REM-DECODE-001","source":"asl/scalar/alu/REM.asl","requirements":["PTO-INST-SCALAR-REM"],"kind":"decode-positive","summary":"canonical REM catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000100000001010111', 32) == 372;
-    assert ScalarOperationOfForm(372) == ScalarOperation_REM;
-    assert ScalarHandlerOfForm(372) == ScalarHandler_ScalarRemainderSigned;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001010111', 372, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001010111', 372, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001010111', 372, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000100000001010111', 32) == 367;
+    assert ScalarOperationOfForm(367) == ScalarOperation_REM;
+    assert ScalarHandlerOfForm(367) == ScalarHandler_ScalarRemainderSigned;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001010111', 367, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001010111', 367, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001010111', 367, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

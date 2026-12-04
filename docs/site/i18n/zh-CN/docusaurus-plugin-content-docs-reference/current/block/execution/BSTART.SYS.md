@@ -19,7 +19,7 @@ The current instruction contract is owned by the ASL source linked above.
 <!-- PTO-READER-BLOCK: block-bstart-sys-purpose role=purpose -->
 ## BSTART.SYS 的作用
 
-`BSTART.SYS` 打开一个 System 块。块（也称指令束）是一段 header 命令和标量主体指令，结束于提交边界：`BSTOP` 或下一条 `BSTART`。System 块是系统标量操作可用的块类型，例如 `SSRSET`、`FENCE.I`、`TLB.IALL` 和 `ACRC`。
+`BSTART.SYS` 打开一个 System 块。块（也称指令束）是一段 header 命令和标量主体指令，结束于提交边界：`BSTOP` 或下一条 `BSTART`。System 块是系统标量操作可用的块类型，例如 `SSRSET`、`ISB`、`TLB.IALL` 和 `ACRC`。
 
 该助记符只有一种 32 位形式 `BSTART.SYS FALL`，匹配值为 `0x00001081`。它没有转移目标，也不运行 Tile 操作。
 
@@ -67,7 +67,7 @@ The current instruction contract is owned by the ASL source linked above.
 BSTART.SYS FALL
 ```
 
-假设 `BSTART.SYS FALL` 位于 `0x2000`，主体包含 `FENCE.I`，随后是位于 `0x2008` 的 4 字节 `BSTOP`。开始之后，`BPC` 为 `0x2000`，`BARG.BPCN` 为零，`TPC` 为 `0x2004`。由于主体位于 System 块中，`FENCE.I` 可用。`BSTOP` 以后续地址 `0x200C` 提交，而 System `BARG` 从不选择 `BPCN`，因此 `TPC` 变为 `0x200C`。
+假设 `BSTART.SYS FALL` 位于 `0x2000`，主体包含 `ISB`，随后是位于 `0x2008` 的 4 字节 `BSTOP`。开始之后，`BPC` 为 `0x2000`，`BARG.BPCN` 为零，`TPC` 为 `0x2004`。由于主体位于 System 块中，`ISB` 可用。`BSTOP` 以后续地址 `0x200C` 提交，而 System `BARG` 从不选择 `BPCN`，因此 `TPC` 变为 `0x200C`。
 <!-- SUPPLEMENTARY-END -->
 
 ## Assembly

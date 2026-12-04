@@ -2,11 +2,11 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-REMUW-DECODE-001","source":"asl/scalar/alu/REMUW.asl","requirements":["PTO-INST-SCALAR-REMUW"],"kind":"decode-positive","summary":"canonical REMUW catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000111000001010111', 32) == 374;
-    assert ScalarOperationOfForm(374) == ScalarOperation_REMUW;
-    assert ScalarHandlerOfForm(374) == ScalarHandler_ScalarRemainderUnsignedW;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000111000001010111', 374, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000111000001010111', 374, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000111000001010111', 374, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000111000001010111', 32) == 369;
+    assert ScalarOperationOfForm(369) == ScalarOperation_REMUW;
+    assert ScalarHandlerOfForm(369) == ScalarHandler_ScalarRemainderUnsignedW;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000111000001010111', 369, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000111000001010111', 369, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000111000001010111', 369, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

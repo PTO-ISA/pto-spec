@@ -30,7 +30,7 @@ The complete halfword `0x0840` is the only encoding. The mask `0xffff` fixes eve
 
 Execution follows the common start order. Any active predecessor commits first. The new System block opens only if that commit selected this `C.BSTART.SYS` address as the next PC. Header execution then continues at `P + 2`, where `P` is the address of the command.
 
-Design point: the System kind is the block kind in which the scalar system operations, such as `FENCE.I`, `FENCE.D`, and the data-cache maintenance operations, are applicable. `ScalarOperationApplicable` accepts them only in the body of an active System block. `C.BSTART.SYS` is the compressed way to open such a block.
+Design point: the System kind is the block kind in which the scalar system operations, such as `ISB`, `DSB`, and the data-cache maintenance operations, are applicable. `ScalarOperationApplicable` accepts them only in the body of an active System block. `C.BSTART.SYS` is the compressed way to open such a block.
 
 <!-- PTO-READER-BLOCK: block-c-bstart-sys-inputs role=inputs-outputs -->
 ## Fields and BARG values

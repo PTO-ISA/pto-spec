@@ -20,6 +20,24 @@ def instruction_metadata(mnemonic: str) -> dict[str, object]:
 
 
 class ScalarSysContractTest(unittest.TestCase):
+    def test_dsb_and_isb_keep_input_only_legacy_aliases(self) -> None:
+        self.assertEqual(
+            instruction_metadata("DSB")["contract"]["assembly_aliases"],
+            ["fence.d pred_imm, succ_imm"],
+        )
+        self.assertEqual(
+            instruction_metadata("ISB")["contract"]["assembly_aliases"],
+            ["fence.i"],
+        )
+        self.assertEqual(
+            instruction_metadata("DSB")["contract"]["canonical_assembly"],
+            ["dsb pred_imm, succ_imm"],
+        )
+        self.assertEqual(
+            instruction_metadata("ISB")["contract"]["canonical_assembly"],
+            ["isb"],
+        )
+
     def test_sys_reg5_operand_roles_are_explicit(self) -> None:
         source_role = "Reg5 source: R0..R23, T#1..T#4, or U#1..U#4"
         destination_role = (
@@ -40,7 +58,7 @@ class ScalarSysContractTest(unittest.TestCase):
 
     def test_every_sys_owner_is_formally_complete_and_nontrivial(self) -> None:
         owners = sorted((ROOT / "asl/scalar/sys").glob("*.asl"))
-        self.assertEqual(len(owners), 36)
+        self.assertEqual(len(owners), 34)
 
         for owner in owners:
             text = owner.read_text(encoding="utf-8")

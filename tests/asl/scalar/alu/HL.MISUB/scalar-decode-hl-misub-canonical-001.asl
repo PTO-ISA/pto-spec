@@ -2,12 +2,12 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-HL-MISUB-DECODE-001","source":"asl/scalar/alu/HL.MISUB.asl","requirements":["PTO-INST-SCALAR-HL-MISUB"],"kind":"decode-positive","summary":"canonical HL.MISUB catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000010000010011010000000000001110', 48) == 223;
-    assert ScalarOperationOfForm(223) == ScalarOperation_HL_MISUB;
-    assert ScalarHandlerOfForm(223) == ScalarHandler_ScalarMultiplyImmediateAdd;
-    assert DecodeScalarOperandRaw('000000000000000000010000010011010000000000001110', 223, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000010000010011010000000000001110', 223, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000010000010011010000000000001110', 223, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000010000010011010000000000001110', 223, ScalarField_uimm19) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000010000010011010000000000001110', 48) == 220;
+    assert ScalarOperationOfForm(220) == ScalarOperation_HL_MISUB;
+    assert ScalarHandlerOfForm(220) == ScalarHandler_ScalarMultiplyImmediateAdd;
+    assert DecodeScalarOperandRaw('000000000000000000010000010011010000000000001110', 220, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000010000010011010000000000001110', 220, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000010000010011010000000000001110', 220, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000010000010011010000000000001110', 220, ScalarField_uimm19) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

@@ -377,27 +377,27 @@
       }
     },
     {
-      "id": "PTO-FENCE-D-DECISION-BINDING-001",
-      "source_path": "asl/scalar/sys/FENCE.D.asl",
+      "id": "PTO-DSB-DECISION-BINDING-001",
+      "source_path": "asl/scalar/sys/DSB.asl",
       "title": {
-        "en": "FENCE.D instruction contract",
-        "zh-CN": "FENCE.D 指令契约"
+        "en": "DSB instruction contract",
+        "zh-CN": "DSB 指令契约"
       },
       "summary": {
-        "en": "This clause anchors FENCE.D ordering masks and reservation effects in the owning ASL. The executable contract records predecessor and successor masks, invalidates the local reservation, and defines legality, ordering, retirement, and faults.",
-        "zh-CN": "本条把 FENCE.D 的排序掩码和保留状态影响集中到所属 ASL。可执行契约记录前驱与后继掩码、使本地 reservation 失效，并定义合法性、执行顺序、退役和异常边界。"
+        "en": "This clause anchors DSB ordering masks and reservation effects in the owning ASL. The executable contract records predecessor and successor masks, invalidates the local reservation, and defines legality, ordering, retirement, and faults.",
+        "zh-CN": "本条把 DSB 的排序掩码和保留状态影响集中到所属 ASL。可执行契约记录前驱与后继掩码、使本地 reservation 失效，并定义合法性、执行顺序、退役和异常边界。"
       }
     },
     {
-      "id": "PTO-FENCE-I-DECISION-BINDING-001",
-      "source_path": "asl/scalar/sys/FENCE.I.asl",
+      "id": "PTO-ISB-DECISION-BINDING-001",
+      "source_path": "asl/scalar/sys/ISB.asl",
       "title": {
-        "en": "FENCE.I instruction contract",
-        "zh-CN": "FENCE.I 指令契约"
+        "en": "ISB instruction contract",
+        "zh-CN": "ISB 指令契约"
       },
       "summary": {
-        "en": "This clause anchors FENCE.I instruction-visibility effects in the owning ASL. The executable contract invalidates the reservation, advances the instruction-cache epoch, and defines the associated legality, ordering, retirement, and faults.",
-        "zh-CN": "本条把 FENCE.I 的指令可见性影响集中到所属 ASL。可执行契约使 reservation 失效、推进指令缓存 epoch，并定义相关合法性、执行顺序、退役和异常边界。"
+        "en": "This clause anchors ISB instruction-visibility effects in the owning ASL. The executable contract invalidates the reservation, advances the instruction-cache epoch, and defines the associated legality, ordering, retirement, and faults.",
+        "zh-CN": "本条把 ISB 的指令可见性影响集中到所属 ASL。可执行契约使 reservation 失效、推进指令缓存 epoch，并定义相关合法性、执行顺序、退役和异常边界。"
       }
     },
     {

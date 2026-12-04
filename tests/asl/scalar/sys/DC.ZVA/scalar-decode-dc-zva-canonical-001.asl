@@ -2,9 +2,9 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-DC-ZVA-DECODE-001","source":"asl/scalar/sys/DC.ZVA.asl","requirements":["PTO-INST-SCALAR-DC-ZVA"],"kind":"decode-positive","summary":"canonical DC.ZVA catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000011100000110000000101011', 32) == 80;
-    assert ScalarOperationOfForm(80) == ScalarOperation_DC_ZVA;
-    assert ScalarHandlerOfForm(80) == ScalarHandler_ExecuteMaintenance;
-    assert DecodeScalarOperandRaw('000000000000000000000000011100000110000000101011', 80, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000011100000110000000101011', 32) == 78;
+    assert ScalarOperationOfForm(78) == ScalarOperation_DC_ZVA;
+    assert ScalarHandlerOfForm(78) == ScalarHandler_ExecuteMaintenance;
+    assert DecodeScalarOperandRaw('000000000000000000000000011100000110000000101011', 78, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

@@ -176,7 +176,7 @@ EXPECTED_COUNTS = {
     "contract_domain_count": 14,
     "hook_count": 24,
     "lane_count": 6,
-    "operation_count": 96,
+    "operation_count": 95,
 }
 
 
@@ -262,11 +262,11 @@ def build_evidence() -> dict[str, Any]:
         == "named-hardware-profile-subnormal-policy-accepted-other-numeric-decisions-open"
         and subnormal_contract.get("summary", {}).get("adr0049_complete") is True
         and subnormal_contract.get("summary", {}).get("affected_domain_count") == 11
-        and subnormal_contract.get("summary", {}).get("affected_operation_count") == 87
+        and subnormal_contract.get("summary", {}).get("affected_operation_count") == 86
         and subnormal_contract.get("summary", {}).get(
             "conditional_operation_type_tuple_count"
         )
-        == 957,
+        == 946,
         "numeric subnormal contract drift",
     )
 

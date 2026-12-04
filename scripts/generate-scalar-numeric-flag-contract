@@ -107,10 +107,10 @@ def generate() -> dict[str, Any]:
         for operation in numeric["operations"]
         if operation["surface"] == "scalar-form"
     }
-    require(len(fsu_forms) == 30, "expected exactly 30 scalar FSU forms")
+    require(len(fsu_forms) == 29, "expected exactly 29 scalar FSU forms")
     require(
-        len(profile_operations) == 19,
-        "expected exactly 19 profile-owned scalar numeric forms",
+        len(profile_operations) == 18,
+        "expected exactly 18 profile-owned scalar numeric forms",
     )
 
     rows = []

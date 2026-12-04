@@ -591,15 +591,15 @@
     },
     {
       "path": "spec/evidence/numeric-format-namespace-contract.json",
-      "sha256": "422626f8f591cc06e928b98741753de54669c316d3bf9b90b72553a1b74cb61e"
+      "sha256": "e12cc05bafa8c334de4e65a8876d824186e981180e3d419903ec9e2f8efeaa42"
     },
     {
       "path": "spec/evidence/numeric-contracts.json",
-      "sha256": "d3794039ae1b04e4b318116c68ed9962de1522d067c6b546498acb526b04c19f"
+      "sha256": "084fb15fb98a07e87a10bf2ec214e831aebd00e7553a65b92f069f1a88fc3926"
     },
     {
       "path": "spec/catalog/scalar-forms.json",
-      "sha256": "26be88e12235b31e13ab7206645fe419e708475476113835df90b9d0f2ad12ba"
+      "sha256": "386b3599af46b83fa6159216efeede8f4370e4b2065a83a7b1f8969e7b460af6"
     },
     {
       "path": "spec/evidence/executable-model-comparison.json",
@@ -639,23 +639,23 @@
     },
     {
       "path": "asl/scalar/model/dispatch/bru.asl",
-      "sha256": "9371a8a6bdcb16c7fc9450ad829c75e7a219e6f0443eb9b30c34b19c8a44767c"
+      "sha256": "2326b64a4ac481f73c4cfab49aaf7697f5a1ac6970a2ac23149a55292c6a15cf"
     },
     {
       "path": "asl/scalar/model/dispatch/decode.asl",
-      "sha256": "bdbc1b9e736dcda1b5d0ef5b793463178fa955c2f9f958a5e20530b95dee98cd"
+      "sha256": "fd2801e3266cc09fef6905079559713c8427f63c1fa03bfcf46a487d0fb7bb51"
     },
     {
       "path": "asl/scalar/model/dispatch/fsu.asl",
-      "sha256": "9ae7ba6bf68afaf0b3adb047bddcb7fa011c613e1b5c4e93f60eec6f6a16da75"
+      "sha256": "a797ed8ec1a190e70e29eae6db971df5ab279028619ec11ab9feaffe74f3cabc"
     },
     {
       "path": "asl/scalar/model/dispatch/sys.asl",
-      "sha256": "6edcdd2b0ff8f752a7070ff6f6919189273e498d3b7bf34a68da1278ea2b8153"
+      "sha256": "991085ae9202a8b08ba2f6d7f0c08a32407f3b5daf22432a9f4af39741ee54eb"
     },
     {
       "path": "asl/scalar/model/dispatch/top-level.asl",
-      "sha256": "0a0f11c0dc9914ec6127963843da74f907b2d0e63f2e3a54e4edffee36652435"
+      "sha256": "876956e389a034e2d22adf620eb483021acbaa4f2cb6193e1c7c2d01becb2332"
     },
     {
       "path": "tests/asl/scalar/model/fsu/scalar-fp/scalar-exec-concrete-001.asl",

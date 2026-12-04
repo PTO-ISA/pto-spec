@@ -251,17 +251,17 @@ class ScalarInstructionContractsTest(unittest.TestCase):
             unit for unit in units if unit.surface == "scalar" and unit.mnemonic is not None
         ]
 
-        self.assertEqual(len(scalar_units), 473)
+        self.assertEqual(len(scalar_units), 468)
         self.assertEqual(
             Counter(unit.classification[0] for unit in scalar_units),
             Counter(
                 {
                     "agu": 183,
                     "alu": 107,
-                    "bru": 58,
+                    "bru": 56,
                     "amo": 59,
-                    "sys": 36,
-                    "fsu": 30,
+                    "sys": 34,
+                    "fsu": 29,
                 }
             ),
         )

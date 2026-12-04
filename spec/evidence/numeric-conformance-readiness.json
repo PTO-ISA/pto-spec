@@ -41,9 +41,9 @@
     "configuration_vector_count": 8,
     "non_applicable_type_count": 14,
     "affected_domain_count": 11,
-    "affected_operation_count": 87,
-    "operation_applicability_row_count": 87,
-    "conditional_operation_type_tuple_count": 957,
+    "affected_operation_count": 86,
+    "operation_applicability_row_count": 86,
+    "conditional_operation_type_tuple_count": 946,
     "affected_hook_count": 19,
     "accepted_decision_count": 1,
     "accepted_complete_domain_rule_count": 0,
@@ -170,7 +170,6 @@
       "operation_keys": [
         "scalar:fadd_32_b78b658e6740",
         "scalar:fdiv_32_04a5bb6ab56f",
-        "scalar:fexp_32_592ef5288c7d",
         "scalar:fmadd_32_c616a17bcb12",
         "scalar:fmsub_32_b83012b83148",
         "scalar:fmul_32_7d521d9d65e7",
@@ -181,14 +180,14 @@
         "scalar:fsub_32_a4479d0d4276"
       ],
       "hooks": [
+        "FPMulAdd",
         "FloatingExponential",
         "ScalarFPBinaryProfile",
-        "FPMulAdd",
         "ScalarFPUnaryProfile"
       ],
       "counts": {
         "contract_domains": 3,
-        "operations": 11,
+        "operations": 10,
         "hooks": 4
       },
       "open_numeric_dimensions": [
@@ -584,7 +583,7 @@
     "contract_domain_count": 14,
     "hook_count": 24,
     "lane_count": 6,
-    "operation_count": 96,
+    "operation_count": 95,
     "accepted_configuration_identity_count": 2,
     "accepted_selection_framework_rule_count": 5,
     "accepted_public_type_binding_count": 16,

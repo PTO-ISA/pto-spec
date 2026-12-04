@@ -1,7 +1,7 @@
 {
   "isa": "PTO Instruction Set Architecture",
   "release": "0.59.1",
-  "reservation_count": 50,
+  "reservation_count": 55,
   "reservations": [
     {
       "encoding": [
@@ -1725,6 +1725,191 @@
         }
       ],
       "owner": "PTO encoding-only DMA resource reservation; not implemented",
+      "status": "reserved-in-pto"
+    },
+    {
+      "mnemonic": "J",
+      "length_bits": 32,
+      "encoding": [
+        {
+          "index": 0,
+          "width_bits": 32,
+          "mask": "0x0000707f",
+          "match": "0x00000037"
+        }
+      ],
+      "fields": [
+        {
+          "name": "simm22",
+          "width": 22,
+          "pieces": [
+            {
+              "instruction_lsb": 15,
+              "value_lsb": 0,
+              "width": 17
+            },
+            {
+              "instruction_lsb": 7,
+              "value_lsb": 17,
+              "width": 5
+            }
+          ],
+          "signedness": "signed"
+        }
+      ],
+      "owner": "PTO permanently retired scalar encoding; retained to prevent binary reinterpretation",
+      "status": "reserved-in-pto"
+    },
+    {
+      "mnemonic": "JR",
+      "length_bits": 32,
+      "encoding": [
+        {
+          "index": 0,
+          "width_bits": 32,
+          "mask": "0x0000707f",
+          "match": "0x00006027"
+        }
+      ],
+      "fields": [
+        {
+          "name": "SrcL",
+          "width": 5,
+          "pieces": [
+            {
+              "instruction_lsb": 15,
+              "value_lsb": 0,
+              "width": 5
+            }
+          ],
+          "signedness": "encoding-defined"
+        },
+        {
+          "name": "SrcZero",
+          "width": 5,
+          "pieces": [
+            {
+              "instruction_lsb": 20,
+              "value_lsb": 0,
+              "width": 5
+            }
+          ],
+          "signedness": "encoding-defined"
+        },
+        {
+          "name": "simm12",
+          "width": 12,
+          "pieces": [
+            {
+              "instruction_lsb": 25,
+              "value_lsb": 0,
+              "width": 7
+            },
+            {
+              "instruction_lsb": 7,
+              "value_lsb": 7,
+              "width": 5
+            }
+          ],
+          "signedness": "signed"
+        }
+      ],
+      "owner": "PTO permanently retired scalar encoding; retained to prevent binary reinterpretation",
+      "status": "reserved-in-pto"
+    },
+    {
+      "mnemonic": "BC.IALL",
+      "length_bits": 32,
+      "encoding": [
+        {
+          "index": 0,
+          "width_bits": 32,
+          "mask": "0xffffffff",
+          "match": "0x0010402b"
+        }
+      ],
+      "fields": [],
+      "owner": "PTO permanently retired scalar encoding; retained to prevent binary reinterpretation",
+      "status": "reserved-in-pto"
+    },
+    {
+      "mnemonic": "BC.IVA",
+      "length_bits": 32,
+      "encoding": [
+        {
+          "index": 0,
+          "width_bits": 32,
+          "mask": "0xfff07fff",
+          "match": "0x0000402b"
+        }
+      ],
+      "fields": [
+        {
+          "name": "SrcL",
+          "width": 5,
+          "pieces": [
+            {
+              "instruction_lsb": 15,
+              "value_lsb": 0,
+              "width": 5
+            }
+          ],
+          "signedness": "encoding-defined"
+        }
+      ],
+      "owner": "PTO permanently retired scalar encoding; retained to prevent binary reinterpretation",
+      "status": "reserved-in-pto"
+    },
+    {
+      "mnemonic": "FEXP",
+      "length_bits": 32,
+      "encoding": [
+        {
+          "index": 0,
+          "width_bits": 32,
+          "mask": "0xf9f0707f",
+          "match": "0x0000307b"
+        }
+      ],
+      "fields": [
+        {
+          "name": "RegDst",
+          "width": 5,
+          "pieces": [
+            {
+              "instruction_lsb": 7,
+              "value_lsb": 0,
+              "width": 5
+            }
+          ],
+          "signedness": "encoding-defined"
+        },
+        {
+          "name": "SrcL",
+          "width": 5,
+          "pieces": [
+            {
+              "instruction_lsb": 15,
+              "value_lsb": 0,
+              "width": 5
+            }
+          ],
+          "signedness": "encoding-defined"
+        },
+        {
+          "name": "SrcType",
+          "width": 2,
+          "pieces": [
+            {
+              "instruction_lsb": 25,
+              "value_lsb": 0,
+              "width": 2
+            }
+          ],
+          "signedness": "encoding-defined"
+        }
+      ],
+      "owner": "PTO permanently retired scalar encoding; retained to prevent binary reinterpretation",
       "status": "reserved-in-pto"
     }
   ],

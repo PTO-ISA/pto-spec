@@ -23,7 +23,7 @@ This page is a generated reference view of the normative ASL unit.
 - 检查与断点：`ASSERT`、`EBREAK` 和 `C.EBREAK`；
 - 缓存与 TLB 维护：`BC.*`、`DC.*`、`IC.*` 和 `TLB.*`；
 - 消息接纳或执行控制：模式相关的 `BSE`，以及 `BWE`、`BWI` 和 `BWT` 请求；
-- 栅栏：`FENCE.D` 和 `FENCE.I`；
+- 栅栏：`DSB` 和 `ISB`；
 - 寄存器转移与提交目标：`SSRGET`、`SSRSET`、`SSRSWAP`、`HL.SSRGET`、`HL.SSRSET`、`C.SSRGET`、`LSRGET`，以及提交目标设置指令 `SETC.TGT`。
 
 <!-- PTO-READER-BLOCK: scalar-model-dispatch-sys-concepts role=concepts-state -->
@@ -37,7 +37,7 @@ This page is a generated reference view of the normative ASL unit.
 | `ASSERT`、带操作数的维护、控制请求、`SETC.TGT` | `SrcL` 中的 Reg5 值 |
 | `IALL` 维护 | 常数 0 |
 | `C.EBREAK`、`EBREAK` | 5 位 `imm5`，或零扩展的 4 位 `imm4` |
-| `FENCE.D` | 4 位 `PRED_IMM` 和 `SUCC_IMM` |
+| `DSB` | 4 位 `PRED_IMM` 和 `SUCC_IMM` |
 | SSR 转移 | `SSR_ID` 或 `SSRID`，作为 24 位地址 |
 | `LSRGET` | 12 位 `LSR_ID` |
 
@@ -90,7 +90,7 @@ This page is a generated reference view of the normative ASL unit.
 
 <!-- GENERATED-ASL-BEGIN: unit source=asl/scalar/model/dispatch/sys.asl -->
 ```asl
-// PTO-UNIT: {"id":"PTO-SCALAR-MODEL-DISPATCH-SYS","surface":"scalar","classification":["model","dispatch","sys"],"depends_on":["PTO-ARCH-STATE-CORE-SYNCHRONIZATION","PTO-SCALAR-ACRC","PTO-SCALAR-ACRE","PTO-SCALAR-ASSERT","PTO-SCALAR-BC-IALL","PTO-SCALAR-BC-IVA","PTO-SCALAR-BSE","PTO-SCALAR-BWE","PTO-SCALAR-BWI","PTO-SCALAR-BWT","PTO-SCALAR-C-EBREAK","PTO-SCALAR-C-SSRGET","PTO-SCALAR-DC-CISW","PTO-SCALAR-DC-CIVA","PTO-SCALAR-DC-CSW","PTO-SCALAR-DC-CVA","PTO-SCALAR-DC-IALL","PTO-SCALAR-DC-ISW","PTO-SCALAR-DC-IVA","PTO-SCALAR-DC-ZVA","PTO-SCALAR-EBREAK","PTO-SCALAR-FENCE-D","PTO-SCALAR-FENCE-I","PTO-SCALAR-HL-SSRGET","PTO-SCALAR-HL-SSRSET","PTO-SCALAR-IC-IALL","PTO-SCALAR-IC-IVA","PTO-SCALAR-LSRGET","PTO-SCALAR-MODEL-DISPATCH-DECODE","PTO-SCALAR-MODEL-SYS-REGISTERS","PTO-SCALAR-SETC-TGT","PTO-SCALAR-SSRGET","PTO-SCALAR-SSRSET","PTO-SCALAR-SSRSWAP","PTO-SCALAR-SYNC-CORE","PTO-SCALAR-TLB-IA","PTO-SCALAR-TLB-IALL","PTO-SCALAR-TLB-IAV","PTO-SCALAR-TLB-IV","PTO-ARCH-STATE-MESSAGE-BUFFER","PTO-ARCH-STATE-HSCB-DISPATCH","PTO-ARCH-STATE-MESSAGE-BUFFER-SEND"]}
+// PTO-UNIT: {"id":"PTO-SCALAR-MODEL-DISPATCH-SYS","surface":"scalar","classification":["model","dispatch","sys"],"depends_on":["PTO-ARCH-STATE-CORE-SYNCHRONIZATION","PTO-SCALAR-ACRC","PTO-SCALAR-ACRE","PTO-SCALAR-ASSERT","PTO-SCALAR-BSE","PTO-SCALAR-BWE","PTO-SCALAR-BWI","PTO-SCALAR-BWT","PTO-SCALAR-C-EBREAK","PTO-SCALAR-C-SSRGET","PTO-SCALAR-DC-CISW","PTO-SCALAR-DC-CIVA","PTO-SCALAR-DC-CSW","PTO-SCALAR-DC-CVA","PTO-SCALAR-DC-IALL","PTO-SCALAR-DC-ISW","PTO-SCALAR-DC-IVA","PTO-SCALAR-DC-ZVA","PTO-SCALAR-EBREAK","PTO-SCALAR-DSB","PTO-SCALAR-ISB","PTO-SCALAR-HL-SSRGET","PTO-SCALAR-HL-SSRSET","PTO-SCALAR-IC-IALL","PTO-SCALAR-IC-IVA","PTO-SCALAR-LSRGET","PTO-SCALAR-MODEL-DISPATCH-DECODE","PTO-SCALAR-MODEL-SYS-REGISTERS","PTO-SCALAR-SETC-TGT","PTO-SCALAR-SSRGET","PTO-SCALAR-SSRSET","PTO-SCALAR-SSRSWAP","PTO-SCALAR-SYNC-CORE","PTO-SCALAR-TLB-IA","PTO-SCALAR-TLB-IALL","PTO-SCALAR-TLB-IAV","PTO-SCALAR-TLB-IV","PTO-ARCH-STATE-MESSAGE-BUFFER","PTO-ARCH-STATE-HSCB-DISPATCH","PTO-ARCH-STATE-MESSAGE-BUFFER-SEND"]}
 func ExecuteDecodedSYSForm(instruction: bits(48),
                            form: integer {0..PTO_SCALAR_FORM_COUNT-1})
 begin
@@ -102,10 +102,6 @@ begin
             ExecuteACRE(instruction, form);
         when ScalarOperation_ASSERT =>
             ExecuteASSERT(instruction, form);
-        when ScalarOperation_BC_IALL =>
-            ExecuteBCIALL(instruction, form);
-        when ScalarOperation_BC_IVA =>
-            ExecuteBCIVA(instruction, form);
         when ScalarOperation_BSE =>
             ExecuteBSE(instruction, form);
         when ScalarOperation_BWE =>
@@ -136,10 +132,10 @@ begin
             ExecuteDCZVA(instruction, form);
         when ScalarOperation_EBREAK =>
             ExecuteEBREAK(instruction, form);
-        when ScalarOperation_FENCE_D =>
-            ExecuteFENCED(instruction, form);
-        when ScalarOperation_FENCE_I =>
-            ExecuteFENCEI(instruction, form);
+        when ScalarOperation_DSB =>
+            ExecuteDSB(instruction, form);
+        when ScalarOperation_ISB =>
+            ExecuteISB(instruction, form);
         when ScalarOperation_HL_SSRGET =>
             ExecuteHLSSRGET(instruction, form);
         when ScalarOperation_HL_SSRSET =>

@@ -2,12 +2,12 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-FNE-DECODE-001","source":"asl/scalar/fsu/FNE.asl","requirements":["PTO-INST-SCALAR-FNE"],"kind":"decode-positive","summary":"canonical FNE catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000001000001011011', 32) == 110;
-    assert ScalarOperationOfForm(110) == ScalarOperation_FNE;
-    assert ScalarHandlerOfForm(110) == ScalarHandler_FloatingCompare;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001011011', 110, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001011011', 110, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001011011', 110, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001011011', 110, ScalarField_SrcType) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000001000001011011', 32) == 107;
+    assert ScalarOperationOfForm(107) == ScalarOperation_FNE;
+    assert ScalarHandlerOfForm(107) == ScalarHandler_FloatingCompare;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001011011', 107, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001011011', 107, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001011011', 107, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001011011', 107, ScalarField_SrcType) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

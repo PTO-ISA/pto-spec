@@ -2,9 +2,9 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-SETC-TGT-DECODE-001","source":"asl/scalar/sys/SETC.TGT.asl","requirements":["PTO-INST-SCALAR-SETC-TGT"],"kind":"decode-positive","summary":"canonical SETC.TGT catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000100000000111011', 32) == 414;
-    assert ScalarOperationOfForm(414) == ScalarOperation_SETC_TGT;
-    assert ScalarHandlerOfForm(414) == ScalarHandler_SetCommitTarget;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000000111011', 414, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000100000000111011', 32) == 409;
+    assert ScalarOperationOfForm(409) == ScalarOperation_SETC_TGT;
+    assert ScalarHandlerOfForm(409) == ScalarHandler_SetCommitTarget;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000000111011', 409, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

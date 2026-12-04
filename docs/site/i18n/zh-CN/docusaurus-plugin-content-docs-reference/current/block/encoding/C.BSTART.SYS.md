@@ -30,7 +30,7 @@ System 块总是顺序继续，没有分支目标。模型页面[指令束启动
 
 执行遵循共用的启动顺序。任何活动前驱先提交。只有当该提交选择了本 `C.BSTART.SYS` 的地址作为下一 PC 时，才打开新的 System 块。随后头部执行从 `P + 2` 继续，其中 `P` 是该命令的地址。
 
-设计要点：System 类型是标量系统操作（例如 `FENCE.I`、`FENCE.D` 以及数据缓存维护操作）适用的块类型。`ScalarOperationApplicable` 只在活动 System 块的主体中接受它们。`C.BSTART.SYS` 是打开此类块的压缩方式。
+设计要点：System 类型是标量系统操作（例如 `ISB`、`DSB` 以及数据缓存维护操作）适用的块类型。`ScalarOperationApplicable` 只在活动 System 块的主体中接受它们。`C.BSTART.SYS` 是打开此类块的压缩方式。
 
 <!-- PTO-READER-BLOCK: block-c-bstart-sys-inputs role=inputs-outputs -->
 ## 字段与 BARG 取值

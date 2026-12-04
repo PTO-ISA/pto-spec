@@ -2,9 +2,9 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-BWT-DECODE-001","source":"asl/scalar/sys/BWT.asl","requirements":["PTO-INST-SCALAR-BWT"],"kind":"decode-positive","summary":"canonical BWT catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000001100000000000000101011', 32) == 20;
-    assert ScalarOperationOfForm(20) == ScalarOperation_BWT;
-    assert ScalarHandlerOfForm(20) == ScalarHandler_ExecuteControlRequest;
-    assert DecodeScalarOperandRaw('000000000000000000000000001100000000000000101011', 20, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000001100000000000000101011', 32) == 18;
+    assert ScalarOperationOfForm(18) == ScalarOperation_BWT;
+    assert ScalarHandlerOfForm(18) == ScalarHandler_ExecuteControlRequest;
+    assert DecodeScalarOperandRaw('000000000000000000000000001100000000000000101011', 18, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

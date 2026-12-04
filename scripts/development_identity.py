@@ -59,6 +59,7 @@ def build(root=ROOT):
         tiles,
         form_counts=counts,
         command_family_counts=dict(Counter(row["semantic_family"] for row in command_forms)),
+        extension_reservation_count=len(catalogs["reservations"]["reservations"]),
     )
     sources = {
         path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()

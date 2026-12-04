@@ -1014,7 +1014,7 @@ class GenerateMnemonicAvsTest(unittest.TestCase):
     def test_scalar_sys_fences_observe_reservation_event_and_visibility(self) -> None:
         fence_d = instruction_unit(
             "scalar",
-            "FENCE.D",
+            "DSB",
             {
                 "constraints": [],
                 "encoding": [
@@ -1041,7 +1041,7 @@ class GenerateMnemonicAvsTest(unittest.TestCase):
                         ],
                     },
                 ],
-                "form_id": "fence_d_32_fixture",
+                "form_id": "dsb_32_fixture",
                 "length_bits": 32,
                 "semantic_family": "SYS",
                 "semantic_handler": "FenceData",
@@ -1050,11 +1050,11 @@ class GenerateMnemonicAvsTest(unittest.TestCase):
         fence_d = replace(
             fence_d,
             classification=("sys",),
-            source_path=Path("asl/scalar/sys/FENCE.D.asl"),
+            source_path=Path("asl/scalar/sys/DSB.asl"),
         )
         fence_i = instruction_unit(
             "scalar",
-            "FENCE.I",
+            "ISB",
             {
                 "constraints": [],
                 "encoding": [
@@ -1066,7 +1066,7 @@ class GenerateMnemonicAvsTest(unittest.TestCase):
                     }
                 ],
                 "fields": [],
-                "form_id": "fence_i_32_fixture",
+                "form_id": "isb_32_fixture",
                 "length_bits": 32,
                 "semantic_family": "SYS",
                 "semantic_handler": "FenceInstruction",
@@ -1075,21 +1075,21 @@ class GenerateMnemonicAvsTest(unittest.TestCase):
         fence_i = replace(
             fence_i,
             classification=("sys",),
-            source_path=Path("asl/scalar/sys/FENCE.I.asl"),
+            source_path=Path("asl/scalar/sys/ISB.asl"),
         )
 
         data_documents = dict(self.module["render_scalar_sys_avs"](fence_d))
         direct = data_documents[
-            Path("tests/asl/scalar/sys/FENCE.D/scalar-exec-fence-d-direct-001.asl")
+            Path("tests/asl/scalar/sys/DSB/scalar-exec-dsb-direct-001.asl")
         ]
         zero = data_documents[
-            Path("tests/asl/scalar/sys/FENCE.D/scalar-bound-fence-d-zero-001.asl")
+            Path("tests/asl/scalar/sys/DSB/scalar-bound-dsb-zero-001.asl")
         ]
         visibility = data_documents[
-            Path("tests/asl/scalar/sys/FENCE.D/scalar-order-fence-d-visible-001.asl")
+            Path("tests/asl/scalar/sys/DSB/scalar-order-dsb-visible-001.asl")
         ]
         instruction = dict(self.module["render_scalar_sys_avs"](fence_i))[
-            Path("tests/asl/scalar/sys/FENCE.I/scalar-exec-fence-i-direct-001.asl")
+            Path("tests/asl/scalar/sys/ISB/scalar-exec-isb-direct-001.asl")
         ]
 
         for document in (direct, zero, visibility):

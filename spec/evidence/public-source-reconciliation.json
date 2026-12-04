@@ -321,8 +321,8 @@
   },
   "summary": {
     "scalar_forms": {
-      "count": 473,
-      "closed": 473,
+      "count": 468,
+      "closed": 468,
       "open": 0
     },
     "tile_operations": {
@@ -425,20 +425,6 @@
     {
       "form_id": "assert_32_f05d67874ae5",
       "mnemonic": "ASSERT",
-      "semantic_family": "SYS",
-      "closure_status": "closed",
-      "public_layer": "scalar-control-or-lowering-layer"
-    },
-    {
-      "form_id": "bc_iall_32_fdceb48516a8",
-      "mnemonic": "BC.IALL",
-      "semantic_family": "SYS",
-      "closure_status": "closed",
-      "public_layer": "scalar-control-or-lowering-layer"
-    },
-    {
-      "form_id": "bc_iva_32_c166de534c98",
-      "mnemonic": "BC.IVA",
       "semantic_family": "SYS",
       "closure_status": "closed",
       "public_layer": "scalar-control-or-lowering-layer"
@@ -1019,14 +1005,14 @@
     },
     {
       "form_id": "fence_d_32_f4783f17d84d",
-      "mnemonic": "FENCE.D",
+      "mnemonic": "DSB",
       "semantic_family": "SYS",
       "closure_status": "closed",
       "public_layer": "scalar-control-or-lowering-layer"
     },
     {
       "form_id": "fence_i_32_a321a2a186b1",
-      "mnemonic": "FENCE.I",
+      "mnemonic": "ISB",
       "semantic_family": "SYS",
       "closure_status": "closed",
       "public_layer": "scalar-control-or-lowering-layer"
@@ -1041,13 +1027,6 @@
     {
       "form_id": "feqs_32_1d3011890fa8",
       "mnemonic": "FEQS",
-      "semantic_family": "FSU",
-      "closure_status": "closed",
-      "public_layer": "shared-scalar-source-layer"
-    },
-    {
-      "form_id": "fexp_32_592ef5288c7d",
-      "mnemonic": "FEXP",
       "semantic_family": "FSU",
       "closure_status": "closed",
       "public_layer": "shared-scalar-source-layer"
@@ -2488,20 +2467,6 @@
       "public_layer": "scalar-control-or-lowering-layer"
     },
     {
-      "form_id": "j_32_a303cf05af42",
-      "mnemonic": "J",
-      "semantic_family": "BRU",
-      "closure_status": "closed",
-      "public_layer": "scalar-control-or-lowering-layer"
-    },
-    {
-      "form_id": "jr_32_c4128e843b05",
-      "mnemonic": "JR",
-      "semantic_family": "BRU",
-      "closure_status": "closed",
-      "public_layer": "scalar-control-or-lowering-layer"
-    },
-    {
       "form_id": "lb_32_b718aa88e28f",
       "mnemonic": "LB",
       "semantic_family": "AGU",
@@ -3608,13 +3573,6 @@
       "public_layer": "shared-scalar-source-layer"
     },
     {
-      "form_id": "sync_core_32_0330a02b7c32",
-      "mnemonic": "SYNC.CORE",
-      "semantic_family": "SYS",
-      "closure_status": "closed",
-      "public_layer": "scalar-control-or-lowering-layer"
-    },
-    {
       "form_id": "sw_sub_32_op5_v0587",
       "mnemonic": "SW.SUB",
       "semantic_family": "AMO",
@@ -3653,6 +3611,13 @@
       "form_id": "sh_sub_32_op5_v0587",
       "mnemonic": "SH.SUB",
       "semantic_family": "AMO",
+      "closure_status": "closed",
+      "public_layer": "scalar-control-or-lowering-layer"
+    },
+    {
+      "form_id": "sync_core_32_0330a02b7c32",
+      "mnemonic": "SYNC.CORE",
+      "semantic_family": "SYS",
       "closure_status": "closed",
       "public_layer": "scalar-control-or-lowering-layer"
     }

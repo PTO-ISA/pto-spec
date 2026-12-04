@@ -21,9 +21,9 @@ class DevelopmentIdentityTests(unittest.TestCase):
             "pto-isa-0.59.1-mode-function-v1",
         )
         self.assertEqual(current["catalog_counts"], {
-            "scalar_forms": 473, "scoped_scalar_forms": 705,
+            "scalar_forms": 468, "scoped_scalar_forms": 705,
             "command_forms": 106,
-            "tile_operations": 119, "reservations": 50,
+            "tile_operations": 119, "reservations": 55,
         })
 
     def test_historical_release_manifest_cannot_affect_development_identity(self):
@@ -58,9 +58,14 @@ class DevelopmentIdentityTests(unittest.TestCase):
     def test_release_guards_accept_only_the_reviewed_candidate_inventory(self):
         module = generator(ROOT)
         tiles = module.load_json("spec/catalog/tile-operations.json")
-        projection = module.encoding_projection(tiles)
-        self.assertEqual(len(projection["scalar_and_command_forms"]), 1284)
-        self.assertEqual(len(projection["extension_encoding_reservations"]), 50)
+        projection = module.encoding_projection(
+            tiles,
+            form_counts={"scalar_forms": 468, "scoped_scalar_forms": 705, "command_forms": 106},
+            command_family_counts=module.COMMAND_FAMILY_COUNTS,
+            extension_reservation_count=55,
+        )
+        self.assertEqual(len(projection["scalar_and_command_forms"]), 1279)
+        self.assertEqual(len(projection["extension_encoding_reservations"]), 55)
         self.assertEqual(len(projection["tile_operations"]), 119)
 
     def test_encoding_mutation_changes_development_identity(self):
@@ -68,8 +73,9 @@ class DevelopmentIdentityTests(unittest.TestCase):
         tiles = module.load_json("spec/catalog/tile-operations.json")
         scalar = module.load_json("spec/catalog/scalar-forms.json")
         commands = module.load_json("spec/catalog/command-forms.json")
-        arguments = dict(form_counts={"scalar_forms": 473, "scoped_scalar_forms": 705, "command_forms": 106},
-                         command_family_counts=dict(Counter(x["semantic_family"] for x in commands["forms"])))
+        arguments = dict(form_counts={"scalar_forms": 468, "scoped_scalar_forms": 705, "command_forms": 106},
+                         command_family_counts=dict(Counter(x["semantic_family"] for x in commands["forms"])),
+                         extension_reservation_count=55)
         before = digest(module.encoding_projection(tiles, **arguments))
         modified = copy.deepcopy(scalar)
         modified["forms"][0]["encoding"][0]["match"] = "0xffffffff"
@@ -82,7 +88,12 @@ class DevelopmentIdentityTests(unittest.TestCase):
         expected = build()
         release = generator(ROOT)
         tiles = release.load_json("spec/catalog/tile-operations.json")
-        release_digest = digest(release.encoding_projection(tiles))
+        release_digest = digest(release.encoding_projection(
+            tiles,
+            form_counts={"scalar_forms": 468, "scoped_scalar_forms": 705, "command_forms": 106},
+            command_family_counts=release.COMMAND_FAMILY_COUNTS,
+            extension_reservation_count=55,
+        ))
         self.assertEqual(release_digest, expected["identity"]["encoding_projection_sha256"])
         scalar = json.loads((ROOT / "spec/catalog/scalar-forms.json").read_text())
         scalar["scoped_forms"][0]["encoding"][0]["mask"] = "0xffffffff"
@@ -96,7 +107,12 @@ class DevelopmentIdentityTests(unittest.TestCase):
 
         with patch.object(Path, "read_text", autospec=True, side_effect=controlled_read):
             changed = build()
-            changed_release_digest = digest(release.encoding_projection(tiles))
+            changed_release_digest = digest(release.encoding_projection(
+                tiles,
+                form_counts={"scalar_forms": 468, "scoped_scalar_forms": 705, "command_forms": 106},
+                command_family_counts=release.COMMAND_FAMILY_COUNTS,
+                extension_reservation_count=55,
+            ))
         self.assertEqual(changed["catalog_counts"], expected["catalog_counts"])
         self.assertEqual(
             changed_release_digest, changed["identity"]["encoding_projection_sha256"]

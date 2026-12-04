@@ -2,11 +2,11 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-SETC-GEU-DECODE-001","source":"asl/scalar/bru/SETC.GEU.asl","requirements":["PTO-INST-SCALAR-SETC-GEU"],"kind":"decode-positive","summary":"canonical SETC.GEU catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000111000001100101', 32) == 404;
-    assert ScalarOperationOfForm(404) == ScalarOperation_SETC_GEU;
-    assert ScalarHandlerOfForm(404) == ScalarHandler_ExecuteSetCommit;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000111000001100101', 404, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000111000001100101', 404, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000111000001100101', 404, ScalarField_SrcRType) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000111000001100101', 32) == 399;
+    assert ScalarOperationOfForm(399) == ScalarOperation_SETC_GEU;
+    assert ScalarHandlerOfForm(399) == ScalarHandler_ExecuteSetCommit;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000111000001100101', 399, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000111000001100101', 399, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000111000001100101', 399, ScalarField_SrcRType) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

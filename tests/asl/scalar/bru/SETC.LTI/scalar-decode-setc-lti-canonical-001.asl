@@ -2,11 +2,11 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-SETC-LTI-DECODE-001","source":"asl/scalar/bru/SETC.LTI.asl","requirements":["PTO-INST-SCALAR-SETC-LTI"],"kind":"decode-positive","summary":"canonical SETC.LTI catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000100000001110101', 32) == 407;
-    assert ScalarOperationOfForm(407) == ScalarOperation_SETC_LTI;
-    assert ScalarHandlerOfForm(407) == ScalarHandler_ExecuteSetCommit;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001110101', 407, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001110101', 407, ScalarField_shamt) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001110101', 407, ScalarField_simm12) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000100000001110101', 32) == 402;
+    assert ScalarOperationOfForm(402) == ScalarOperation_SETC_LTI;
+    assert ScalarHandlerOfForm(402) == ScalarHandler_ExecuteSetCommit;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001110101', 402, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001110101', 402, ScalarField_shamt) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001110101', 402, ScalarField_simm12) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

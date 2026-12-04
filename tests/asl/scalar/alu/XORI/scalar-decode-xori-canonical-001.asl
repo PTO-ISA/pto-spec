@@ -2,11 +2,11 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-XORI-DECODE-001","source":"asl/scalar/alu/XORI.asl","requirements":["PTO-INST-SCALAR-XORI"],"kind":"decode-positive","summary":"canonical XORI catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000100000000010101', 32) == 463;
-    assert ScalarOperationOfForm(463) == ScalarOperation_XORI;
-    assert ScalarHandlerOfForm(463) == ScalarHandler_ScalarBinary;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000000010101', 463, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000000010101', 463, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000000010101', 463, ScalarField_simm12) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000100000000010101', 32) == 458;
+    assert ScalarOperationOfForm(458) == ScalarOperation_XORI;
+    assert ScalarHandlerOfForm(458) == ScalarHandler_ScalarBinary;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000000010101', 458, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000000010101', 458, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000000010101', 458, ScalarField_simm12) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

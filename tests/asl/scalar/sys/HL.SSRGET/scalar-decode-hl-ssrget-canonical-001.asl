@@ -2,10 +2,10 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-HL-SSRGET-DECODE-001","source":"asl/scalar/sys/HL.SSRGET.asl","requirements":["PTO-INST-SCALAR-HL-SSRGET"],"kind":"decode-positive","summary":"canonical HL.SSRGET catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000001110110000000000001110', 48) == 283;
-    assert ScalarOperationOfForm(283) == ScalarOperation_HL_SSRGET;
-    assert ScalarHandlerOfForm(283) == ScalarHandler_ExecuteSystemRegisterGet;
-    assert DecodeScalarOperandRaw('000000000000000000000000001110110000000000001110', 283, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000001110110000000000001110', 283, ScalarField_SSR_ID) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000001110110000000000001110', 48) == 280;
+    assert ScalarOperationOfForm(280) == ScalarOperation_HL_SSRGET;
+    assert ScalarHandlerOfForm(280) == ScalarHandler_ExecuteSystemRegisterGet;
+    assert DecodeScalarOperandRaw('000000000000000000000000001110110000000000001110', 280, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000001110110000000000001110', 280, ScalarField_SSR_ID) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

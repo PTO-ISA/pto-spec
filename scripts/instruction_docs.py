@@ -665,6 +665,13 @@ def _resolved_contract_sections(record: InstructionRecord) -> list[str]:
     if contract is None:
         return [*_legality_section(record), *_operational_section(record)]
     lines: list[str] = []
+    if contract.assembly_aliases:
+        lines.extend(
+            _contract_list_section(
+                "Assembler input aliases",
+                tuple(f"`{alias}`" for alias in contract.assembly_aliases),
+            )
+        )
     lines.extend(_contract_list_section("Defaults and encoded zero", contract.defaults))
     lines.extend(_contract_list_section("Legality", contract.legality))
     lines.extend(_contract_list_section("State effects", contract.state_effects))

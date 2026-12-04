@@ -2,11 +2,11 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-FSQRT-DECODE-001","source":"asl/scalar/fsu/FSQRT.asl","requirements":["PTO-INST-SCALAR-FSQRT"],"kind":"decode-positive","summary":"canonical FSQRT catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000001000001111011', 32) == 115;
-    assert ScalarOperationOfForm(115) == ScalarOperation_FSQRT;
-    assert ScalarHandlerOfForm(115) == ScalarHandler_FloatingUnary;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001111011', 115, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001111011', 115, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001111011', 115, ScalarField_SrcType) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000001000001111011', 32) == 112;
+    assert ScalarOperationOfForm(112) == ScalarOperation_FSQRT;
+    assert ScalarHandlerOfForm(112) == ScalarHandler_FloatingUnary;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001111011', 112, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001111011', 112, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001111011', 112, ScalarField_SrcType) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

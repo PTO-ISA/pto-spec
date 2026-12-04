@@ -2,18 +2,18 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-SBI-DECODE-001","source":"asl/scalar/agu/SBI.asl","requirements":["PTO-INST-SCALAR-SBI"],"kind":"decode-positive","summary":"canonical SBI catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000000000001011001', 32) == 379;
-    assert ScalarOperationOfForm(379) == ScalarOperation_SBI;
-    assert ScalarHandlerOfForm(379) == ScalarHandler_ExecuteScalarStore;
-    assert ScalarAGUActionOfForm(379) == ScalarAGU_Store;
-    assert ScalarAGUAddressKindOfForm(379) == ScalarAGU_Immediate;
-    assert ScalarAGUSizeOfForm(379) == 1;
-    assert ScalarAGUOffsetScaleOfForm(379) == 0;
-    assert ScalarAGUUpdateModeOfForm(379) == AddressUpdate_None;
-    assert ScalarAGUSignedLoadOfForm(379) == FALSE;
-    assert ScalarAGUPrefetchReturnsAddress(379) == FALSE;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000000000001011001', 379, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000000000001011001', 379, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000000000001011001', 379, ScalarField_simm12) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000000000001011001', 32) == 374;
+    assert ScalarOperationOfForm(374) == ScalarOperation_SBI;
+    assert ScalarHandlerOfForm(374) == ScalarHandler_ExecuteScalarStore;
+    assert ScalarAGUActionOfForm(374) == ScalarAGU_Store;
+    assert ScalarAGUAddressKindOfForm(374) == ScalarAGU_Immediate;
+    assert ScalarAGUSizeOfForm(374) == 1;
+    assert ScalarAGUOffsetScaleOfForm(374) == 0;
+    assert ScalarAGUUpdateModeOfForm(374) == AddressUpdate_None;
+    assert ScalarAGUSignedLoadOfForm(374) == FALSE;
+    assert ScalarAGUPrefetchReturnsAddress(374) == FALSE;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000000000001011001', 374, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000000000001011001', 374, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000000000001011001', 374, ScalarField_simm12) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

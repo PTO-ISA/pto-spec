@@ -2,11 +2,11 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-CMP-LTUI-DECODE-001","source":"asl/scalar/bru/CMP.LTUI.asl","requirements":["PTO-INST-SCALAR-CMP-LTUI"],"kind":"decode-positive","summary":"canonical CMP.LTUI catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000110000001010101', 32) == 66;
-    assert ScalarOperationOfForm(66) == ScalarOperation_CMP_LTUI;
-    assert ScalarHandlerOfForm(66) == ScalarHandler_ExecuteCompare;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000110000001010101', 66, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000110000001010101', 66, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000110000001010101', 66, ScalarField_uimm12) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000110000001010101', 32) == 64;
+    assert ScalarOperationOfForm(64) == ScalarOperation_CMP_LTUI;
+    assert ScalarHandlerOfForm(64) == ScalarHandler_ExecuteCompare;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000110000001010101', 64, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000110000001010101', 64, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000110000001010101', 64, ScalarField_uimm12) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

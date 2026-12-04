@@ -201,23 +201,6 @@
       "exact_condition_status": "closed"
     },
     {
-      "form_id": "fexp_32_592ef5288c7d",
-      "mnemonic": "FEXP",
-      "semantic_handler": "FloatingUnary",
-      "producer_owner": "named-numeric-profile",
-      "producer_interface": "ScalarFPUnaryProfile",
-      "numeric_contract": "scalar-unary",
-      "possible_flags": [
-        "NV",
-        "DZ",
-        "OF",
-        "UF",
-        "NX"
-      ],
-      "condition": "the accepted operation/type result rule must define the exact five-bit flag set",
-      "exact_condition_status": "profile-rule-required"
-    },
-    {
       "form_id": "fge_32_b3244b2ffa89",
       "mnemonic": "FGE",
       "semantic_handler": "FloatingCompare",
@@ -520,15 +503,15 @@
   "sources": [
     {
       "path": "spec/catalog/scalar-forms.json",
-      "sha256": "2767dc6302e8d777b517c198d3ead8a5acb62602c26f517eb9ee581bc4afd4da"
+      "sha256": "386b3599af46b83fa6159216efeede8f4370e4b2065a83a7b1f8969e7b460af6"
     },
     {
       "path": "spec/catalog/system-registers.json",
-      "sha256": "5c3dbe59752f33922f0c1c8618b6273e06e9ecad2c03d473ba36d82986f1354e"
+      "sha256": "b8b3a9b4e6a7764671636fda1142c9612bff1628e6135ad49f9e84c5e3f9c85d"
     },
     {
       "path": "spec/evidence/numeric-contracts.json",
-      "sha256": "b0e6276a922998c90039d6da4744d2c254f7de172d5c369453e6ae518d8a3edf"
+      "sha256": "084fb15fb98a07e87a10bf2ec214e831aebd00e7553a65b92f069f1a88fc3926"
     },
     {
       "path": "asl/scalar/model/fsu/arithmetic.asl",
@@ -536,58 +519,58 @@
     },
     {
       "path": "asl/scalar/model/fsu/reference-quantization.asl",
-      "sha256": "e13894a4bb0969202171ee431bf3cd490b7011282547ebce15bbfad910d8b586"
+      "sha256": "4362fd87078b965d2e1730608497f0711da18a819a918e349c60952ce5c4fe5b"
     },
     {
       "path": "asl/scalar/model/fsu/reference-scalar-fp-specials.asl",
-      "sha256": "f4005e8d87791a0479196b656d98c339e7fa66b839a50aeb7d35b39108a8c6a8"
+      "sha256": "9117a0f1e58e0f915254d37915a68ce634182fe48eec90f2783012fbbf2125c1"
     },
     {
       "path": "asl/scalar/model/fsu/scalar-fp.asl",
-      "sha256": "5015671b9435e0c2cf4185071937d8150ceec9d64172b926926c1cb9a7a039fa"
+      "sha256": "afcd3d5944b894f777127a613dfd20c4ed256d1fe42d39cb42033c694c2777a5"
     },
     {
       "path": "asl/scalar/model/dispatch/agu.asl",
-      "sha256": "1e22037018ca860fef794052cda29bf99103c543ae2b6391fce292a5cba9f682"
+      "sha256": "3c0ea83f72c2f09fbb82d9789de238e19b04dfb4de1b1f4d44deb993bc5dff4c"
     },
     {
       "path": "asl/scalar/model/dispatch/alu.asl",
-      "sha256": "aae66b82e868949861a1a93427ac9a35091d4ad339ed4535b500b0a1fc408c45"
+      "sha256": "a4e825f4abc2598d522006c3dae0f72cb3f8441cb6dcd86682956fc3cf612d78"
     },
     {
       "path": "asl/scalar/model/dispatch/amo.asl",
-      "sha256": "6c1cbff9ffb76d530083ce68fc0b2b288475080ba5713b28d363f3fb23ea2666"
+      "sha256": "032309b003045f78c5cc489f868f41dcfc3cf722477eb40a85c04c5a43a9d21d"
     },
     {
       "path": "asl/scalar/model/dispatch/bru.asl",
-      "sha256": "ff1616fb96e8fa5f6add13f2ce39c54f985d38b558510370dee134cb09d845ee"
+      "sha256": "2326b64a4ac481f73c4cfab49aaf7697f5a1ac6970a2ac23149a55292c6a15cf"
     },
     {
       "path": "asl/scalar/model/dispatch/decode.asl",
-      "sha256": "3ae5694456463c805871a6bcc7d6a3d08a9b5498495941c9dbed6eb784e33e9d"
+      "sha256": "fd2801e3266cc09fef6905079559713c8427f63c1fa03bfcf46a487d0fb7bb51"
     },
     {
       "path": "asl/scalar/model/dispatch/fsu.asl",
-      "sha256": "68ce7c4ba391f84e581110ab55358004586a9d54e43b1a06eef1fe30455ec8c5"
+      "sha256": "a797ed8ec1a190e70e29eae6db971df5ab279028619ec11ab9feaffe74f3cabc"
     },
     {
       "path": "asl/scalar/model/dispatch/sys.asl",
-      "sha256": "3962b4109ea93dfb583d5f27b5eff22367ddd1e33b55f364a5ce0b7dfa43e8e5"
+      "sha256": "991085ae9202a8b08ba2f6d7f0c08a32407f3b5daf22432a9f4af39741ee54eb"
     },
     {
       "path": "asl/scalar/model/dispatch/top-level.asl",
-      "sha256": "ddab80194961559047af378635173792ea4855c8a7d3ce597b9ff1ea62865fd3"
+      "sha256": "876956e389a034e2d22adf620eb483021acbaa4f2cb6193e1c7c2d01becb2332"
     },
     {
       "path": "docs/status/decisions/ADR-SCALAR-0004-scalar-fsu-totality-and-profile-boundary.md",
-      "sha256": "7c9075481b0cfbe73b8ba7d923bb219d930d84978358e201f41d6d504dc01962"
+      "sha256": "9c244b70464dd2ca2b266cbcdbacbccaa59e1adeb7c97795470de7370eabd1dc"
     }
   ],
   "summary": {
-    "form_count": 30,
-    "producer_owner_closed_form_count": 30,
+    "form_count": 29,
+    "producer_owner_closed_form_count": 29,
     "architecture_condition_closed_form_count": 11,
-    "profile_condition_open_form_count": 19,
+    "profile_condition_open_form_count": 18,
     "profile_domain_count": 6,
     "profile_hook_count": 6,
     "adr0089_complete": false

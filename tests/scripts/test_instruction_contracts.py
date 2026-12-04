@@ -82,6 +82,24 @@ def unit(metadata: dict[str, object], *, mnemonic: str | None = None) -> AslUnit
 
 
 class InstructionContractTest(unittest.TestCase):
+    def test_assembly_aliases_are_distinct_from_canonical_spellings(self) -> None:
+        metadata = instruction_metadata(
+            assembly_aliases=["OLD.TEST rd, rs"], field_contracts={}, operands=[]
+        )
+
+        contract = resolve_instruction_contract(unit(metadata, mnemonic="TEST"), {})
+
+        self.assertEqual(contract.assembly_aliases, ("OLD.TEST rd, rs",))
+        self.assertEqual(contract.canonical_assembly, ("TEST rd, rs",))
+
+    def test_assembly_aliases_must_not_repeat_canonical_spellings(self) -> None:
+        metadata = instruction_metadata(
+            assembly_aliases=["TEST rd, rs"], field_contracts={}, operands=[]
+        )
+
+        with self.assertRaisesRegex(ValueError, "repeat canonical spellings"):
+            resolve_instruction_contract(unit(metadata, mnemonic="TEST"), {})
+
     def test_unconstrained_32_bit_field_assigns_the_complete_domain(self) -> None:
         metadata = instruction_metadata(
             field_contracts={},
