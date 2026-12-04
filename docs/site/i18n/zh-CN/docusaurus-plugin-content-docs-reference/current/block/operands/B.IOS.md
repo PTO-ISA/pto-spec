@@ -131,11 +131,19 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/operands/B.IOS.asl -->
 ```asl
-readonly func BIOSEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return operation == CommandOperation_b_ios_32_4ba5ef98fdaa ||
-           operation == CommandOperation_b_ios_32_last_src;
-end;
+    let id = DecodeCommandOperandRaw(
+        instruction, form, CommandField_SharedTileID)[5:0] as SharedTileID;
+    let size = if CommandOperandPresent(form, CommandField_SizeCode) then
+        CommandDecodedSmall(instruction, form, CommandField_SizeCode) as integer {0..12}
+    else 0;
+    if !TileSizeCodeIsLegal(size) && size != 0 then
+        SetFault(Fault_IllegalInstruction, ReadTPC());
+        return FALSE;
+    end;
+    let source = size == 0;
+    let mask = PEMaskOfPEMode(DecodeCommandOperandRaw(
+        instruction, form, CommandField_PEMode)[2:0]);
+    let reuse = BIOSSharedSourceReuse(CommandOperationOfForm(form));
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -149,34 +157,22 @@ Header command after BSTART and before the first body instruction. A block may c
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/operands/B.IOS.asl -->
 ```asl
-pure func BIOSSharedSourceReuse(
-    operation: CommandOperation) => boolean
-begin
-    return operation != CommandOperation_b_ios_32_last_src;
-end;
+    if mask == Zeros{4} then
+        if _BundleActive && !_BundleBodyActive then
+            _BundleZeroParticipationSeen = TRUE;
+            OpenBundleRangeSharedGroup(TRUE, source, !source);
+        end;
+        return TRUE;
+    end;
+    if !_BundleActive || _BundleBodyActive then
+        SetFault(Fault_BundleControl, ReadTPC());
+        return FALSE;
+    end;
 
-pure func BIOSSharedIsSource(
-    size_code: integer {0..12}) => boolean
-begin
-    return size_code == 0;
-end;
-
-pure func BIOSSharedCapacity(
-    size_code: integer {1..12}) => integer
-begin
-    return TileSizeCodeBytes(size_code);
-end;
-
-pure func BIOSCoreCapacity(
-    size_code: integer {1..12}, pe_mask: bits(4)) => integer
-begin
-    return BIOSSharedCapacity(size_code);
-end;
-
-readonly func BIOSHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_BindBundleSharedIO;
-end;
+    BindBundleSharedIOWithReuse(id, size, mask, reuse);
+    if _LastFault != Fault_None then return FALSE; end;
+    OpenBundleRangeSharedGroup(FALSE, source, !source);
+    return FALSE;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

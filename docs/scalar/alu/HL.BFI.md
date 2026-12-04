@@ -128,23 +128,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/HL.BFI.asl -->
 ```asl
-readonly func HLBFIOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_HL_BFI;
-end;
-
-pure func HLBFIFirstBit(encoded_immr: bits(6))
-    => integer {0..63}
-begin
-    return UInt(encoded_immr);
-end;
-
-pure func HLBFILastBit(encoded_imms: bits(6))
-    => integer {0..63}
-begin
-    return UInt(encoded_imms);
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let first = UInt(immr);
+    let last = UInt(imms);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -152,25 +140,16 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/HL.BFI.asl -->
 ```asl
-readonly func HLBFIHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_InsertBitfield;
-end;
+    let base = Reg5(n);
+    let source = Reg5(m);
 
-pure func HLBFIResult(
-    base: Word,
-    source: Word,
-    first: integer {0..63},
-    last: integer {0..63})
-    => Word
-begin
-    return InsertBitfield(
-        base,
-        source,
-        first,
-        last);
-end;
+    let width = (((last - first) + PTO_XLEN) MOD PTO_XLEN) + 1;
+    var result = base;
+    for i = 0 to width - 1 do
+        result[(first + i) MOD PTO_XLEN] = source[i];
+    end;
+
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -105,11 +105,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/BWT.asl -->
 ```asl
-readonly func BWTOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_BWT;
-end;
+    let n = UInt(SrcL);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -123,29 +119,10 @@ BWT executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/BWT.asl -->
 ```asl
-readonly func BWTHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteControlRequest;
-end;
-
-pure func BWTRequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func BWTControlRequest()
-    => ExecutionControlRequest
-begin
-    return ExecutionControl_WaitTimeout;
-end;
-
-pure func BWTControlRequestIsNonblocking()
-    => boolean
-begin
-    return TRUE;
-end;
+    let value = Reg5(n);
+    _LastControlRequest = ExecutionControl_WaitTimeout;
+    _ControlRequestOperand = value;
+    _ArchitectureRequestEpoch = _ArchitectureRequestEpoch + 1;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

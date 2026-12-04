@@ -116,10 +116,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/MULUW.asl -->
 ```asl
-readonly func MULUWOperation() => ScalarOperation
-begin
-    return ScalarOperation_MULUW;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -127,14 +126,15 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/MULUW.asl -->
 ```asl
-readonly func MULUWHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarMultiplyW;
-end;
-pure func MULUWResult(left: Word, right: Word) => Word
-begin
-    return ScalarMultiplyW(left, right);
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
+
+    let multiplicand: integer = UInt(left[31:0]);
+    let multiplier: integer = UInt(right[31:0]);
+    let product = multiplicand * multiplier;
+    let result = ToWord(product);
+
+    Reg5(d) = SignExtend{PTO_XLEN}(result[31:0]);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

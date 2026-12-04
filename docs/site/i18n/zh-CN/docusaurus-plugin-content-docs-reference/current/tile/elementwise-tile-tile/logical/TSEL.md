@@ -121,10 +121,12 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/elementwise-tile-tile/logical/TSEL.asl -->
 ```asl
-readonly func TSELOperation() => TileOperation
-begin
-    return TileOperation_TSEL;
-end;
+    let (operation_type_valid, operation_type) =
+        ResolveTileCarrierOperationType(destination.value.data_type);
+    assert operation_type_valid;
+    let true_tile = _Tiles[[source_true]];
+    let false_tile = _Tiles[[source_false]];
+    let mask_tile = _Tiles[[mask]];
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -146,47 +148,49 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/elementwise-tile-tile/logical/TSEL.asl -->
 ```asl
-pure func TSELDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileSelectDataTypeSupported(data_type);
-end;
-
-readonly func TSELOperandsLegal(
-    destination: TileIndex,
-    predicate: TileIndex,
-    source_true: TileIndex,
-    source_false: TileIndex) => boolean
-begin
-    return TileOperandsLegal_ExecuteTileSelect(
-        destination,
-        predicate,
-        source_true,
-        source_false);
-end;
-
-readonly func TSELHandler() => TileSemanticHandler
-begin
-    return TileHandler_ExecuteTileSelect;
-end;
-
-func ExecuteTSEL(
-    destination: TileIndex,
-    predicate: TileIndex,
-    source_true: TileIndex,
-    source_false: TileIndex)
-begin
-    assert TSELOperandsLegal(
-        destination,
-        predicate,
-        source_true,
-        source_false);
-    ExecuteTileSelect(
-        destination,
-        predicate,
-        source_true,
-        source_false);
-end;
+    var result = destination.value;
+    if TileLayoutIsCube(true_tile.layout) then
+        for row = 0 to true_tile.valid_rows - 1 looplimit 65536 do
+            for column = 0 to true_tile.valid_columns - 1 looplimit 65536 do
+                let source_element = TileLogicalLinearIndex(true_tile,
+                    row as integer {0..65535}, column as integer {0..65535});
+                let destination_element = TileLogicalLinearIndex(result,
+                    row as integer {0..65535}, column as integer {0..65535});
+                var value = Zeros{PTO_XLEN};
+                if BundleExecutionMaskActiveAt(true_tile.layout,
+                       row as integer {0..65535},
+                       column as integer {0..65535}) then
+                    let predicate_element = TileLogicalLinearIndex(mask_tile,
+                        row as integer {0..65535},
+                        column as integer {0..65535});
+                    value = if TileReadLogicalElement(
+                        mask_tile, predicate_element)[7:0] == '00000001' then
+                        TileReadLogicalElement(true_tile, source_element)
+                        else TileReadLogicalElement(false_tile, source_element);
+                else
+                    value = BundleExecutionMaskDestinationValue(
+                        true_tile.layout, row as integer {0..65535},
+                        column as integer {0..65535}, Zeros{PTO_XLEN});
+                end;
+                result = TileInfoWithLogicalElement(
+                    result, destination_element, value);
+            end;
+        end;
+    else
+        for row = 0 to true_tile.valid_rows - 1 looplimit 65536 do
+            for column = 0 to true_tile.valid_columns - 1 looplimit 65536 do
+                let element = TileLogicalLinearIndex(true_tile,
+                    row as integer {0..65535}, column as integer {0..65535});
+                let value = if TilePredicateBitFromInfo(mask_tile,
+                    row as integer {0..65535}, column as integer {0..65535}) then
+                    TileReadLogicalElement(true_tile, element)
+                    else TileReadLogicalElement(false_tile, element);
+                result = TileInfoWithLogicalElement(result, element, value);
+            end;
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    return TileWithPadding(result, CurrentBundlePadValue());
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -116,11 +116,12 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/fsu/FMUL.asl -->
 ```asl
-readonly func FMULOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_FMUL;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let t = ScalarFPSourceTypeCode(SrcType);
+    // Shared Decode admits SrcType '00' and '01'.
+    let width = if t == '00000' then 64 else 32;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -128,48 +129,15 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/fsu/FMUL.asl -->
 ```asl
-readonly func FMULHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_FloatingBinary;
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
+    let x = ZeroExtend{PTO_XLEN}(left[width-1:0]);
+    let y = ZeroExtend{PTO_XLEN}(right[width-1:0]);
 
-pure func FMULSourceTypeLegal(encoded: bits(2))
-    => boolean
-begin
-    return encoded == '00' || encoded == '01';
-end;
+    let (result, flags) = ScalarFPBinaryProfile(FloatingBinary_MUL, ScalarFPActiveRoundingMode(), t, x, y);
 
-pure func DecodeFMULSourceCarrier(encoded: bits(2))
-    => bits(5)
-begin
-    assert FMULSourceTypeLegal(encoded);
-    return ScalarFPSourceTypeCode(encoded);
-end;
-
-pure func FMULSourceArity()
-    => integer {1..3}
-begin
-    return 2;
-end;
-
-pure func FMULUsesProfileFlags()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FMULUsesActiveRounding()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FMULBinaryOperation()
-    => FloatingBinaryOperation
-begin
-    return FloatingBinary_MUL;
-end;
+    ScalarFPRecordFlags(flags);
+    Reg5(d) = NormalizeScalarFPResult(result, t);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

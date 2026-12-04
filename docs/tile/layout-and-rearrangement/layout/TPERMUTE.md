@@ -108,10 +108,14 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/layout-and-rearrangement/layout/TPERMUTE.asl -->
 ```asl
-readonly func TPERMUTEOperation() => TileOperation
-begin
-    return TileOperation_TPERMUTE;
-end;
+    let destination_tile = destination.value;
+    let source0_tile = _Tiles[[source0]];
+    let source1_tile = _Tiles[[source1]];
+    let index_tile = _Tiles[[indices]];
+    let row_bytes = TileCellRearrangementRowBytes(destination_tile.layout);
+    let valid_bytes = TileCellRearrangementValidBytes(destination_tile);
+    var result = destination_tile;
+    // Validate all indices before the first destination write.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -130,32 +134,58 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/layout-and-rearrangement/layout/TPERMUTE.asl -->
 ```asl
-readonly func TPERMUTEHandler() => TileSemanticHandler
-begin
-    return TileHandler_TPERMUTE;
-end;
-
-pure func TPERMUTEDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileCubeDataTypeSupported(data_type);
-end;
-
-readonly func TPERMUTEOperandsLegal(
-    destination: TileIndex, source0: TileIndex,
-    source1: TileIndex, indices: TileIndex) => boolean
-begin
-    return TileOperandsLegal_TPERMUTE(destination, source0, source1, indices);
-end;
-
-func ExecuteTPERMUTE(
-    destination: TileIndex, source0: TileIndex,
-    source1: TileIndex, indices: TileIndex)
-begin
-    assert TPERMUTEOperandsLegal(
-        destination, source0, source1, indices);
-    TPERMUTE(destination, source0, source1, indices);
-end;
+    for row = 0 to destination_tile.valid_rows - 1 looplimit 65536 do
+        for byte_index = 0 to valid_bytes - 1 looplimit 65536 do
+            if TileCellRearrangementByteHasActiveCoordinate(
+                   destination_tile, row as integer {0..65535}, byte_index) then
+                let index_value = UInt(TileReadCellByte(
+                    index_tile, row as integer {0..65535}, byte_index));
+                assert index_value < row_bytes * 2;
+            end;
+        end;
+    end;
+    for row = 0 to destination_tile.valid_rows - 1 looplimit 65536 do
+        for byte_index = 0 to valid_bytes - 1 looplimit 65536 do
+            if TileCellRearrangementByteHasActiveCoordinate(
+                   destination_tile, row as integer {0..65535}, byte_index) then
+                let index_value = UInt(TileReadCellByte(
+                    index_tile, row as integer {0..65535}, byte_index));
+                let selected_source = if index_value < row_bytes then
+                    source0_tile else source1_tile;
+                let cell_base = (byte_index DIVRM row_bytes) * row_bytes;
+                let selected_byte = if index_value < row_bytes then
+                    index_value else index_value - row_bytes;
+                result = TileInfoWithCellByte(
+                    result,
+                    row as integer {0..65535},
+                    byte_index,
+                    TileReadCellByte(
+                        selected_source,
+                        row as integer {0..65535},
+                        (cell_base + selected_byte)
+                            as integer {0..262143}));
+            end;
+        end;
+    end;
+    for row = 0 to destination_tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to destination_tile.valid_columns - 1
+            looplimit 65536 do
+            if !BundleExecutionMaskActiveAt(
+                   destination_tile.layout, row as integer {0..65535},
+                   column as integer {0..65535}) then
+                let element = TileLogicalLinearIndex(
+                    result, row as integer {0..65535},
+                    column as integer {0..65535});
+                let value = BundleExecutionMaskDestinationValue(
+                    destination_tile.layout, row as integer {0..65535},
+                    column as integer {0..65535}, Zeros{PTO_XLEN});
+                result = TileInfoWithLogicalElement(result, element, value);
+            end;
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, TilePad_Null);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

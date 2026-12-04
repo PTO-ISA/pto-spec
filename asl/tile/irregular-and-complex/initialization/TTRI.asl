@@ -9,13 +9,10 @@
 // valid element MUST be typed zero, and the signed boundary comparison MUST
 // NOT wrap.
 // NDF-END: PTO-TTRI-CONTRACT-001
-// DOC-BEGIN: decode
 readonly func TTRIOperation() => TileOperation
 begin
     return TileOperation_TTRI;
 end;
-// DOC-END: decode
-// DOC-BEGIN: operation
 pure func TTRIDataTypeLegal(
     data_type: TileDataType) => boolean
 begin
@@ -63,4 +60,40 @@ begin
         upper,
         diagonal);
 end;
-// DOC-END: operation
+
+func TTRI(destination: TileIndex, upper: boolean,
+          diagonal: integer {-65535..65535})
+begin
+    // DOC-BEGIN: decode
+    var result = _Tiles[[destination]];
+    assert result.allocated;
+    assert result.valid_rows >= 1;
+    assert result.valid_columns >= 1;
+    assert TileTTRIDataTypeSupported(result.data_type);
+    let one = TileTTRIOneEncoding(result.data_type);
+    // DOC-END: decode
+
+    // DOC-BEGIN: operation
+    for row = 0 to result.valid_rows - 1 looplimit 65536 do
+        for column = 0 to result.valid_columns - 1 looplimit 65536 do
+            let boundary: integer = row + diagonal;
+            let selected = if upper then
+                column >= boundary
+            else
+                column <= boundary;
+            let element = TileLogicalLinearIndex(
+                result,
+                row as integer {0..65535},
+                column as integer {0..65535});
+            result = TileInfoWithLogicalElement(result, element,
+                if selected then
+                one
+            else
+                Zeros{PTO_XLEN});
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, TilePad_Null);
+    _Tiles[[destination]] = result;
+    // DOC-END: operation
+end;

@@ -127,10 +127,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/lifecycle/MCOPY.asl -->
 ```asl
-readonly func MCOPYEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_mcopy_32_4fc4a803e995);
-end;
+    // Shared decode restricts selectors to absolute GPRs.
+    let d = CommandDecodedReg5(instruction, form, CommandField_RegSrc0);
+    let s = CommandDecodedReg5(instruction, form, CommandField_RegSrc1);
+    let n = CommandDecodedReg5(instruction, form, CommandField_RegSrc2);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -144,22 +144,16 @@ MCOPY is one standalone template block. It retires only after the complete byte 
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/lifecycle/MCOPY.asl -->
 ```asl
-readonly func MCOPYHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteMemoryCopy;
-end;
-
-pure func MCOPYMemoryStepRestartable()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func MCOPYForbidsOverlap()
-    => boolean
-begin
-    return TRUE;
-end;
+    if _MemoryCopyTemplate.active then
+        // Retry from the saved operands and exact committed progress.
+        ExecuteMemoryCopyTemplate(_MemoryCopyTemplate.destination,
+            _MemoryCopyTemplate.source, _MemoryCopyTemplate.length);
+    else
+        let destination = ReadGPR(d as GPRIndex);
+        let source = ReadGPR(s as GPRIndex);
+        let length = ReadGPR(n as GPRIndex);
+        ExecuteMemoryCopyTemplate(destination, source, length);
+    end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

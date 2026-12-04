@@ -60,9 +60,14 @@ class ScalarSysContractTest(unittest.TestCase):
         end = dispatch.index("when ScalarOperation_SSRGET =>", start)
         lsrget = dispatch[start:end]
 
-        self.assertIn("ExecuteLocalStateRegisterGet", lsrget)
-        self.assertNotIn("ExecuteSystemRegisterGet", lsrget)
-        self.assertNotIn("ScalarDecodedSystemRegisterAddress", lsrget)
+        self.assertIn("ExecuteLSRGET(instruction, form)", lsrget)
+        owner = (ROOT / "asl/scalar/sys/LSRGET.asl").read_text(encoding="utf-8")
+        operation = owner.split("func ExecuteLSRGET(", 1)[1]
+        self.assertLess(
+            operation.index("CurrentBARGWordApplicable(id)"),
+            operation.index("ReadCurrentBARGWord(id)"),
+        )
+        self.assertNotIn("ReadSystemRegisterAddress", operation)
 
         metadata = instruction_metadata("LSRGET")
         record = metadata["catalog_records"][0]
@@ -108,27 +113,28 @@ class ScalarSysContractTest(unittest.TestCase):
         self.assertIn("func SetFaultWithCause", faults)
 
     def test_register_write_preflights_before_source_read(self) -> None:
-        registers = (ROOT / "asl/scalar/model/sys/registers.asl").read_text(
-            encoding="utf-8"
-        )
-        start = registers.index("func ExecuteSystemRegisterSet(")
-        end = registers.index("func ExecuteSystemRegisterSwap(", start)
-        setter = registers[start:end]
+        for mnemonic in ("SSRSET", "HL.SSRSET"):
+            with self.subTest(mnemonic=mnemonic):
+                owner = (ROOT / "asl/scalar/sys" / f"{mnemonic}.asl").read_text(
+                    encoding="utf-8"
+                )
+                setter = owner.split(f"func Execute{mnemonic.replace('.', '')}(", 1)[1]
 
-        preflight = setter.index("SystemRegisterWritePermitted")
-        source_read = setter.index("ReadReg5")
-        self.assertLess(preflight, source_read)
+                permission = setter.index("SystemRegisterWritePermitted")
+                buffer = setter.index("MessageBufferWritePreflight")
+                source_read = setter.index("Reg5(n)")
+                self.assertLess(permission, buffer)
+                self.assertLess(buffer, source_read)
 
     def test_register_swap_preflights_before_source_read(self) -> None:
-        registers = (ROOT / "asl/scalar/model/sys/registers.asl").read_text(
-            encoding="utf-8"
-        )
-        start = registers.index("func ExecuteSystemRegisterSwap(")
-        swap = registers[start:]
+        owner = (ROOT / "asl/scalar/sys/SSRSWAP.asl").read_text(encoding="utf-8")
+        swap = owner.split("func ExecuteSSRSWAP(", 1)[1]
 
         preflight = swap.index("SystemRegisterSwapPermitted")
-        source_read = swap.index("ReadReg5")
+        source_read = swap.index("Reg5(n)")
+        transaction = swap.index("SwapSystemRegisterAddress")
         self.assertLess(preflight, source_read)
+        self.assertLess(source_read, transaction)
 
     def test_scalar_placement_precedes_operand_legality(self) -> None:
         top_level = (ROOT / "asl/scalar/model/dispatch/top-level.asl").read_text(
@@ -140,24 +146,16 @@ class ScalarSysContractTest(unittest.TestCase):
         self.assertLess(placement, operand_legality)
 
     def test_acrc_marks_the_terminal_sys_position_before_trap_entry(self) -> None:
-        semantics = (ROOT / "asl/scalar/model/sys/semantics.asl").read_text(
-            encoding="utf-8"
-        )
-        start = semantics.index("func ArchitectureCloseRequest(")
-        end = semantics.index("func ArchitectureEnterRequest(", start)
-        close_request = semantics[start:end]
+        owner = (ROOT / "asl/scalar/sys/ACRC.asl").read_text(encoding="utf-8")
+        close_request = owner.split("func ExecuteACRC(", 1)[1]
 
         marker = close_request.index("_SystemBlockTerminalPending = TRUE")
         trap_entry = close_request.index("RaiseServiceRequest")
         self.assertLess(marker, trap_entry)
 
     def test_acre_preflights_then_commits_then_recovers(self) -> None:
-        semantics = (ROOT / "asl/scalar/model/sys/semantics.asl").read_text(
-            encoding="utf-8"
-        )
-        start = semantics.index("func ArchitectureEnterRequest(")
-        end = semantics.index("func ExecuteControlRequest(", start)
-        enter_request = semantics[start:end]
+        owner = (ROOT / "asl/scalar/sys/ACRE.asl").read_text(encoding="utf-8")
+        enter_request = owner.split("func ExecuteACRE(", 1)[1]
 
         preflight = enter_request.index("TrapContextRecoverable")
         commit = enter_request.index("CompleteBundleAt")

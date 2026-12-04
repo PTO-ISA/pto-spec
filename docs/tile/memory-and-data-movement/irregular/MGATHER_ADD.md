@@ -123,10 +123,8 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/memory-and-data-movement/irregular/MGATHER_ADD.asl -->
 ```asl
-readonly func MGATHERADDEncodingMatches(operation: TileOperation) => boolean
-begin
-    return operation == TileOperation_MGATHER_ADD;
-end;
+    let observed = old;
+    let operand = value;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -147,14 +145,11 @@ When a GPR ExecutionMask is combined with a descriptor: B.IOR MaskLoGPR, MaskHiG
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/memory-and-data-movement/irregular/MGATHER_ADD.asl -->
 ```asl
-readonly func MGATHERADDHandler() => TileSemanticHandler
-begin
-    return TileHandler_GM_ATOM_VALUE;
-end;
-readonly func MGATHERADDOperation() => TileOperation
-begin
-    return TileOperation_MGATHER_ADD;
-end;
+    if TileDataTypeIsFloating(data_type) then
+        return (GMFloatingAddPTX(data_type, observed, operand), TRUE);
+    end;
+    return (GMRawElementValue(observed, data_type) +
+            GMRawElementValue(operand, data_type), TRUE);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

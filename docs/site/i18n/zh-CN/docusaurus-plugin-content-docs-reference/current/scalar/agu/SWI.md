@@ -121,10 +121,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/SWI.asl -->
 ```asl
-readonly func SWIOperation() => ScalarOperation
-begin
-    return ScalarOperation_SWI;
-end;
+    let s = UInt(SrcL);
+    let n = UInt(SrcR);
+    let offset = LSL(SignExtend{PTO_XLEN}(simm12), 2);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -132,53 +131,15 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/SWI.asl -->
 ```asl
-readonly func SWIHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarStore;
-end;
+    let base = Reg5(n);
+    let address = base + offset;
+    let value = Reg5(s);
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func SWIAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_Store;
-end;
+    let (ok, access) = ProbeMem(address, 4, 4, TRUE, request);
+    if !ok then return; end;
 
-pure func SWIAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Immediate;
-end;
-
-pure func SWIAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 4;
-end;
-
-pure func SWIAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 2;
-end;
-
-pure func SWIAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_None;
-end;
-
-pure func SWIAGUSignedLoad()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func SWIAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    MemWrite(access, value);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

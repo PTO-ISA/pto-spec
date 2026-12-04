@@ -129,10 +129,12 @@ Carries the operation-selected PadValue or ByteId union field.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/reduce-and-expand/row-reduction/TROWPROD.asl -->
 ```asl
-readonly func TROWPRODOperation() => TileOperation
-begin
-    return TileOperation_TROWPROD;
-end;
+    // Shared dispatch has resolved the source binding and prepared the result.
+    let input = _Tiles[[source]];
+    let (type_valid, data_type) = ResolveTileSelectedOperationType(input.data_type);
+    assert type_valid;
+    let rows = input.valid_rows;
+    let columns = input.valid_columns;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -152,41 +154,30 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/reduce-and-expand/row-reduction/TROWPROD.asl -->
 ```asl
-pure func TROWPRODDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileVecArithmeticDataTypeSupported(data_type);
-end;
-
-readonly func TROWPRODOperandsLegal(
-    destination: TileIndex,
-    source: TileIndex) => boolean
-begin
-    return TileOperandsLegal_ExecuteTileReduction(
-        TileReduction_PRODUCT,
-        TileAxis_Row,
-        destination,
-        source);
-end;
-
-readonly func TROWPRODHandler() => TileSemanticHandler
-begin
-    return TileHandler_ExecuteTileReduction;
-end;
-
-func ExecuteTROWPROD(
-    destination: TileIndex,
-    source: TileIndex)
-begin
-    assert TROWPRODOperandsLegal(
-        destination,
-        source);
-    ExecuteTileReduction(
-        TileReduction_PRODUCT,
-        TileAxis_Row,
-        destination,
-        source);
-end;
+    var result = target.value;
+    var flags = Zeros{5};
+    for row = 0 to rows - 1 looplimit 65536 do
+        let outer_coordinate = row as integer {0..65535};
+        let first = TileLogicalLinearIndex(input, outer_coordinate, 0);
+        var accumulator = TileProfileReductionInitial(
+            TileReduction_PRODUCT, data_type, TileReadLogicalElement(input, first));
+        if 0 < columns then
+            for column = 0 to columns - 1 looplimit 65536 do
+                let inner_coordinate = column as integer {0..65535};
+                let element = TileLogicalLinearIndex(input, outer_coordinate, inner_coordinate);
+                let (next, -, step_flags) = TileReductionStepWithFlags(
+                    TileReduction_PRODUCT, data_type, accumulator, TileReadLogicalElement(input, element));
+                accumulator = next;
+                flags = flags OR step_flags;
+            end;
+        end;
+        let result_element = TileLogicalLinearIndex(result, outer_coordinate, 0);
+        result = TileInfoWithLogicalElement(result, result_element, accumulator);
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, CurrentBundlePadValue());
+    RecordNumericStatusFlags(flags);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

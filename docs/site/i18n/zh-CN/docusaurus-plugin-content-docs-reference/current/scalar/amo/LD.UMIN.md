@@ -128,10 +128,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/amo/LD.UMIN.asl -->
 ```asl
-readonly func LDUMINOperation() => ScalarOperation
-begin
-    return ScalarOperation_LD_UMIN;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let order = MemOrder(aq == '1', rl == '1');
+    let far_hint = far == '1';
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -139,35 +140,21 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/amo/LD.UMIN.asl -->
 ```asl
-readonly func LDUMINHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_AtomicReadModifyWrite;
-end;
+    let address = AtomicAddress(Reg5(n), far_hint);
+    let operand = Reg5(m);
 
-pure func LDUMINAtomicOperation()
-    => AtomicOperation
-begin
-    return Atomic_UMIN;
-end;
+    let request = MemRequest(order, scope, MemoryRequestClass_Scalar);
+    let (ok, access) = ProbeAtomic(address, 8, request);
+    if !ok then return; end;
 
-pure func LDUMINAtomicSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 8;
-end;
-
-pure func LDUMINPublishesOldValue()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func LDUMINSignExtendsOldValue()
-    => boolean
-begin
-    return FALSE;
-end;
+    let (txn, old) = BeginAtomic(access);
+    let previous = old;
+    var result: bits(64) = operand;
+    if UInt(previous) < UInt(operand) then
+        result = previous;
+    end;
+    EndAtomic(txn, TRUE, result);
+    Reg5(d) = old;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

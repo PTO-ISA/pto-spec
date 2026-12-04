@@ -100,11 +100,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/TLB.IA.asl -->
 ```asl
-readonly func TLBIAOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_TLB_IA;
-end;
+    let n = UInt(SrcL);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -118,35 +114,18 @@ TLB.IA executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/TLB.IA.asl -->
 ```asl
-readonly func TLBIAHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteMaintenance;
-end;
+    let operand = Reg5(n);
+    if CurrentACR() != 0 then
+        SetFault(Fault_IllegalInstruction, ReadPC());
+        return;
+    end;
+    if operand[63:16] != Zeros{48} then
+        SetFault(Fault_IllegalInstruction, ReadPC());
+        return;
+    end;
 
-pure func TLBIARequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func TLBIAMaintenanceOperation()
-    => MaintenanceOperation
-begin
-    return Maintenance_TLB_IA;
-end;
-
-pure func TLBIAMaintenanceUsesOperand()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func TLBIAMaintenanceRequiresRootRing()
-    => boolean
-begin
-    return TRUE;
-end;
+    _TLBEpoch = _TLBEpoch + 1;
+    RecordMaintenance(Maintenance_TLB_IA, operand);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -139,10 +139,14 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/HL.PRF.A.asl -->
 ```asl
-readonly func HLPRFAOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_PRF_A;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let modifier = SrcRType;
+    let shift = UInt(shamt);
+    // Shared Decode rejects modifier '11'.
+    let hint_level = UInt(model) + 1;
+    // Shared Decode admits model 0, 1 and 2 for L1, L2 and L3.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -150,53 +154,19 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/HL.PRF.A.asl -->
 ```asl
-readonly func HLPRFAHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarPrefetch;
-end;
+    let base = Reg5(n);
+    let right = Reg5(m);
+    var offset = right;
+    case modifier of
+        when '00' => offset = right;
+        when '01' => offset = SignExtend{PTO_XLEN}(right[31:0]);
+        when '10' => offset = ZeroExtend{PTO_XLEN}(right[31:0]);
+    end;
+    let address = base + LSL(offset, shift);
 
-pure func HLPRFAAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_Prefetch;
-end;
-
-pure func HLPRFAAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Register;
-end;
-
-pure func HLPRFAAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 1;
-end;
-
-pure func HLPRFAAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 0;
-end;
-
-pure func HLPRFAAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_None;
-end;
-
-pure func HLPRFAAGUSignedLoad()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func HLPRFAAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return TRUE;
-end;
+    // A nonbinding 1-byte hint, with no architectural memory access.
+    - = (address, hint_level);
+    Reg5(d) = address;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

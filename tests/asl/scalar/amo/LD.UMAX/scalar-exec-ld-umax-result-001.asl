@@ -42,10 +42,6 @@ begin
     assert _MemoryEvents[[0]].write_value == expected;
     assert _MemoryEvents[[0]].write_performed;
     assert _MemoryEvents[[0]].order == MemoryOrder_AcquireRelease;
-    assert LDUMAXAtomicOperation() == Atomic_UMAX;
-    assert LDUMAXAtomicSizeBytes() == 8;
-    assert LDUMAXPublishesOldValue();
-    assert !LDUMAXSignExtendsOldValue();
 end;
 
 func main() => integer

@@ -117,10 +117,9 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/memory-and-data-movement/regular/TPREFETCH.asl -->
 ```asl
-readonly func TPREFETCHOperation() => TileOperation
-begin
-    return TileOperation_TPREFETCH;
-end;
+    assert valid_columns <= columns;
+    assert IsNonzeroPowerOfTwo(columns);
+    assert valid_rows * valid_columns <= PTO_MODEL_TILE_ELEMENTS;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -138,32 +137,45 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/memory-and-data-movement/regular/TPREFETCH.asl -->
 ```asl
-pure func TPREFETCHDataTypeLegal(
-    code: bits(5)) => boolean
-begin
-    if !TileDataTypeEncodingValid(code as TileDataTypeEncoding) then
-        return FALSE;
+    var translated_addresses: CorePEPrefetchAddresses;
+    // TPREFETCH is one four-PE block attempt.  Probe every typed element of
+    // every PE before recording the first event so a fault cannot expose a
+    // partial request or event prefix from an earlier PE.
+    for pe = 0 to PTO_MODEL_MEMORY_AGENTS - 1 do
+        let agent = pe as MemoryAgentId;
+        for row = 0 to valid_rows - 1 looplimit 65536 do
+            for column = 0 to valid_columns - 1 looplimit 65536 do
+                let element = (row * valid_columns + column) as
+                    ModelTileElementIndex;
+                let memory_index = TileMemoryStridedIndex(
+                    row as integer {0..65535},
+                    column as integer {0..65535},
+                    row_stride_elements[[agent]]);
+                let address = TileMemoryIndexedAddress(
+                    base_addresses[[agent]], memory_index, data_type);
+                let probe = ProbeTileMemoryAccess(address, data_type, FALSE);
+                if RaiseDataAccessFault(probe, address) then return; end;
+                translated_addresses[[agent]][[element]] =
+                    probe.translated_address;
+            end;
+        end;
     end;
-    let data_type = TileDataTypeFromEncoding(code as TileDataTypeEncoding);
-    return TileCarrierOrPackedBaselineDataTypeSupported(data_type);
-end;
-
-readonly func TPREFETCHHandler() => TileSemanticHandler
-begin
-    return TileHandler_TPREFETCH;
-end;
-
-pure func TPREFETCHPublishesTileDestination()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func TPREFETCHUsesTLOADFootprint()
-    => boolean
-begin
-    return TRUE;
-end;
+    for pe = 0 to PTO_MODEL_MEMORY_AGENTS - 1 do
+        let agent = pe as MemoryAgentId;
+        for row = 0 to valid_rows - 1 looplimit 65536 do
+            for column = 0 to valid_columns - 1 looplimit 65536 do
+                let element = (row * valid_columns + column) as
+                    ModelTileElementIndex;
+                let translated_address =
+                    translated_addresses[[agent]][[element]];
+                let value = LoadTranslatedUnsigned(translated_address,
+                    TileMemoryElementBytes(data_type));
+                RecordPrefetchLoadEventForAgent(agent, translated_address,
+                    TileMemoryElementBytes(data_type), value,
+                    CurrentBundleMemoryOrder());
+            end;
+        end;
+    end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

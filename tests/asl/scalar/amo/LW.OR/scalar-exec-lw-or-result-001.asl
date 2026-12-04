@@ -43,10 +43,6 @@ begin
     assert _MemoryEvents[[0]].write_performed;
     assert _MemoryEvents[[0]].order == MemoryOrder_AcquireRelease;
 
-    assert LWORAtomicOperation() == Atomic_OR;
-    assert LWORAtomicSizeBytes() == 4;
-    assert LWORPublishesOldValue();
-    assert LWORSignExtendsOldValue();
 end;
 
 func main() => integer

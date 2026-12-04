@@ -118,11 +118,12 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/fsu/FEQ.asl -->
 ```asl
-readonly func FEQOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_FEQ;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let t = ScalarFPSourceTypeCode(SrcType);
+    // Shared Decode admits SrcType '00' and '01'.
+    let width = if t == '00000' then 64 else 32;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -130,54 +131,25 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/fsu/FEQ.asl -->
 ```asl
-readonly func FEQHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_FloatingCompare;
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
+    let x = left[width-1:0];
+    let y = right[width-1:0];
 
-pure func FEQSourceTypeLegal(encoded: bits(2))
-    => boolean
-begin
-    return encoded == '00' || encoded == '01';
-end;
+    let unordered = ScalarFPIsNaN(ZeroExtend{PTO_XLEN}(x), SrcType) || ScalarFPIsNaN(ZeroExtend{PTO_XLEN}(y), SrcType);
+    if ScalarFPIsSignalingNaN(ZeroExtend{PTO_XLEN}(x), SrcType) || ScalarFPIsSignalingNaN(ZeroExtend{PTO_XLEN}(y), SrcType) then
+        ScalarFPRecordFlags(Zeros{5} + 1);
+    end;
 
-pure func DecodeFEQSourceCarrier(encoded: bits(2))
-    => bits(5)
-begin
-    assert FEQSourceTypeLegal(encoded);
-    return ScalarFPSourceTypeCode(encoded);
-end;
-
-pure func FEQSourceArity()
-    => integer {1..3}
-begin
-    return 2;
-end;
-
-pure func FEQUsesProfileFlags()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func FEQUsesActiveRounding()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func FEQCompareOperation()
-    => FloatingCompareOperation
-begin
-    return FloatingCompare_EQ;
-end;
-
-pure func FEQSignalingCompare()
-    => boolean
-begin
-    return FALSE;
-end;
+    var condition = FALSE;
+    if !unordered then
+        let both_zero = x[width-2:0] == Zeros{width-1} &&
+                        y[width-2:0] == Zeros{width-1};
+        let equal = x == y || both_zero;
+        condition = equal;
+    end;
+    let result = if condition then Zeros{PTO_XLEN} + 1 else Zeros{PTO_XLEN};
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

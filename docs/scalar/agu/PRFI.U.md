@@ -119,10 +119,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/PRFI.U.asl -->
 ```asl
-readonly func PRFIUOperation() => ScalarOperation
-begin
-    return ScalarOperation_PRFI_U;
-end;
+    let n = UInt(SrcL);
+    let offset = SignExtend{PTO_XLEN}(simm12);
+    let hint_level = 1; // Implicit L1 hint.
+    // RegDst is ignored for every encoding.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -130,53 +130,11 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/PRFI.U.asl -->
 ```asl
-readonly func PRFIUHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarPrefetch;
-end;
+    let base = Reg5(n);
+    let address = base + offset;
 
-pure func PRFIUAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_Prefetch;
-end;
-
-pure func PRFIUAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Immediate;
-end;
-
-pure func PRFIUAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 1;
-end;
-
-pure func PRFIUAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 0;
-end;
-
-pure func PRFIUAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_None;
-end;
-
-pure func PRFIUAGUSignedLoad()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func PRFIUAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    // A nonbinding 1-byte hint, with no architectural memory access.
+    - = (address, hint_level);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

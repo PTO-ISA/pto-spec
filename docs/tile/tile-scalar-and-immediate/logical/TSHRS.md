@@ -175,10 +175,14 @@ Selects one absolute architectural GPR for B.IOR input or output binding.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/tile-scalar-and-immediate/logical/TSHRS.asl -->
 ```asl
-readonly func TSHRSOperation() => TileOperation
-begin
-    return TileOperation_TSHRS;
-end;
+    // Shared dispatch has checked the closed bundle and prepared the target.
+    let input = _Tiles[[source]];
+    let destination = target.value;
+    let data_type = destination.data_type;
+    let operand = TileRawElementValue(scalar, data_type);
+    let rows = input.valid_rows;
+    let columns = input.valid_columns;
+    let signed = TileDataTypeIsSigned(data_type);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -199,46 +203,29 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/tile-scalar-and-immediate/logical/TSHRS.asl -->
 ```asl
-pure func TSHRSDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileBinaryDataTypeSupported(
-        TileBinary_SHR,
-        data_type);
-end;
-
-readonly func TSHRSOperandsLegal(
-    destination: TileIndex,
-    source: TileIndex,
-    scalar: Word) => boolean
-begin
-    return TileOperandsLegal_ExecuteTileScalar(
-        TileBinary_SHR,
-        destination,
-        source,
-        scalar);
-end;
-
-readonly func TSHRSHandler() => TileSemanticHandler
-begin
-    return TileHandler_ExecuteTileScalar;
-end;
-
-func ExecuteTSHRS(
-    destination: TileIndex,
-    source: TileIndex,
-    scalar: Word)
-begin
-    assert TSHRSOperandsLegal(
-        destination,
-        source,
-        scalar);
-    ExecuteTileScalar(
-        TileBinary_SHR,
-        destination,
-        source,
-        scalar);
-end;
+    var result = destination;
+    for row = 0 to rows - 1 looplimit 65536 do
+        for column = 0 to columns - 1 looplimit 65536 do
+            let r = row as integer {0..65535};
+            let c = column as integer {0..65535};
+            let element = TileLogicalLinearIndex(input, r, c);
+            var value: Word;
+            if BundleExecutionMaskActiveAt(input.layout, r, c) then
+                let x = TileReadLogicalElement(input, element);
+                let integer_value = TileIntegerOperandValue(x, data_type);
+                let count = TileIntegerShiftAmount(operand, data_type);
+                let shifted = if signed then ASR(integer_value, count) else LSR(integer_value, count);
+                value = TileUnsignedElementValue(shifted, data_type);
+            else
+                value = BundleExecutionMaskDestinationValue(input.layout, r, c, Zeros{PTO_XLEN});
+            end;
+            result = TileInfoWithLogicalElement(result, element, value);
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, CurrentBundlePadValue());
+    RecordNumericStatusFlags(Zeros{5});
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

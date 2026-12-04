@@ -71,10 +71,7 @@ This instruction has no explicit operand fields.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/SYNC.CORE.asl -->
 ```asl
-readonly func SYNCCOREOperation() => ScalarOperation
-begin
-    return ScalarOperation_SYNC_CORE;
-end;
+    // The common Scalar entry validates the fixed encoding and SYS envelope.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -88,18 +85,6 @@ The only canonical body is BSTART.SYS FALL, sync.core, BSTOP.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/SYNC.CORE.asl -->
 ```asl
-readonly func SYNCCOREHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_SyncCore;
-end;
-
-pure func SYNCCORERequiresSystemBlock() => boolean
-begin
-    return TRUE;
-end;
-
-func ExecuteSyncCore()
-begin
     if _CurrentMemoryOrigin == MemoryEventOrigin_Handler then
         SetFault(Fault_BundleControl, ReadTPC());
         return;
@@ -115,22 +100,6 @@ begin
     end;
     if _LastFault != Fault_None then return; end;
     SyncCore();
-end;
-
-pure func SYNCCOREParticipantCount() => integer {4}
-begin
-    return 4;
-end;
-
-pure func SYNCCOREExactMatch() => bits(32)
-begin
-    return '00000011001100001010000000101011';
-end;
-
-pure func SYNCCOREExactMask() => bits(32)
-begin
-    return Ones{32};
-end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -120,10 +120,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/HL.REMU.asl -->
 ```asl
-readonly func HLREMUOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_REMU;
-end;
+    let d0 = UInt(RegDst0);
+    let d1 = UInt(RegDst1);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -131,49 +131,21 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/HL.REMU.asl -->
 ```asl
-readonly func HLREMUHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarRemainderPair;
-end;
-pure func HLREMUQuotient(
-    dividend: Word,
-    divisor: Word)
-    => Word
-begin
-    return ScalarDivideUnsigned(
-        dividend,
-        divisor);
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
 
-pure func HLREMURemainder(
-    dividend: Word,
-    divisor: Word)
-    => Word
-begin
-    return ScalarRemainderUnsigned(
-        dividend,
-        divisor);
-end;
+    let dividend: integer = UInt(left);
+    let divisor: integer = UInt(right);
 
-pure func HLREMUDst0(
-    dividend: Word,
-    divisor: Word)
-    => Word
-begin
-    return HLREMURemainder(
-        dividend,
-        divisor);
-end;
+    let quotient = if divisor == 0 then 0 else dividend DIVRM divisor;
 
-pure func HLREMUDst1(
-    dividend: Word,
-    divisor: Word)
-    => Word
-begin
-    return HLREMUQuotient(
-        dividend,
-        divisor);
-end;
+    let remainder = dividend - quotient * divisor;
+
+    let remainder_result = ToWord(remainder);
+    let quotient_result = ToWord(quotient);
+
+    Reg5(d0) = remainder_result;
+    Reg5(d1) = quotient_result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

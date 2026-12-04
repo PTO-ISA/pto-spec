@@ -105,11 +105,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/BSE.asl -->
 ```asl
-readonly func BSEOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_BSE;
-end;
+    let n = UInt(SrcL);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -123,29 +119,14 @@ BSE executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/BSE.asl -->
 ```asl
-readonly func BSEHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteControlRequest;
-end;
-
-pure func BSERequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func BSEControlRequest()
-    => ExecutionControlRequest
-begin
-    return ExecutionControl_SendEvent;
-end;
-
-readonly func BSEControlRequestIsNonblocking()
-    => boolean
-begin
-    return !MessageBufferEnabledForCurrentContext();
-end;
+    let control = Reg5(n);
+    if !MessageBufferEnabledForCurrentContext() then
+        _LastControlRequest = ExecutionControl_SendEvent;
+        _ControlRequestOperand = control;
+        _ArchitectureRequestEpoch = _ArchitectureRequestEpoch + 1;
+        return;
+    end;
+    ExecuteMessageBufferSend(control);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 from collections import Counter
 
+from scripts.asl_doc_regions import doc_regions, execution_doc_function
 from scripts.asl_units import load_units
 from scripts.instruction_symbols import contract_symbol
 from scripts.instruction_contracts import (
@@ -15,19 +16,31 @@ from scripts.instruction_contracts import (
 
 
 class ScalarInstructionContractsTest(unittest.TestCase):
-    def test_src_r_type_dispatch_uses_architectural_family_decoders(self) -> None:
-        dispatch_root = ROOT / "asl" / "scalar" / "model" / "dispatch"
-        alu = (dispatch_root / "alu.asl").read_text(encoding="utf-8")
-        bru = (dispatch_root / "bru.asl").read_text(encoding="utf-8")
-        agu = (dispatch_root / "agu.asl").read_text(encoding="utf-8")
-
-        self.assertIn("ScalarDecodedBinaryRightModifier", alu)
-        self.assertIn("ScalarDecodedSelectRightModifier", alu)
-        self.assertIn("ScalarDecodedComparisonRightModifier", bru)
-        self.assertIn("ScalarDecodedAddressRightModifier", agu)
-        self.assertNotIn("ScalarDecodedRightModifier", alu)
-        self.assertNotIn("ScalarDecodedRightModifier", bru)
-        self.assertNotIn("ScalarDecodedRightModifier", agu)
+    def test_src_r_type_has_distinct_semantics_in_each_family(self) -> None:
+        cases = {
+            "alu/ADD.asl": (
+                "let modifier = SrcRType;",
+                "when '10' => operand = Zeros{PTO_XLEN} - right;",
+            ),
+            "alu/CSEL.asl": (
+                "ScalarField_SrcRType)[1:0]",
+                "let negate = SrcRType == '11';",
+            ),
+            "bru/CMP.AND.asl": (
+                "ScalarField_SrcRType)[1:0]",
+                "operand = NOT(right);",
+            ),
+            "agu/LD.asl": (
+                "ScalarField_SrcRType)[1:0]",
+                "when '10' => offset = ZeroExtend{PTO_XLEN}(right[31:0]);",
+            ),
+        }
+        for path, (decode, operation) in cases.items():
+            with self.subTest(path=path):
+                source = (ROOT / "asl" / "scalar" / path).read_text(encoding="utf-8")
+                self.assertIn(decode, source)
+                self.assertIn(operation, source)
+                self.assertNotIn("ScalarDecodedRightModifier", source)
 
     def test_csel_contract_owns_predicate_modifier_and_alias_semantics(self) -> None:
         unit = next(
@@ -122,18 +135,11 @@ class ScalarInstructionContractsTest(unittest.TestCase):
             self.assertIn(required, rendered)
 
         source = (ROOT / unit.source_path).read_text(encoding="utf-8")
-        for helper in (
-            "LDAGUAction",
-            "LDAGUAddressKind",
-            "LDAGUSizeBytes",
-            "LDAGUOffsetScale",
-            "LDAGUUpdateMode",
-            "LDAGUSignedLoad",
-            "LDAGUPrefetchReturnsAddress",
-        ):
-            self.assertIn(helper, source)
+        self.assertIn("ProbeMem(address, 8, 8, FALSE, request)", source)
+        self.assertIn("Reg5(d) = MemRead(access);", source)
+        self.assertIn("MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar)", source)
 
-    def test_every_agu_owner_declares_explicit_semantics_and_readable_helpers(self) -> None:
+    def test_every_agu_owner_declares_explicit_and_executable_semantics(self) -> None:
         agu_units = [
             unit
             for unit in load_units(ROOT / "asl")
@@ -158,20 +164,26 @@ class ScalarInstructionContractsTest(unittest.TestCase):
             self.assertEqual(set(agu), expected_keys, unit.source_path)
             source = (ROOT / unit.source_path).read_text(encoding="utf-8")
             identifier = unit.mnemonic.replace(".", "_")
-            for stem in (
-                "Action",
-                "AddressKind",
-                "SizeBytes",
-                "OffsetScale",
-                "UpdateMode",
-                "SignedLoad",
-                "PrefetchReturnsAddress",
-            ):
-                self.assertIn(
-                    contract_symbol(f"AGU{stem}", identifier),
-                    source,
-                    unit.source_path,
-                )
+            lines = source.splitlines()
+            regions = doc_regions(unit.source_path, lines)
+            self.assertEqual(
+                execution_doc_function(unit.source_path, lines, regions),
+                contract_symbol("Execute", identifier),
+                unit.source_path,
+            )
+            operation = regions["operation"]
+            body = "\n".join(lines[operation.start:operation.end])
+            action = agu["action"]
+            if action == "Prefetch":
+                self.assertIn("- = (address, hint_level);", body, unit.source_path)
+                self.assertNotIn("ProbeMem(", body, unit.source_path)
+                self.assertEqual("Reg5(d) = address;" in body,
+                                 agu["prefetch_returns_address"], unit.source_path)
+            else:
+                self.assertEqual(body.count("ProbeMem("),
+                                 2 if action.endswith("Pair") else 1, unit.source_path)
+                access = "MemWrite(" if action.startswith("Store") else "MemRead("
+                self.assertIn(access, body, unit.source_path)
             rendered = "\n".join(
                 (
                     str(unit.metadata["summary"]),
@@ -339,8 +351,9 @@ class ScalarInstructionContractsTest(unittest.TestCase):
                 self.assertIn(f'"requirements":["PTO-INST-SCALAR-{width}-{operation}"]', source)
                 self.assertIn("ExecuteScalarInstruction", source)
                 self.assertIn("MemoryEvent_Atomic", source)
-                identifier = mnemonic.replace(".", "_")
-                self.assertIn(contract_symbol("PublishesOldValue", identifier), source)
+                self.assertIn("assert ReadGPR(5) == Zeros{PTO_XLEN} + 0x55;", source)
+                self.assertIn("assert ReadTemporaryQueue(TRUE, 0) == old_t;", source)
+                self.assertIn("assert ReadTemporaryQueue(FALSE, 0) == old_u;", source)
 
     def test_store_only_atomic_contracts_describe_precise_trap_recovery(self) -> None:
         units = load_units(ROOT / "asl")

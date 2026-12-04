@@ -122,11 +122,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/amo/DMA.asl -->
 ```asl
-readonly func DMAOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_DMA;
-end;
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let size = 64;
+    let request = MemRequest(MemoryOrder_Relaxed, MemoryShareability_Private, MemoryRequestClass_LegacyExcluded);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -134,41 +133,25 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/amo/DMA.asl -->
 ```asl
-readonly func DMAHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarDMACopy64;
-end;
+    let source = Reg5(n);
+    let destination = Reg5(m);
 
-pure func DMACopySizeBytes()
-    => integer {1..262144}
-begin
-    return 64;
-end;
+    let source_access = ProbeDataAccess(source, size, 1, FALSE);
+    if RaiseDataAccessFault(source_access, source) then return; end;
+    let destination_access = ProbeDataAccess(destination, size, 1, TRUE);
+    if RaiseDataAccessFault(destination_access, destination) then return; end;
 
-pure func DMAEventChunkSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 8;
-end;
+    let snapshot = LoadTranslatedBytes64(source_access.translated_address);
+    for chunk = 0 to 7 do
+        let address = source_access.translated_address + (chunk * 8);
+        RecordLoadEvent(address, 8, Bytes64ChunkValue(snapshot, chunk), request.order);
+    end;
 
-pure func DMAEventChunkCount()
-    => integer {1..16}
-begin
-    return 8;
-end;
-
-pure func DMASourceProbePrecedesDestination()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func DMASnapshotsSourceBeforeCommit()
-    => boolean
-begin
-    return TRUE;
-end;
+    StoreTranslatedBytes64(destination, destination_access.translated_address, snapshot);
+    for chunk = 0 to 7 do
+        let address = destination_access.translated_address + (chunk * 8);
+        RecordStoreEvent(address, 8, Bytes64ChunkValue(snapshot, chunk), request.order);
+    end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

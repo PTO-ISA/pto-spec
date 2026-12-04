@@ -120,10 +120,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/bru/CMP.EQ.asl -->
 ```asl
-readonly func CMPEQOperation() => ScalarOperation
-begin
-    return ScalarOperation_CMP_EQ;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let modifier = SrcRType;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -131,27 +131,19 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/bru/CMP.EQ.asl -->
 ```asl
-readonly func CMPEQHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteCompare;
-end;
+    let right = Reg5(m);
+    var operand = right;
+    if modifier == '01' then
+        operand = SignExtend{PTO_XLEN}(right[31:0]);
+    elsif modifier == '10' then
+        operand = ZeroExtend{PTO_XLEN}(right[31:0]);
+    end;
+    let left = Reg5(n);
+    let equal = left == operand;
 
-pure func CMPEQCondition()
-    => ScalarCondition
-begin
-    return ScalarCondition_EQ;
-end;
-
-pure func CMPEQResult(
-    left: Word,
-    right: Word)
-    => boolean
-begin
-    return ConditionHolds(
-        CMPEQCondition(),
-        left,
-        right);
-end;
+    var result = Zeros{PTO_XLEN};
+    if equal then result[0] = '1'; end;
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

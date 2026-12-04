@@ -119,10 +119,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/C.LDI.asl -->
 ```asl
-readonly func CLDIOperation() => ScalarOperation
-begin
-    return ScalarOperation_C_LDI;
-end;
+    let d = 31; // Implicit T queue push.
+    let n = UInt(SrcL);
+    let offset = LSL(SignExtend{PTO_XLEN}(simm5), 3);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -130,53 +129,15 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/C.LDI.asl -->
 ```asl
-readonly func CLDIHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarLoad;
-end;
+    let base = Reg5(n);
+    let address = base + offset;
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func CLDIAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_Load;
-end;
+    let (ok, access) = ProbeMem(address, 8, 8, FALSE, request);
+    if !ok then return; end;
 
-pure func CLDIAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Compressed;
-end;
-
-pure func CLDIAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 8;
-end;
-
-pure func CLDIAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 3;
-end;
-
-pure func CLDIAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_None;
-end;
-
-pure func CLDIAGUSignedLoad()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func CLDIAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    let value = MemRead(access);
+    Reg5(d) = value;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -119,10 +119,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/SHI.U.asl -->
 ```asl
-readonly func SHIUOperation() => ScalarOperation
-begin
-    return ScalarOperation_SHI_U;
-end;
+    let s = UInt(SrcL);
+    let n = UInt(SrcR);
+    let offset = SignExtend{PTO_XLEN}(simm12);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -130,53 +129,15 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/SHI.U.asl -->
 ```asl
-readonly func SHIUHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarStore;
-end;
+    let base = Reg5(n);
+    let address = base + offset;
+    let value = Reg5(s);
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func SHIUAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_Store;
-end;
+    let (ok, access) = ProbeMem(address, 2, 2, TRUE, request);
+    if !ok then return; end;
 
-pure func SHIUAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Immediate;
-end;
-
-pure func SHIUAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 2;
-end;
-
-pure func SHIUAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 0;
-end;
-
-pure func SHIUAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_None;
-end;
-
-pure func SHIUAGUSignedLoad()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func SHIUAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    MemWrite(access, value);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

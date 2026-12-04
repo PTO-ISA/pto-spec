@@ -132,11 +132,15 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/lifecycle/B.HINT.asl -->
 ```asl
-readonly func BHINTEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_b_hint_32_69d942ff1583) ||
-           (operation == CommandOperation_b_hint_32_f7d01d734925);
-end;
+    let trace = CommandOperandPresent(form, CommandField_B_E);
+    let trace_end = trace && CommandDecodedBool(instruction, form, CommandField_B_E);
+    let valid = !trace && CommandDecodedBool(instruction, form, CommandField_V);
+    let likely = !trace && CommandDecodedBool(instruction, form, CommandField_L_UL);
+    let temperature = if trace then Zeros{2}
+        else DecodeCommandOperandRaw(instruction, form, CommandField_temp)[1:0];
+    let lines = if trace then Zeros{12}
+        else DecodeCommandOperandRaw(instruction, form, CommandField_prefetch_size)[11:0];
+    let payload = instruction;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -151,22 +155,44 @@ TRACE form: acts as a block start only when predecessor commit selects the fetch
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/lifecycle/B.HINT.asl -->
 ```asl
-readonly func BHINTHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_SetBundleHint;
-end;
+    if LinxTraceBoundaryHintApplies(trace, instruction, form) then
+        return ExecuteLinxTraceBoundaryHint(instruction, form);
+    end;
 
-pure func BHINTIsBundleHint()
-    => boolean
-begin
-    return TRUE;
-end;
+    let start = ReadTPC();
+    let bytes = Zeros{PTO_XLEN} + (length_bits DIV 8);
+    if trace then
+        let next = start + bytes;
+        if _BundleActive then
+            if !CompleteBundleAt(start) then
+                if _LastFault != Fault_None then return CommandExecution_Rejected; end;
+                if CurrentAtomicTStoreDrainPending() then return CommandExecution_Blocked; end;
+                return CommandExecution_Rejected;
+            end;
+            if ReadTPC() != start then return CommandExecution_Executed; end;
+        end;
+        ClearBundleHeaderState();
+        BeginBundle(BundleKind_Standard, BundleTransfer_Fallthrough,
+            next, next, next, TRUE);
+        if _LastFault != Fault_None then return CommandExecution_Rejected; end;
+    elsif !_BundleActive || _BundleBodyActive || _BundleHint.present then
+        SetFault(Fault_BundleControl, start);
+        return CommandExecution_Rejected;
+    end;
 
-pure func BHINTTraceFormMayTerminate()
-    => boolean
-begin
-    return TRUE;
-end;
+    _LastBundleHintPayload = payload;
+    _BundleHint.present = TRUE;
+    _BundleHint.trace = trace;
+    _BundleHint.trace_end = trace_end;
+    _BundleHint.branch_valid = valid;
+    _BundleHint.branch_likely = likely;
+    _BundleHint.temperature = temperature;
+    _BundleHint.prefetch_size = lines;
+    BundleTransformHint();
+
+    if _LastFault != Fault_None then return CommandExecution_Rejected; end;
+    if !trace then WriteTPC(ReadTPC() + bytes); end;
+    return CommandExecution_Executed;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

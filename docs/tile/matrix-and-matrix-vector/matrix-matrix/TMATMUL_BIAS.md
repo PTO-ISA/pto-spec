@@ -140,11 +140,8 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/matrix-and-matrix-vector/matrix-matrix/TMATMUL_BIAS.asl -->
 ```asl
-readonly func TMATMULBIASOperation()
-    => TileOperation
-begin
-    return TileOperation_TMATMUL_BIAS;
-end;
+    let accumulate = FALSE;
+    let accumulator = destination;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -168,36 +165,12 @@ BSTOP or the next BSTART completion boundary
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/matrix-and-matrix-vector/matrix-matrix/TMATMUL_BIAS.asl -->
 ```asl
-readonly func TMATMULBIASCubeFunction()
-    => integer {0..31}
-begin
-    return 1;
-end;
-
-readonly func TMATMULBIASSharedOperandsAllowed()
-    => boolean
-begin
-    return TRUE;
-end;
-
-readonly func TMATMULBIASOperandsLegal(
-    destination: TileIndex,
-    left: TileIndex,
-    right: TileIndex,
-    bias: TileIndex) => boolean
-begin
-    return TileOperandsLegal_TMATMUL_BIAS(
-        destination,
-        left,
-        right,
-        bias);
-end;
-
-readonly func TMATMULBIASHandler()
-    => TileSemanticHandler
-begin
-    return TileHandler_TMATMUL_BIAS;
-end;
+    let intermediate_type = TileOrdinaryMatrixAccumulatorType(
+        _Tiles[[left]].data_type, _Tiles[[right]].data_type);
+    let product = MatrixProductResult(destination, accumulator,
+        left, right, accumulate);
+    let result = MatrixBiasResult(product, bias, intermediate_type);
+    CommitMatrixResult(destination, result, intermediate_type);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

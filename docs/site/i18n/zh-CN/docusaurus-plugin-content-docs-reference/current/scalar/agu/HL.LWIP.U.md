@@ -137,10 +137,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/HL.LWIP.U.asl -->
 ```asl
-readonly func HLLWIPUOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_LWIP_U;
-end;
+    let d0 = UInt(RegDst0);
+    let d1 = UInt(RegDst1);
+    let n = UInt(SrcL);
+    let offset = SignExtend{PTO_XLEN}(simm17);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -148,53 +148,22 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/HL.LWIP.U.asl -->
 ```asl
-readonly func HLLWIPUHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarLoadPair;
-end;
+    let base = Reg5(n);
+    let address = base + offset;
+    let second_address = address + 4;
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func HLLWIPUAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_LoadPair;
-end;
+    let (ok0, access0) = ProbeMem(address, 4, 4, FALSE, request);
+    if !ok0 then return; end;
+    let (ok1, access1) = ProbeMem(second_address, 4, 4, FALSE, request);
+    if !ok1 then return; end;
 
-pure func HLLWIPUAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Immediate;
-end;
-
-pure func HLLWIPUAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 4;
-end;
-
-pure func HLLWIPUAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 0;
-end;
-
-pure func HLLWIPUAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_None;
-end;
-
-pure func HLLWIPUAGUSignedLoad()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func HLLWIPUAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    let first = ReadMemValue(access0);
+    let second = ReadMemValue(access1);
+    RecordMemRead(access0, first);
+    RecordMemRead(access1, second);
+    Reg5(d0) = SignExtend{PTO_XLEN}(first[31:0]);
+    Reg5(d1) = SignExtend{PTO_XLEN}(second[31:0]);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

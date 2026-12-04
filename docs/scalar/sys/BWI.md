@@ -105,11 +105,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/BWI.asl -->
 ```asl
-readonly func BWIOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_BWI;
-end;
+    let n = UInt(SrcL);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -123,29 +119,10 @@ BWI executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/BWI.asl -->
 ```asl
-readonly func BWIHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteControlRequest;
-end;
-
-pure func BWIRequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func BWIControlRequest()
-    => ExecutionControlRequest
-begin
-    return ExecutionControl_WaitInterrupt;
-end;
-
-pure func BWIControlRequestIsNonblocking()
-    => boolean
-begin
-    return TRUE;
-end;
+    let value = Reg5(n);
+    _LastControlRequest = ExecutionControl_WaitInterrupt;
+    _ControlRequestOperand = value;
+    _ArchitectureRequestEpoch = _ArchitectureRequestEpoch + 1;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

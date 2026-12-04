@@ -168,10 +168,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/execution/BSTART.TEPL.asl -->
 ```asl
-readonly func BSTARTTEPLEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_bstart_tepl_32_d022db6dacb3);
-end;
+    // Shared decode binds Mode, Function and DataType in the TEPL descriptor.
+    let kind = BundleKind_TileElement;
+    let bytes = length_bits DIV 8;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -186,22 +185,10 @@ BSTART.TEPL remains accepted compatibility input, but canonical assembly and dis
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/execution/BSTART.TEPL.asl -->
 ```asl
-readonly func BSTARTTEPLHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteBundleStart;
-end;
-
-pure func BSTARTTEPLAcceptsEngineAlias(
-    engine: TileExecutionEngine) => boolean
-begin
-    return TileEngineHasCanonicalBundleStartAlias(engine);
-end;
-
-pure func BSTARTTEPLAcceptsTileOperation(
-    operation: integer {0..PTO_TILE_OPERATION_COUNT-1}) => boolean
-begin
-    return TileTEPLAliasAcceptsOperation(TileTEPLAlias_TEPL, operation);
-end;
+    let start = ReadTPC();
+    let next = start + (Zeros{PTO_XLEN} + bytes);
+    return OpenBundleAfterPredecessor(rules, instruction, descriptor,
+        kind, BundleTransfer_Fallthrough, start, next, next, next);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

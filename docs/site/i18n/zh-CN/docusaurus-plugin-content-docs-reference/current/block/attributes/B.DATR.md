@@ -224,10 +224,15 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/attributes/B.DATR.asl -->
 ```asl
-readonly func BDATREncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_b_datr_32_c161a042ff38);
-end;
+    let type_code = DataType;
+    let layout = Layout;
+    let pad_or_id = PadValueOrByteId;
+    let mode = CMode;
+    let rounding = RMode;
+    let sat = Sat == '1';
+    let canonicalize = Canonicalize == '1';
+    let invert = PredInv == '1';
+    let zero = Zero == '1';
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -241,38 +246,24 @@ Optional header command after BSTART and before B.IOR, B.IOT, B.IOS, or the firs
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/attributes/B.DATR.asl -->
 ```asl
-// B.DATR fields retain their operation-selected meanings. Bits [14:13] encode
-// carrier-independent ExecutionMask controls PredInv and Zero; bit 12 remains
-// fixed. Omission supplies both as zero. Nonzero controls are legal only when
-// an eligible Local CUBE_M16/CUBE_M32 complete operation schema binds an
-// explicit ExecutionMask. For matrix/CUBE
-// operation schemas, PadValueOrByteId is selected as CCTRL[1:0]: CCTRL[0]
-// selects raw-partial D plus a cache-replacement hint and CCTRL[1] is an
-// explicit-C cache-use/prefetch hint; omission selects 00. For TGPR2T,
-// PadValueOrByteId is numeric U8 Zero/Max whole-tile padding, RMode[16:15]
-// selects ByteOffset 0..3, and RMode[17] is reserved-zero. Null padding is
-// rejected by TGPR2T before allocation or publication.
-// DataType code 31 has the canonical spelling DTYPE_NONE. It is an encoded
-// field sentinel, not a TileDataType. A concrete B.DATR type overrides the
-// BSTART type; DTYPE_NONE preserves a concrete BSTART type and still latches
-// the remaining B.DATR controls. If no concrete type can be resolved, complete
-// bundle preflight raises Fault_TileLegality before allocation or effects.
-readonly func BDATRHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_SetBundleDataAttributes;
-end;
+    let atomic_store = _BundleActive && !_BundleBodyActive &&
+        _BundleOperation.valid &&
+        _BundleOperation.operation_class == BundleOperation_TileMemory &&
+        BundleTileDecodeFamily(_BundleOperation.operation_class) == TileDecode_TLSU &&
+        _BundleOperation.selector_valid && _BundleOperation.selector[4:0] == '00001' &&
+        canonicalize;
+    if UInt(mode) > 5 && !atomic_store then
+        SetFault(Fault_IllegalInstruction, ReadTPC());
+        return;
+    end;
 
-pure func BDATRHeaderOnly()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func BDATRDuplicateRejects()
-    => boolean
-begin
-    return TRUE;
-end;
+    SetBundleDataAttributeState(type_code, layout, pad_or_id, mode, rounding,
+        sat, canonicalize);
+    if _LastFault == Fault_None then
+        _BundleDataAttributes.execution_mask_invert = invert;
+        _BundleDataAttributes.execution_mask_zero = zero;
+        _BundleDataAttributesPresent = TRUE;
+    end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

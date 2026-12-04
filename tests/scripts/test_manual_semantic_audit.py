@@ -113,6 +113,30 @@ class ManualSemanticAuditTest(unittest.TestCase):
         self.assertEqual(summary["reviewed"], 0)
         self.assertEqual(summary["missing"], 1)
 
+    def test_execution_regions_must_share_a_function_body(self) -> None:
+        body = (
+            "func ExecuteBIOR(raw: bits(5))\n"
+            "begin\n"
+            "    // DOC-BEGIN: decode\n"
+            "    let selector = UInt(raw);\n"
+            "    // DOC-END: decode\n"
+            "    // DOC-BEGIN: operation\n"
+            "    UseSelector(selector);\n"
+            "    // DOC-END: operation\n"
+            "end;\n"
+        )
+        self.write_instruction(self.review(), operation_region=body)
+        self.assertEqual(self.audit()[0], [])
+
+        split = body.replace(
+            "    // DOC-BEGIN: operation",
+            "end;\nfunc Separate()\nbegin\n    // DOC-BEGIN: operation",
+        )
+        self.write_instruction(self.review(), operation_region=split)
+        errors, summary = self.audit()
+        self.assertTrue(any("must be in one function body" in error for error in errors))
+        self.assertEqual(summary["reviewed"], 0)
+
     def test_summary_distinguishes_implementation_closure_from_frozen_audit(self) -> None:
         summary = {
             "reviewed": 190,

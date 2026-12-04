@@ -122,10 +122,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/HL.REM.asl -->
 ```asl
-readonly func HLREMOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_REM;
-end;
+    let d0 = UInt(RegDst0);
+    let d1 = UInt(RegDst1);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -133,49 +133,27 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/HL.REM.asl -->
 ```asl
-readonly func HLREMHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarRemainderPair;
-end;
-pure func HLREMQuotient(
-    dividend: Word,
-    divisor: Word)
-    => Word
-begin
-    return ScalarDivideSigned(
-        dividend,
-        divisor);
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
 
-pure func HLREMRemainder(
-    dividend: Word,
-    divisor: Word)
-    => Word
-begin
-    return ScalarRemainderSigned(
-        dividend,
-        divisor);
-end;
+    let dividend: integer = SInt(left);
+    let divisor: integer = SInt(right);
 
-pure func HLREMDst0(
-    dividend: Word,
-    divisor: Word)
-    => Word
-begin
-    return HLREMRemainder(
-        dividend,
-        divisor);
-end;
+    var quotient : integer = 0;
+    if divisor != 0 then
+        let dividend_magnitude = if dividend < 0 then -dividend else dividend;
+        let divisor_magnitude = if divisor < 0 then -divisor else divisor;
+        let magnitude = dividend_magnitude DIVRM divisor_magnitude;
+        quotient = if (dividend < 0) != (divisor < 0) then -magnitude else magnitude;
+    end;
 
-pure func HLREMDst1(
-    dividend: Word,
-    divisor: Word)
-    => Word
-begin
-    return HLREMQuotient(
-        dividend,
-        divisor);
-end;
+    let remainder = dividend - quotient * divisor;
+
+    let remainder_result = ToWord(remainder);
+    let quotient_result = ToWord(quotient);
+
+    Reg5(d0) = remainder_result;
+    Reg5(d1) = quotient_result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

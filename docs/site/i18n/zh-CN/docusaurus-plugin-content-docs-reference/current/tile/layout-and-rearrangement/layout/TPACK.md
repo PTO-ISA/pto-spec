@@ -102,10 +102,13 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/layout-and-rearrangement/layout/TPACK.asl -->
 ```asl
-readonly func TPACKOperation() => TileOperation
-begin
-    return TileOperation_TPACK;
-end;
+    let destination_tile = destination.value;
+    let source0_tile = _Tiles[[source0]];
+    let source1_tile = _Tiles[[source1]];
+    let source0_bytes = UInt(control[7:0]);
+    let source1_bytes = UInt(control[15:8]);
+    let words = TileCellRearrangementWordsPerRow(source0_tile);
+    var result = destination_tile;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -124,35 +127,100 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/layout-and-rearrangement/layout/TPACK.asl -->
 ```asl
-readonly func TPACKHandler() => TileSemanticHandler
-begin
-    return TileHandler_TPACK;
-end;
-
-pure func TPACKDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return data_type == TileDataType_U8 ||
-           data_type == TileDataType_U16 ||
-           data_type == TileDataType_U32 ||
-           data_type == TileDataType_U64;
-end;
-
-readonly func TPACKOperandsLegal(
-    destination: TileIndex, source0: TileIndex,
-    source1: TileIndex, control: Word) => boolean
-begin
-    return TileOperandsLegal_TPACK(destination, source0, source1, control);
-end;
-
-func ExecuteTPACK(
-    destination: TileIndex, source0: TileIndex,
-    source1: TileIndex, control: Word)
-begin
-    assert TPACKOperandsLegal(
-        destination, source0, source1, control);
-    TPACK(destination, source0, source1, control);
-end;
+    if destination_tile.data_type == TileDataType_U64 then
+        for row = 0 to source0_tile.valid_rows - 1 looplimit 65536 do
+            for pair = 0 to (words DIVRM 2) - 1 looplimit 32768 do
+                let column = pair as integer {0..65535};
+                let destination_element = TileLogicalLinearIndex(
+                    result, row as integer {0..65535}, column);
+                var joined = Zeros{PTO_XLEN};
+                if _BundleExecutionMask.valid &&
+                   !_BundleExecutionMask.zero_inactive then
+                    let base = _Tiles[[_BundleExecutionMask.merge_base]];
+                    let base_element = TileLogicalLinearIndex(
+                        base, row as integer {0..65535}, column);
+                    joined = TileReadLogicalElement(base, base_element);
+                end;
+                for raw_word = 0 to 1 looplimit 2 do
+                    let word_index = (pair * 2 + raw_word)
+                        as integer {0..65535};
+                    if BundleExecutionMaskActiveAt(
+                           source0_tile.layout, row as integer {0..65535},
+                           word_index) then
+                        let word_start = (word_index * 4)
+                            as integer {0..262143};
+                        var packed = Zeros{32};
+                        for byte_index = 0 to source0_bytes - 1 looplimit 3 do
+                            packed[(byte_index * 8) +: 8] = TileReadCellByte(
+                                source0_tile, row as integer {0..65535},
+                                (word_start + byte_index)
+                                    as integer {0..262143});
+                        end;
+                        for byte_index = 0 to source1_bytes - 1 looplimit 3 do
+                            packed[((source0_bytes + byte_index) * 8) +: 8] =
+                                TileReadCellByte(source1_tile,
+                                    row as integer {0..65535},
+                                    (word_start + byte_index)
+                                        as integer {0..262143});
+                        end;
+                        joined = TileCubeM32B64WithRawPlaneWord(
+                            joined, packed, raw_word == 1);
+                    end;
+                end;
+                result = TileInfoWithLogicalElementAndDefined(
+                    result, destination_element, joined, TRUE);
+            end;
+        end;
+        result = TileWithValidRegionDefined(result);
+        result = TileWithPadding(result, TilePad_Null);
+        return result;
+    end;
+    for row = 0 to source0_tile.valid_rows - 1 looplimit 65536 do
+        for word_index = 0 to words - 1 looplimit 65536 do
+            let word_start = (word_index * 4) as integer {0..262143};
+            if BundleExecutionMaskActiveAt(
+                   source0_tile.layout, row as integer {0..65535},
+                   word_index as integer {0..65535}) then
+                var packed = Zeros{PTO_XLEN};
+                for byte_index = 0 to source0_bytes - 1 looplimit 3 do
+                    packed[(byte_index * 8) +: 8] = TileReadCellByte(
+                        source0_tile, row as integer {0..65535},
+                        (word_start + byte_index) as integer {0..262143});
+                end;
+                for byte_index = 0 to source1_bytes - 1 looplimit 3 do
+                    packed[((source0_bytes + byte_index) * 8) +: 8] =
+                        TileReadCellByte(source1_tile,
+                            row as integer {0..65535},
+                            (word_start + byte_index) as integer {0..262143});
+                end;
+                result = TileInfoWithCellWord(result,
+                    row as integer {0..65535},
+                    word_index as integer {0..65535}, packed);
+            else
+                let group_width = if destination_tile.data_type == TileDataType_U8 then 4
+                    else if destination_tile.data_type == TileDataType_U16 then 2
+                    else 1;
+                for group_element = 0 to group_width - 1 looplimit 4 do
+                    let column = (word_index * group_width + group_element)
+                        as integer {0..65535};
+                    let destination_element = TileLogicalLinearIndex(
+                        result, row as integer {0..65535}, column);
+                    var value = Zeros{PTO_XLEN};
+                    if !_BundleExecutionMask.zero_inactive then
+                        let base = _Tiles[[_BundleExecutionMask.merge_base]];
+                        let base_element = TileLogicalLinearIndex(
+                            base, row as integer {0..65535}, column);
+                        value = TileReadLogicalElement(base, base_element);
+                    end;
+                    result = TileInfoWithLogicalElementAndDefined(
+                        result, destination_element, value, TRUE);
+                end;
+            end;
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, TilePad_Null);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

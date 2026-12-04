@@ -218,10 +218,21 @@ Selects the Tile element data type carried by Block data attributes and typed Bl
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/elementwise-tile-tile/format-conversion/TCVT.asl -->
 ```asl
-readonly func TCVTOperation() => TileOperation
-begin
-    return TileOperation_TCVT;
-end;
+    let zero_packed_tile_elements = ZeroPackedTileDefinedElements();
+    var result = destination.value;
+    let source_tile = _Tiles[[source]];
+    let source_operation_type = if BundleTileOperationSelected() &&
+        _BundleOperation.data_type_valid then TileDataTypeFromEncoding(
+            _BundleOperation.data_type as TileDataTypeEncoding)
+        else source_tile.data_type;
+    assert result.valid_rows == source_tile.valid_rows;
+    assert result.valid_columns == source_tile.valid_columns;
+    if TileLayoutIsCube(source_tile.layout) then
+        assert result.layout == source_tile.layout;
+    else
+        assert result.rows == source_tile.rows;
+        assert result.columns == source_tile.columns;
+    end;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -241,49 +252,61 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/elementwise-tile-tile/format-conversion/TCVT.asl -->
 ```asl
-pure func TCVTDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    // Assigned identity is separate from TCVT pair legality. HiF4X2 remains
-    // an assigned Matrix/MX payload but is not a standalone TCVT type.
-    return data_type != TileDataType_HiF4X2;
-end;
-
-pure func TCVTDestinationDataType(
-    source_type: TileDataType,
-    data_type_field_present: boolean,
-    data_type_code: bits(5)) => TileDataType
-begin
-    if data_type_field_present && BundleDataTypeConcrete(data_type_code) then
-        return BundleTileDataType(data_type_code);
+    var conversion_flags = Zeros{5};
+    result.defined_elements = Zeros{PTO_MODEL_TILE_ELEMENTS};
+    result.defined_valid_elements = 0;
+    result.packed_defined_elements = zero_packed_tile_elements;
+    result.contents_defined = FALSE;
+    for row = 0 to source_tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to source_tile.valid_columns - 1 looplimit 65536 do
+            let destination_element = TileLogicalLinearIndex(result,
+                row as integer {0..65535}, column as integer {0..65535});
+            if BundleExecutionMaskActiveAt(
+                   source_tile.layout, row as integer {0..65535},
+                   column as integer {0..65535}) then
+                let source_element = TileLogicalLinearIndex(source_tile,
+                    row as integer {0..65535}, column as integer {0..65535});
+                let source_value = TileReadLogicalElement(
+                    source_tile, source_element);
+                var converted: Word = source_value;
+                var flags: bits(5) = Zeros{5};
+                if TCVTExplicitRoundIntegralSelected(
+                       source_operation_type, result.data_type) then
+                    (converted, flags) = ReferenceTCVTRoundIntegral(
+                        source_value, source_operation_type,
+                        control.rounding_mode, control.saturating);
+                elsif (source_operation_type == TileDataType_E8M0 ||
+                    source_operation_type == TileDataType_E2M1X2 ||
+                    source_operation_type == TileDataType_E1M2X2 ||
+                    result.data_type == TileDataType_E2M1X2 ||
+                    result.data_type == TileDataType_E1M2X2 ||
+                    source_operation_type == TileDataType_E6M2 ||
+                    result.data_type == TileDataType_E6M2 ||
+                    source_operation_type == TileDataType_RCPE6M2) &&
+                   HardwareTCVTTypePairSupported(source_operation_type,
+                       result.data_type) then
+                    (converted, flags) = ReferenceTCVTConvert(source_value,
+                        source_operation_type, result.data_type, control);
+                else
+                    (converted, flags) = TileConvertValue(source_value,
+                        source_operation_type, result.data_type, control);
+                end;
+                result = TileInfoWithLogicalElement(
+                    result, destination_element, converted);
+                conversion_flags = conversion_flags OR flags;
+            else
+                result = TileInfoWithLogicalElement(
+                    result, destination_element,
+                    BundleExecutionMaskDestinationValue(
+                        source_tile.layout, row as integer {0..65535},
+                        column as integer {0..65535}, Zeros{PTO_XLEN}));
+            end;
+        end;
     end;
-    return source_type;
-end;
-
-pure func TCVTDefaultRounding(
-    source_type: TileDataType,
-    destination_type: TileDataType) => NumericRoundingMode
-begin
-    if TileDataTypeIsFloating(source_type) &&
-       TileDataTypeIsInteger(destination_type) then
-        return NumericRound_RTZ;
-    end;
-    return NumericRound_RNE;
-end;
-
-func ExecuteTCVT(
-    destination: TileIndex,
-    source: TileIndex,
-    control: NumericExecutionControl)
-begin
-    assert TileOperandsLegal_TCVT(destination, source, control);
-    TCVT(destination, source, control);
-end;
-
-readonly func TCVTHandler() => TileSemanticHandler
-begin
-    return TileHandler_TCVT;
-end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, CurrentBundlePadValue());
+    RecordNumericStatusFlags(conversion_flags);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

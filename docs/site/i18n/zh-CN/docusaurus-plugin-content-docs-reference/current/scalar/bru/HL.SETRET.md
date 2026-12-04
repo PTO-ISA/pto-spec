@@ -108,10 +108,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/bru/HL.SETRET.asl -->
 ```asl
-readonly func HLSETRETOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_SETRET;
-end;
+    let offset = ZeroExtend{PTO_XLEN}(imm32);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -119,24 +116,10 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/bru/HL.SETRET.asl -->
 ```asl
-readonly func HLSETRETHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_SetReturnAddress;
-end;
+    let address = ReadTPC() + LSL(offset, 1);
 
-pure func HLSETRETUsesTPC()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func HLSETRETTarget(
-    base: Word,
-    halfword_offset: Word)
-    => Word
-begin
-    return base + LSL(halfword_offset, 1);
-end;
+    WriteGPR(10, address);
+    _ReturnAddress = address;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

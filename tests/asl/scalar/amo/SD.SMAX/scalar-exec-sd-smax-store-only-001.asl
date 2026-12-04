@@ -48,9 +48,6 @@ begin
     assert _MemoryEvents[[0]].write_performed;
     assert _MemoryEvents[[0]].order == MemoryOrder_Release;
 
-    assert SDSMAXAtomicOperation() == Atomic_SMAX;
-    assert SDSMAXAtomicSizeBytes() == 8;
-    assert !SDSMAXPublishesOldValue();
 end;
 
 func main() => integer

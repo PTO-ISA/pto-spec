@@ -148,161 +148,377 @@ begin
     end;
 end;
 
-pure func NormalizeScalarLoadResult(value: Word,
-                                    size_bytes: integer {1,2,4,8},
-                                    signed_load: boolean) => Word
-begin
-    if signed_load then
-        case size_bytes of
-            when 1 => return SignExtend{PTO_XLEN}(value[7:0]);
-            when 2 => return SignExtend{PTO_XLEN}(value[15:0]);
-            when 4 => return SignExtend{PTO_XLEN}(value[31:0]);
-            when 8 => return value;
-        end;
-    end;
-    case size_bytes of
-        when 1 => return ZeroExtend{PTO_XLEN}(value[7:0]);
-        when 2 => return ZeroExtend{PTO_XLEN}(value[15:0]);
-        when 4 => return ZeroExtend{PTO_XLEN}(value[31:0]);
-        when 8 => return value;
-    end;
-end;
-
-func ExecuteDecodedAGULoad(
-    instruction: bits(48), form: integer {0..PTO_SCALAR_FORM_COUNT-1},
-    address: Word, updated_base: Word, update_mode: AddressUpdateMode,
-    size_bytes: integer {1,2,4,8})
-begin
-    let value = LoadUnsigned(address, size_bytes);
-    if _LastFault == Fault_None then
-        let normalized = NormalizeScalarLoadResult(
-            value, size_bytes, ScalarAGUSignedLoadOfForm(form));
-        if ScalarAGUAddressKindOfForm(form) == ScalarAGU_Compressed then
-            WriteCompressedTResult(normalized);
-        elsif update_mode == AddressUpdate_None then
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                normalized);
-        else
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst0),
-                normalized);
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst1),
-                updated_base);
-        end;
-    end;
-end;
-
-func ExecuteDecodedAGULoadPair(
-    instruction: bits(48), form: integer {0..PTO_SCALAR_FORM_COUNT-1},
-    address: Word, size_bytes: integer {1,2,4,8})
-begin
-    let second_address =
-        address + NaturalToWord(size_bytes as integer {0..262144});
-    let first_probe = ProbeDataAccess(address, size_bytes, size_bytes, FALSE);
-    if RaiseDataAccessFault(first_probe, address) then return; end;
-    let second_probe = ProbeDataAccess(
-        second_address, size_bytes, size_bytes, FALSE);
-    if RaiseDataAccessFault(second_probe, second_address) then return; end;
-    let first = LoadTranslatedUnsigned(first_probe.translated_address, size_bytes);
-    let second = LoadTranslatedUnsigned(second_probe.translated_address, size_bytes);
-    RecordLoadEvent(first_probe.translated_address, size_bytes, first,
-        MemoryOrder_Relaxed);
-    RecordLoadEvent(second_probe.translated_address, size_bytes, second,
-        MemoryOrder_Relaxed);
-    WriteReg5(
-        DecodeReg5(instruction, form, ScalarField_RegDst0),
-        NormalizeScalarLoadResult(first, size_bytes,
-            ScalarAGUSignedLoadOfForm(form)));
-    WriteReg5(
-        DecodeReg5(instruction, form, ScalarField_RegDst1),
-        NormalizeScalarLoadResult(second, size_bytes,
-            ScalarAGUSignedLoadOfForm(form)));
-end;
-
-readonly func ReadDecodedAGUStoreSource(
-    instruction: bits(48), form: integer {0..PTO_SCALAR_FORM_COUNT-1}) => Word
-begin
-    if ScalarOperandPresent(form, ScalarField_SrcD) then
-        return ReadDecodedReg5(instruction, form, ScalarField_SrcD);
-    elsif ScalarAGUAddressKindOfForm(form) == ScalarAGU_Compressed then
-        return ReadReg5(24);
-    else
-        return ReadDecodedReg5(instruction, form, ScalarField_SrcL);
-    end;
-end;
-
-func ExecuteDecodedAGUStore(
-    instruction: bits(48), form: integer {0..PTO_SCALAR_FORM_COUNT-1},
-    address: Word, updated_base: Word, update_mode: AddressUpdateMode,
-    size_bytes: integer {1,2,4,8})
-begin
-    let source = ReadDecodedAGUStoreSource(instruction, form);
-    Store(address, size_bytes, source);
-    if _LastFault == Fault_None && update_mode != AddressUpdate_None then
-        WriteReg5(
-            DecodeReg5(instruction, form, ScalarField_RegDst),
-            updated_base);
-    end;
-end;
-
-func ExecuteDecodedAGUStorePair(
-    instruction: bits(48), form: integer {0..PTO_SCALAR_FORM_COUNT-1},
-    address: Word, size_bytes: integer {1,2,4,8})
-begin
-    let second_address =
-        address + NaturalToWord(size_bytes as integer {0..262144});
-    let first_probe = ProbeDataAccess(address, size_bytes, size_bytes, TRUE);
-    if RaiseDataAccessFault(first_probe, address) then return; end;
-    let second_probe = ProbeDataAccess(
-        second_address, size_bytes, size_bytes, TRUE);
-    if RaiseDataAccessFault(second_probe, second_address) then return; end;
-    let first = ReadDecodedReg5(instruction, form, ScalarField_SrcD);
-    let second = ReadDecodedReg5(instruction, form, ScalarField_SrcD1);
-    StoreTranslated(address, first_probe.translated_address, size_bytes, first);
-    RecordStoreEvent(first_probe.translated_address, size_bytes, first,
-        MemoryOrder_Relaxed);
-    StoreTranslated(second_address, second_probe.translated_address,
-        size_bytes, second);
-    RecordStoreEvent(second_probe.translated_address, size_bytes, second,
-        MemoryOrder_Relaxed);
-end;
-
 func ExecuteDecodedAGUForm(instruction: bits(48),
                            form: integer {0..PTO_SCALAR_FORM_COUNT-1})
 begin
-    let action = ScalarAGUActionOfForm(form);
-    let address_kind = ScalarAGUAddressKindOfForm(form);
-    let update_mode = ScalarAGUUpdateModeOfForm(form);
-    let size_bytes = ScalarAGUSizeOfForm(form);
-    let base = ScalarDecodedAGUBase(instruction, form, action, address_kind);
-    let offset = ScalarDecodedAGUOffset(instruction, form, address_kind);
-    let updated_base = base + offset;
-    let address = if update_mode == AddressUpdate_PostIndex then base
-                  else updated_base;
-    case action of
-        when ScalarAGU_Load =>
-            ExecuteDecodedAGULoad(instruction, form, address, updated_base,
-                update_mode, size_bytes);
-        when ScalarAGU_LoadPair =>
-            ExecuteDecodedAGULoadPair(
-                instruction, form, address, size_bytes);
-        when ScalarAGU_Store =>
-            ExecuteDecodedAGUStore(instruction, form, address, updated_base,
-                update_mode, size_bytes);
-        when ScalarAGU_StorePair =>
-            ExecuteDecodedAGUStorePair(
-                instruction, form, address, size_bytes);
-        when ScalarAGU_Prefetch =>
-            let model = DecodeScalarOperandRaw(
-                instruction, form, ScalarField_model)[4:0];
-            ScalarPrefetch(base, offset, size_bytes, model);
-            if ScalarAGUPrefetchReturnsAddress(form) then
-                WriteReg5(
-                    DecodeReg5(instruction, form, ScalarField_RegDst),
-                    ScalarPrefetchAddress(base, offset));
-            end;
+    case ScalarOperationOfForm(form) of
+        when ScalarOperation_LD =>
+            ExecuteLD(instruction, form);
+        when ScalarOperation_LBU =>
+            ExecuteLBU(instruction, form);
+        when ScalarOperation_HL_LDP =>
+            ExecuteHLLDP(instruction, form);
+        when ScalarOperation_HL_SHIP =>
+            ExecuteHLSHIP(instruction, form);
+        when ScalarOperation_HL_SW_UPO =>
+            ExecuteHLSWUPO(instruction, form);
+        when ScalarOperation_C_SWI =>
+            ExecuteCSWI(instruction, form);
+        when ScalarOperation_PRF =>
+            ExecutePRF(instruction, form);
+        when ScalarOperation_HL_PRFI_UA =>
+            ExecuteHLPRFIUA(instruction, form);
+        when ScalarOperation_C_LDI =>
+            ExecuteCLDI(instruction, form);
+        when ScalarOperation_C_LWI =>
+            ExecuteCLWI(instruction, form);
+        when ScalarOperation_C_SDI =>
+            ExecuteCSDI(instruction, form);
+        when ScalarOperation_HL_LB_PCR =>
+            ExecuteHLLBPCR(instruction, form);
+        when ScalarOperation_HL_LB_PO =>
+            ExecuteHLLBPO(instruction, form);
+        when ScalarOperation_HL_LB_PR =>
+            ExecuteHLLBPR(instruction, form);
+        when ScalarOperation_HL_LBI_PO =>
+            ExecuteHLLBIPO(instruction, form);
+        when ScalarOperation_HL_LBI_PR =>
+            ExecuteHLLBIPR(instruction, form);
+        when ScalarOperation_HL_LBI =>
+            ExecuteHLLBI(instruction, form);
+        when ScalarOperation_HL_LBIP =>
+            ExecuteHLLBIP(instruction, form);
+        when ScalarOperation_HL_LBP =>
+            ExecuteHLLBP(instruction, form);
+        when ScalarOperation_HL_LBU_PCR =>
+            ExecuteHLLBUPCR(instruction, form);
+        when ScalarOperation_HL_LBU_PO =>
+            ExecuteHLLBUPO(instruction, form);
+        when ScalarOperation_HL_LBU_PR =>
+            ExecuteHLLBUPR(instruction, form);
+        when ScalarOperation_HL_LBUI_PO =>
+            ExecuteHLLBUIPO(instruction, form);
+        when ScalarOperation_HL_LBUI_PR =>
+            ExecuteHLLBUIPR(instruction, form);
+        when ScalarOperation_HL_LBUI =>
+            ExecuteHLLBUI(instruction, form);
+        when ScalarOperation_HL_LBUIP =>
+            ExecuteHLLBUIP(instruction, form);
+        when ScalarOperation_HL_LBUP =>
+            ExecuteHLLBUP(instruction, form);
+        when ScalarOperation_HL_LD_PCR =>
+            ExecuteHLLDPCR(instruction, form);
+        when ScalarOperation_HL_LD_PO =>
+            ExecuteHLLDPO(instruction, form);
+        when ScalarOperation_HL_LD_PR =>
+            ExecuteHLLDPR(instruction, form);
+        when ScalarOperation_HL_LDI_PO =>
+            ExecuteHLLDIPO(instruction, form);
+        when ScalarOperation_HL_LDI_PR =>
+            ExecuteHLLDIPR(instruction, form);
+        when ScalarOperation_HL_LDI_U =>
+            ExecuteHLLDIU(instruction, form);
+        when ScalarOperation_HL_LDI_UPO =>
+            ExecuteHLLDIUPO(instruction, form);
+        when ScalarOperation_HL_LDI_UPR =>
+            ExecuteHLLDIUPR(instruction, form);
+        when ScalarOperation_HL_LDI =>
+            ExecuteHLLDI(instruction, form);
+        when ScalarOperation_HL_LDIP_U =>
+            ExecuteHLLDIPU(instruction, form);
+        when ScalarOperation_HL_LDIP =>
+            ExecuteHLLDIP(instruction, form);
+        when ScalarOperation_HL_LH_PCR =>
+            ExecuteHLLHPCR(instruction, form);
+        when ScalarOperation_HL_LH_PO =>
+            ExecuteHLLHPO(instruction, form);
+        when ScalarOperation_HL_LH_PR =>
+            ExecuteHLLHPR(instruction, form);
+        when ScalarOperation_HL_LHI_PO =>
+            ExecuteHLLHIPO(instruction, form);
+        when ScalarOperation_HL_LHI_PR =>
+            ExecuteHLLHIPR(instruction, form);
+        when ScalarOperation_HL_LHI_U =>
+            ExecuteHLLHIU(instruction, form);
+        when ScalarOperation_HL_LHI_UPO =>
+            ExecuteHLLHIUPO(instruction, form);
+        when ScalarOperation_HL_LHI_UPR =>
+            ExecuteHLLHIUPR(instruction, form);
+        when ScalarOperation_HL_LHI =>
+            ExecuteHLLHI(instruction, form);
+        when ScalarOperation_HL_LHIP_U =>
+            ExecuteHLLHIPU(instruction, form);
+        when ScalarOperation_HL_LHIP =>
+            ExecuteHLLHIP(instruction, form);
+        when ScalarOperation_HL_LHP =>
+            ExecuteHLLHP(instruction, form);
+        when ScalarOperation_HL_LHU_PCR =>
+            ExecuteHLLHUPCR(instruction, form);
+        when ScalarOperation_HL_LHU_PO =>
+            ExecuteHLLHUPO(instruction, form);
+        when ScalarOperation_HL_LHU_PR =>
+            ExecuteHLLHUPR(instruction, form);
+        when ScalarOperation_HL_LHUI_PO =>
+            ExecuteHLLHUIPO(instruction, form);
+        when ScalarOperation_HL_LHUI_PR =>
+            ExecuteHLLHUIPR(instruction, form);
+        when ScalarOperation_HL_LHUI_U =>
+            ExecuteHLLHUIU(instruction, form);
+        when ScalarOperation_HL_LHUI_UPO =>
+            ExecuteHLLHUIUPO(instruction, form);
+        when ScalarOperation_HL_LHUI_UPR =>
+            ExecuteHLLHUIUPR(instruction, form);
+        when ScalarOperation_HL_LHUI =>
+            ExecuteHLLHUI(instruction, form);
+        when ScalarOperation_HL_LHUIP_U =>
+            ExecuteHLLHUIPU(instruction, form);
+        when ScalarOperation_HL_LHUIP =>
+            ExecuteHLLHUIP(instruction, form);
+        when ScalarOperation_HL_LHUP =>
+            ExecuteHLLHUP(instruction, form);
+        when ScalarOperation_HL_LW_PCR =>
+            ExecuteHLLWPCR(instruction, form);
+        when ScalarOperation_HL_LW_PO =>
+            ExecuteHLLWPO(instruction, form);
+        when ScalarOperation_HL_LW_PR =>
+            ExecuteHLLWPR(instruction, form);
+        when ScalarOperation_HL_LWI_PO =>
+            ExecuteHLLWIPO(instruction, form);
+        when ScalarOperation_HL_LWI_PR =>
+            ExecuteHLLWIPR(instruction, form);
+        when ScalarOperation_HL_LWI_U =>
+            ExecuteHLLWIU(instruction, form);
+        when ScalarOperation_HL_LWI_UPO =>
+            ExecuteHLLWIUPO(instruction, form);
+        when ScalarOperation_HL_LWI_UPR =>
+            ExecuteHLLWIUPR(instruction, form);
+        when ScalarOperation_HL_LWI =>
+            ExecuteHLLWI(instruction, form);
+        when ScalarOperation_HL_LWIP_U =>
+            ExecuteHLLWIPU(instruction, form);
+        when ScalarOperation_HL_LWIP =>
+            ExecuteHLLWIP(instruction, form);
+        when ScalarOperation_HL_LWP =>
+            ExecuteHLLWP(instruction, form);
+        when ScalarOperation_HL_LWU_PCR =>
+            ExecuteHLLWUPCR(instruction, form);
+        when ScalarOperation_HL_LWU_PO =>
+            ExecuteHLLWUPO(instruction, form);
+        when ScalarOperation_HL_LWU_PR =>
+            ExecuteHLLWUPR(instruction, form);
+        when ScalarOperation_HL_LWUI_PO =>
+            ExecuteHLLWUIPO(instruction, form);
+        when ScalarOperation_HL_LWUI_PR =>
+            ExecuteHLLWUIPR(instruction, form);
+        when ScalarOperation_HL_LWUI_U =>
+            ExecuteHLLWUIU(instruction, form);
+        when ScalarOperation_HL_LWUI_UPO =>
+            ExecuteHLLWUIUPO(instruction, form);
+        when ScalarOperation_HL_LWUI_UPR =>
+            ExecuteHLLWUIUPR(instruction, form);
+        when ScalarOperation_HL_LWUI =>
+            ExecuteHLLWUI(instruction, form);
+        when ScalarOperation_HL_LWUIP_U =>
+            ExecuteHLLWUIPU(instruction, form);
+        when ScalarOperation_HL_LWUIP =>
+            ExecuteHLLWUIP(instruction, form);
+        when ScalarOperation_HL_LWUP =>
+            ExecuteHLLWUP(instruction, form);
+        when ScalarOperation_HL_PRF_A =>
+            ExecuteHLPRFA(instruction, form);
+        when ScalarOperation_HL_PRF =>
+            ExecuteHLPRF(instruction, form);
+        when ScalarOperation_HL_PRFI_U =>
+            ExecuteHLPRFIU(instruction, form);
+        when ScalarOperation_HL_SB_PCR =>
+            ExecuteHLSBPCR(instruction, form);
+        when ScalarOperation_HL_SB_PO =>
+            ExecuteHLSBPO(instruction, form);
+        when ScalarOperation_HL_SB_PR =>
+            ExecuteHLSBPR(instruction, form);
+        when ScalarOperation_HL_SBI_PO =>
+            ExecuteHLSBIPO(instruction, form);
+        when ScalarOperation_HL_SBI_PR =>
+            ExecuteHLSBIPR(instruction, form);
+        when ScalarOperation_HL_SBI =>
+            ExecuteHLSBI(instruction, form);
+        when ScalarOperation_HL_SBIP =>
+            ExecuteHLSBIP(instruction, form);
+        when ScalarOperation_HL_SBP =>
+            ExecuteHLSBP(instruction, form);
+        when ScalarOperation_HL_SD_PCR =>
+            ExecuteHLSDPCR(instruction, form);
+        when ScalarOperation_HL_SD_PO =>
+            ExecuteHLSDPO(instruction, form);
+        when ScalarOperation_HL_SD_PR =>
+            ExecuteHLSDPR(instruction, form);
+        when ScalarOperation_HL_SD_UPO =>
+            ExecuteHLSDUPO(instruction, form);
+        when ScalarOperation_HL_SD_UPR =>
+            ExecuteHLSDUPR(instruction, form);
+        when ScalarOperation_HL_SDI_PO =>
+            ExecuteHLSDIPO(instruction, form);
+        when ScalarOperation_HL_SDI_PR =>
+            ExecuteHLSDIPR(instruction, form);
+        when ScalarOperation_HL_SDI_U =>
+            ExecuteHLSDIU(instruction, form);
+        when ScalarOperation_HL_SDI_UPO =>
+            ExecuteHLSDIUPO(instruction, form);
+        when ScalarOperation_HL_SDI_UPR =>
+            ExecuteHLSDIUPR(instruction, form);
+        when ScalarOperation_HL_SDI =>
+            ExecuteHLSDI(instruction, form);
+        when ScalarOperation_HL_SDIP_U =>
+            ExecuteHLSDIPU(instruction, form);
+        when ScalarOperation_HL_SDIP =>
+            ExecuteHLSDIP(instruction, form);
+        when ScalarOperation_HL_SDP_U =>
+            ExecuteHLSDPU(instruction, form);
+        when ScalarOperation_HL_SDP =>
+            ExecuteHLSDP(instruction, form);
+        when ScalarOperation_HL_SH_PCR =>
+            ExecuteHLSHPCR(instruction, form);
+        when ScalarOperation_HL_SH_PO =>
+            ExecuteHLSHPO(instruction, form);
+        when ScalarOperation_HL_SH_PR =>
+            ExecuteHLSHPR(instruction, form);
+        when ScalarOperation_HL_SH_UPO =>
+            ExecuteHLSHUPO(instruction, form);
+        when ScalarOperation_HL_SH_UPR =>
+            ExecuteHLSHUPR(instruction, form);
+        when ScalarOperation_HL_SHI_PO =>
+            ExecuteHLSHIPO(instruction, form);
+        when ScalarOperation_HL_SHI_PR =>
+            ExecuteHLSHIPR(instruction, form);
+        when ScalarOperation_HL_SHI_U =>
+            ExecuteHLSHIU(instruction, form);
+        when ScalarOperation_HL_SHI_UPO =>
+            ExecuteHLSHIUPO(instruction, form);
+        when ScalarOperation_HL_SHI_UPR =>
+            ExecuteHLSHIUPR(instruction, form);
+        when ScalarOperation_HL_SHI =>
+            ExecuteHLSHI(instruction, form);
+        when ScalarOperation_HL_SHIP_U =>
+            ExecuteHLSHIPU(instruction, form);
+        when ScalarOperation_HL_SHP_U =>
+            ExecuteHLSHPU(instruction, form);
+        when ScalarOperation_HL_SHP =>
+            ExecuteHLSHP(instruction, form);
+        when ScalarOperation_HL_SW_PCR =>
+            ExecuteHLSWPCR(instruction, form);
+        when ScalarOperation_HL_SW_PO =>
+            ExecuteHLSWPO(instruction, form);
+        when ScalarOperation_HL_SW_PR =>
+            ExecuteHLSWPR(instruction, form);
+        when ScalarOperation_HL_SW_UPR =>
+            ExecuteHLSWUPR(instruction, form);
+        when ScalarOperation_HL_SWI_PO =>
+            ExecuteHLSWIPO(instruction, form);
+        when ScalarOperation_HL_SWI_PR =>
+            ExecuteHLSWIPR(instruction, form);
+        when ScalarOperation_HL_SWI_U =>
+            ExecuteHLSWIU(instruction, form);
+        when ScalarOperation_HL_SWI_UPO =>
+            ExecuteHLSWIUPO(instruction, form);
+        when ScalarOperation_HL_SWI_UPR =>
+            ExecuteHLSWIUPR(instruction, form);
+        when ScalarOperation_HL_SWI =>
+            ExecuteHLSWI(instruction, form);
+        when ScalarOperation_HL_SWIP_U =>
+            ExecuteHLSWIPU(instruction, form);
+        when ScalarOperation_HL_SWIP =>
+            ExecuteHLSWIP(instruction, form);
+        when ScalarOperation_HL_SWP_U =>
+            ExecuteHLSWPU(instruction, form);
+        when ScalarOperation_HL_SWP =>
+            ExecuteHLSWP(instruction, form);
+        when ScalarOperation_LB_PCR =>
+            ExecuteLBPCR(instruction, form);
+        when ScalarOperation_LB =>
+            ExecuteLB(instruction, form);
+        when ScalarOperation_LBI =>
+            ExecuteLBI(instruction, form);
+        when ScalarOperation_LBU_PCR =>
+            ExecuteLBUPCR(instruction, form);
+        when ScalarOperation_LBUI =>
+            ExecuteLBUI(instruction, form);
+        when ScalarOperation_LD_PCR =>
+            ExecuteLDPCR(instruction, form);
+        when ScalarOperation_LDI_U =>
+            ExecuteLDIU(instruction, form);
+        when ScalarOperation_LDI =>
+            ExecuteLDI(instruction, form);
+        when ScalarOperation_LH_PCR =>
+            ExecuteLHPCR(instruction, form);
+        when ScalarOperation_LH =>
+            ExecuteLH(instruction, form);
+        when ScalarOperation_LHI_U =>
+            ExecuteLHIU(instruction, form);
+        when ScalarOperation_LHI =>
+            ExecuteLHI(instruction, form);
+        when ScalarOperation_LHU_PCR =>
+            ExecuteLHUPCR(instruction, form);
+        when ScalarOperation_LHU =>
+            ExecuteLHU(instruction, form);
+        when ScalarOperation_LHUI_U =>
+            ExecuteLHUIU(instruction, form);
+        when ScalarOperation_LHUI =>
+            ExecuteLHUI(instruction, form);
+        when ScalarOperation_LW_PCR =>
+            ExecuteLWPCR(instruction, form);
+        when ScalarOperation_LW =>
+            ExecuteLW(instruction, form);
+        when ScalarOperation_LWI_U =>
+            ExecuteLWIU(instruction, form);
+        when ScalarOperation_LWI =>
+            ExecuteLWI(instruction, form);
+        when ScalarOperation_LWU_PCR =>
+            ExecuteLWUPCR(instruction, form);
+        when ScalarOperation_LWU =>
+            ExecuteLWU(instruction, form);
+        when ScalarOperation_LWUI_U =>
+            ExecuteLWUIU(instruction, form);
+        when ScalarOperation_LWUI =>
+            ExecuteLWUI(instruction, form);
+        when ScalarOperation_PRFI_U =>
+            ExecutePRFIU(instruction, form);
+        when ScalarOperation_SB_PCR =>
+            ExecuteSBPCR(instruction, form);
+        when ScalarOperation_SB =>
+            ExecuteSB(instruction, form);
+        when ScalarOperation_SBI =>
+            ExecuteSBI(instruction, form);
+        when ScalarOperation_SD_PCR =>
+            ExecuteSDPCR(instruction, form);
+        when ScalarOperation_SD_U =>
+            ExecuteSDU(instruction, form);
+        when ScalarOperation_SD =>
+            ExecuteSD(instruction, form);
+        when ScalarOperation_SDI_U =>
+            ExecuteSDIU(instruction, form);
+        when ScalarOperation_SDI =>
+            ExecuteSDI(instruction, form);
+        when ScalarOperation_SH_PCR =>
+            ExecuteSHPCR(instruction, form);
+        when ScalarOperation_SH_U =>
+            ExecuteSHU(instruction, form);
+        when ScalarOperation_SH =>
+            ExecuteSH(instruction, form);
+        when ScalarOperation_SHI_U =>
+            ExecuteSHIU(instruction, form);
+        when ScalarOperation_SHI =>
+            ExecuteSHI(instruction, form);
+        when ScalarOperation_SW_PCR =>
+            ExecuteSWPCR(instruction, form);
+        when ScalarOperation_SW_U =>
+            ExecuteSWU(instruction, form);
+        when ScalarOperation_SW =>
+            ExecuteSW(instruction, form);
+        when ScalarOperation_SWI_U =>
+            ExecuteSWIU(instruction, form);
+        when ScalarOperation_SWI =>
+            ExecuteSWI(instruction, form);
+        otherwise => unreachable;
     end;
 end;
 ```

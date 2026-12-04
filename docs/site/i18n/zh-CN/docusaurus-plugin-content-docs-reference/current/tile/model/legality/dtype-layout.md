@@ -366,6 +366,26 @@ begin
     end;
 end;
 
+func AssertTileBinaryValueOperands(
+    op: TileBinaryOperation, destination_tile: TileInfo,
+    left_tile: TileInfo, right_tile: TileInfo)
+begin
+    let operation_type = destination_tile.data_type;
+    assert left_tile.allocated && right_tile.allocated;
+    // Operand legality has already checked compatible source geometry.
+    // The transient writer may be narrower than the unchanged parent.
+    assert destination_tile.valid_rows == left_tile.valid_rows &&
+           destination_tile.valid_columns == left_tile.valid_columns &&
+           destination_tile.layout == left_tile.layout;
+    assert !TileLayoutIsCube(destination_tile.layout) ||
+           destination_tile.storage_kind == TileStorage_PredicateCell ||
+           TileCubeDescriptorLegal(destination_tile);
+    assert TileCarrierWidthCompatible(left_tile.data_type, operation_type);
+    assert TileCarrierWidthCompatible(right_tile.data_type, operation_type);
+    assert (op != TileBinary_SHL && op != TileBinary_SHR) ||
+           TileDataTypeIsInteger(right_tile.data_type);
+end;
+
 pure func TileBinaryUsesClosedElementwiseContract(
     operation: TileBinaryOperation) => boolean
 begin

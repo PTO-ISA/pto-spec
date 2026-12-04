@@ -111,77 +111,12 @@ end;
 // One authoritative no-return reduction primitive is shared by indexed
 // MSCATTER red forms and strided Atomic TSTORE. The address generators differ;
 // dtype legality and per-RMW arithmetic do not.
-readonly func GMReductionResult(operation: GMReductionOperation,
-    data_type: TileDataType, old: Word, input: Word) => Word
+
+pure func GMReductionOperand(value: Word, element_bytes: integer {1,2,4,8},
+                             signed: boolean) => Word
 begin
-    // Tile payloads use XLEN carriers for every memory element.  Integer GM
-    // reductions operate on the selected architectural element, so discard
-    // carrier bits before interpreting either operand and keep the result in
-    // that element's representation.  Signed MIN/MAX need sign-extended
-    // operands; all other integer operations can use the same normalized
-    // low-width bit patterns.
-    let element_bytes = TileMemoryElementBytes(data_type);
-    let signed = TileDataTypeIsSigned(data_type);
-    let normalized_old = if signed then
-        NormalizeLoadedValue(old, element_bytes, TRUE)
-        else NormalizeMemoryAccessValue(old, element_bytes);
-    let normalized_input = if signed then
-        NormalizeLoadedValue(input, element_bytes, TRUE)
-        else NormalizeMemoryAccessValue(input, element_bytes);
-    case operation of
-        when GMReduction_ADD =>
-            if TileDataTypeIsFloating(data_type) then
-                return GMFloatingAddPTX(data_type, old, input);
-            end;
-            return NormalizeMemoryAccessValue(
-                normalized_old + normalized_input, element_bytes);
-        when GMReduction_INC =>
-            return NormalizeMemoryAccessValue(
-                GMIncValue(normalized_old, normalized_input), element_bytes);
-        when GMReduction_DEC =>
-            return NormalizeMemoryAccessValue(
-                GMDecValue(normalized_old, normalized_input), element_bytes);
-        when GMReduction_AND =>
-            return NormalizeMemoryAccessValue(
-                normalized_old AND normalized_input, element_bytes);
-        when GMReduction_OR =>
-            return NormalizeMemoryAccessValue(
-                normalized_old OR normalized_input, element_bytes);
-        when GMReduction_XOR =>
-            return NormalizeMemoryAccessValue(
-                normalized_old XOR normalized_input, element_bytes);
-        when GMReduction_MAX =>
-            if signed then
-                if SInt(normalized_old) > SInt(normalized_input) then
-                    return NormalizeMemoryAccessValue(
-                        normalized_old, element_bytes);
-                else
-                    return NormalizeMemoryAccessValue(
-                        normalized_input, element_bytes);
-                end;
-            end;
-            if UInt(normalized_old) > UInt(normalized_input) then
-                return NormalizeMemoryAccessValue(normalized_old, element_bytes);
-            else
-                return NormalizeMemoryAccessValue(normalized_input, element_bytes);
-            end;
-        when GMReduction_MIN =>
-            if signed then
-                if SInt(normalized_old) < SInt(normalized_input) then
-                    return NormalizeMemoryAccessValue(
-                        normalized_old, element_bytes);
-                else
-                    return NormalizeMemoryAccessValue(
-                        normalized_input, element_bytes);
-                end;
-            end;
-            if UInt(normalized_old) < UInt(normalized_input) then
-                return NormalizeMemoryAccessValue(normalized_old, element_bytes);
-            else
-                return NormalizeMemoryAccessValue(normalized_input, element_bytes);
-            end;
-        otherwise => return old;
-    end;
+    return if signed then NormalizeLoadedValue(value, element_bytes, TRUE)
+        else NormalizeMemoryAccessValue(value, element_bytes);
 end;
 
 pure func GMAtomicOperationDataTypeLegal(
@@ -354,42 +289,6 @@ begin
     end;
     return Zeros{PTO_XLEN} + sign +
         (result_exponent + bias) * hidden + (rounded - hidden);
-end;
-
-func GMAtomicResult(operation: GMAtomicOperation,
-                         data_type: TileDataType, old: Word,
-                         value: Word, expected: Word,
-                         replacement: Word) => (Word, boolean)
-begin
-    case operation of
-        when GMAtomic_CAS =>
-            let matched = GMRawElementValue(old, data_type) ==
-                GMRawElementValue(expected, data_type);
-            if matched then return (GMRawElementValue(replacement, data_type), TRUE); end;
-            return (old, FALSE);
-        when GMAtomic_EXCH => return (GMRawElementValue(value, data_type), TRUE);
-        when GMAtomic_ADD =>
-            if TileDataTypeIsFloating(data_type) then
-                return (GMFloatingAddPTX(data_type, old, value), TRUE);
-            end;
-            return (GMRawElementValue(old, data_type) +
-                    GMRawElementValue(value, data_type), TRUE);
-        when GMAtomic_INC => return (GMIncValue(old, value), TRUE);
-        when GMAtomic_DEC => return (GMDecValue(old, value), TRUE);
-        when GMAtomic_AND => return (old AND value, TRUE);
-        when GMAtomic_OR => return (old OR value, TRUE);
-        when GMAtomic_XOR => return (old XOR value, TRUE);
-        when GMAtomic_MAX =>
-            if TileDataTypeIsSigned(data_type) then
-                if SInt(old) > SInt(value) then return (old, TRUE); else return (value, TRUE); end;
-            end;
-            if UInt(old) > UInt(value) then return (old, TRUE); else return (value, TRUE); end;
-        when GMAtomic_MIN =>
-            if TileDataTypeIsSigned(data_type) then
-                if SInt(old) < SInt(value) then return (old, TRUE); else return (value, TRUE); end;
-            end;
-            if UInt(old) < UInt(value) then return (old, TRUE); else return (value, TRUE); end;
-    end;
 end;
 
 pure func GMRawElementValue(value: Word, data_type: TileDataType) => Word

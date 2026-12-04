@@ -135,10 +135,12 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/attributes/B.CATR.asl -->
 ```asl
-readonly func BCATREncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_b_catr_32_e90bd52fa480);
-end;
+    let trap_enabled = trap == '1';
+    let atomic = atom == '1';
+    let acquire = aq == '1';
+    let release = rl == '1';
+    let remote = far == '1';
+    let dimension_reduction = DR == '1';
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -152,22 +154,9 @@ Optional header command after BSTART and before the first body instruction. At m
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/attributes/B.CATR.asl -->
 ```asl
-readonly func BCATRHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_SetBundleControlAttributes;
-end;
-
-pure func BCATRHeaderOnly()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func BCATRDuplicateRejects()
-    => boolean
-begin
-    return TRUE;
-end;
+    // Placement requires an active header with no previous B.CATR.
+    SetBundleControlAttributeState(trap_enabled, atomic, acquire, release, remote,
+        dimension_reduction);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

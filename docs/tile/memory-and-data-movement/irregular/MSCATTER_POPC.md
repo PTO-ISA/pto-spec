@@ -117,10 +117,8 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/memory-and-data-movement/irregular/MSCATTER_POPC.asl -->
 ```asl
-readonly func MSCATTERPOPCEncodingMatches(operation: TileOperation) => boolean
-begin
-    return operation == TileOperation_MSCATTER_POPC;
-end;
+    let data_type = TileDataType_U32;
+    let index_tile = _Tiles[[indices]];
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -141,14 +139,64 @@ When a GPR ExecutionMask is combined with a descriptor: B.IOR MaskLoGPR, MaskHiG
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/memory-and-data-movement/irregular/MSCATTER_POPC.asl -->
 ```asl
-readonly func MSCATTERPOPCHandler() => TileSemanticHandler
-begin
-    return TileHandler_GM_RED_POPC;
-end;
-readonly func MSCATTERPOPCOperation() => TileOperation
-begin
-    return TileOperation_MSCATTER_POPC;
-end;
+    var translated_addresses: TilePayload;
+    var write_translated_addresses: TilePayload;
+    var original_addresses: TilePayload;
+    var lane_order: ScatterLaneOrder;
+    var lane_count: integer {0..PTO_MODEL_TILE_ELEMENTS} = 0;
+    assert IndexedTLSUExecutionMaskContentsDefined(indices);
+    for row = 0 to index_tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to index_tile.valid_columns - 1 looplimit 65536 do
+            if BundleExecutionMaskActiveAt(
+                   index_tile.layout, row as integer {0..65535},
+                   column as integer {0..65535}) then
+            let element = TileStorageIndex(index_tile,
+                row as integer {0..65535}, column as integer {0..65535});
+            let address = TileMemoryByteDisplacementAddress(base_address,
+                index_tile.payload[[element]], index_tile.data_type);
+            let read_probe = ProbeTileMemoryAccess(address, data_type, FALSE);
+            if RaiseDataAccessFault(read_probe, address) then return; end;
+            let write_probe = ProbeTileMemoryAccess(address, data_type, TRUE);
+            if RaiseDataAccessFault(write_probe, address) then return; end;
+            if read_probe.translated_address != write_probe.translated_address then
+                SetFault(Fault_DataPage, address);
+                return;
+            end;
+            original_addresses[[element]] = address;
+            translated_addresses[[element]] = read_probe.translated_address;
+            write_translated_addresses[[element]] = write_probe.translated_address;
+            lane_order[[lane_count]] = NaturalToWord(element);
+            lane_count = (lane_count + 1) as integer {0..PTO_MODEL_TILE_ELEMENTS};
+            end;
+        end;
+    end;
+    for position = 0 to lane_count - 1 looplimit PTO_MODEL_TILE_ELEMENTS do
+        var selected_position: integer {0..PTO_MODEL_TILE_ELEMENTS-1} =
+            position as integer {0..PTO_MODEL_TILE_ELEMENTS-1};
+        var selected = FALSE;
+        for candidate_position = position to lane_count - 1
+            looplimit PTO_MODEL_TILE_ELEMENTS do
+            if !selected && ARBITRARY: boolean then
+                selected_position = candidate_position as
+                    integer {0..PTO_MODEL_TILE_ELEMENTS-1};
+                selected = TRUE;
+            end;
+        end;
+        let selected_element = lane_order[[selected_position]];
+        lane_order[[selected_position]] = lane_order[[position]];
+        lane_order[[position]] = selected_element;
+        let element = UInt(lane_order[[position]]) as ModelTileElementIndex;
+        let old_raw = LoadTranslatedUnsigned(translated_addresses[[element]],
+            TileMemoryElementBytes(data_type));
+        let old = DecodeTileMemoryElementRaw(old_raw, data_type, FALSE);
+        let new_value = old + Zeros{PTO_XLEN} + 1;
+        - = StoreIndexedMemoryElement(original_addresses[[element]],
+            write_translated_addresses[[element]], data_type, FALSE, new_value);
+        RecordIndexedAtomicEvent(write_translated_addresses[[element]],
+            TileMemoryElementBytes(data_type), old_raw,
+            NormalizeMemoryAccessValue(new_value, TileMemoryElementBytes(data_type)),
+            CurrentBundleMemoryOrder(), TRUE);
+    end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

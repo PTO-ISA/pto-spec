@@ -5,132 +5,77 @@ begin
     let operation = ScalarOperationOfForm(form);
     case operation of
         when ScalarOperation_ACRC =>
-            ArchitectureCloseRequest(ScalarDecodedBits4(
-                instruction, form, ScalarField_RST_Type));
+            ExecuteACRC(instruction, form);
         when ScalarOperation_ACRE =>
-            ArchitectureEnterRequest(ScalarDecodedBits4(
-                instruction, form, ScalarField_RRA_Type));
+            ExecuteACRE(instruction, form);
         when ScalarOperation_ASSERT =>
-            ArchitectureAssert(ReadDecodedReg5(
-                instruction, form, ScalarField_SrcL));
-
+            ExecuteASSERT(instruction, form);
         when ScalarOperation_BC_IALL =>
-            ExecuteMaintenance(Maintenance_BC_IALL, Zeros{PTO_XLEN});
+            ExecuteBCIALL(instruction, form);
         when ScalarOperation_BC_IVA =>
-            ExecuteMaintenance(Maintenance_BC_IVA, ReadDecodedReg5(
-                instruction, form, ScalarField_SrcL));
-        when ScalarOperation_DC_IALL =>
-            ExecuteMaintenance(Maintenance_DC_IALL, Zeros{PTO_XLEN});
-        when ScalarOperation_DC_IVA =>
-            ExecuteMaintenance(Maintenance_DC_IVA, ReadDecodedReg5(
-                instruction, form, ScalarField_SrcL));
-        when ScalarOperation_DC_ISW =>
-            ExecuteMaintenance(Maintenance_DC_ISW, ReadDecodedReg5(
-                instruction, form, ScalarField_SrcL));
-        when ScalarOperation_DC_ZVA =>
-            ExecuteMaintenance(Maintenance_DC_ZVA, ReadDecodedReg5(
-                instruction, form, ScalarField_SrcL));
-        when ScalarOperation_DC_CVA =>
-            ExecuteMaintenance(Maintenance_DC_CVA, ReadDecodedReg5(
-                instruction, form, ScalarField_SrcL));
-        when ScalarOperation_DC_CIVA =>
-            ExecuteMaintenance(Maintenance_DC_CIVA, ReadDecodedReg5(
-                instruction, form, ScalarField_SrcL));
-        when ScalarOperation_DC_CSW =>
-            ExecuteMaintenance(Maintenance_DC_CSW, ReadDecodedReg5(
-                instruction, form, ScalarField_SrcL));
-        when ScalarOperation_DC_CISW =>
-            ExecuteMaintenance(Maintenance_DC_CISW, ReadDecodedReg5(
-                instruction, form, ScalarField_SrcL));
-        when ScalarOperation_IC_IALL =>
-            ExecuteMaintenance(Maintenance_IC_IALL, Zeros{PTO_XLEN});
-        when ScalarOperation_IC_IVA =>
-            ExecuteMaintenance(Maintenance_IC_IVA, ReadDecodedReg5(
-                instruction, form, ScalarField_SrcL));
-        when ScalarOperation_TLB_IV =>
-            ExecuteMaintenance(Maintenance_TLB_IV, ReadDecodedReg5(
-                instruction, form, ScalarField_SrcL));
-        when ScalarOperation_TLB_IAV =>
-            ExecuteMaintenance(Maintenance_TLB_IAV, ReadDecodedReg5(
-                instruction, form, ScalarField_SrcL));
-        when ScalarOperation_TLB_IA =>
-            ExecuteMaintenance(Maintenance_TLB_IA, ReadDecodedReg5(
-                instruction, form, ScalarField_SrcL));
-        when ScalarOperation_TLB_IALL =>
-            ExecuteMaintenance(Maintenance_TLB_IALL, Zeros{PTO_XLEN});
-
+            ExecuteBCIVA(instruction, form);
         when ScalarOperation_BSE =>
-            if MessageBufferEnabledForCurrentContext() then
-                ExecuteMessageBufferSend(ReadDecodedReg5(
-                    instruction, form, ScalarField_SrcL));
-            else
-                ExecuteControlRequest(ExecutionControl_SendEvent,
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL));
-            end;
+            ExecuteBSE(instruction, form);
         when ScalarOperation_BWE =>
-            ExecuteControlRequest(ExecutionControl_WaitEvent,
-                ReadDecodedReg5(instruction, form, ScalarField_SrcL));
-            // The enabled platform observes the issuing worker at publication;
-            // its eligibility never delays architectural BWE retirement.
-            HSCBObserveWaitEvent();
+            ExecuteBWE(instruction, form);
         when ScalarOperation_BWI =>
-            ExecuteControlRequest(ExecutionControl_WaitInterrupt,
-                ReadDecodedReg5(instruction, form, ScalarField_SrcL));
+            ExecuteBWI(instruction, form);
         when ScalarOperation_BWT =>
-            ExecuteControlRequest(ExecutionControl_WaitTimeout,
-                ReadDecodedReg5(instruction, form, ScalarField_SrcL));
-
+            ExecuteBWT(instruction, form);
         when ScalarOperation_C_EBREAK =>
-            SoftwareBreakpoint(ScalarDecodedBits5(
-                instruction, form, ScalarField_imm5));
-        when ScalarOperation_EBREAK =>
-            SoftwareBreakpoint(ZeroExtend{5}(ScalarDecodedBits4(
-                instruction, form, ScalarField_imm4)));
-        when ScalarOperation_FENCE_D =>
-            FenceData(
-                ScalarDecodedBits4(instruction, form, ScalarField_PRED_IMM),
-                ScalarDecodedBits4(instruction, form, ScalarField_SUCC_IMM));
-        when ScalarOperation_FENCE_I => FenceInstruction();
-        when ScalarOperation_SYNC_CORE => ExecuteSyncCore();
-
+            ExecuteCEBREAK(instruction, form);
         when ScalarOperation_C_SSRGET =>
-            ExecuteCompressedSystemRegisterGet(
-                ScalarDecodedSystemRegisterAddress(
-                    instruction, form, ScalarField_SSRID));
+            ExecuteCSSRGET(instruction, form);
+        when ScalarOperation_DC_CISW =>
+            ExecuteDCCISW(instruction, form);
+        when ScalarOperation_DC_CIVA =>
+            ExecuteDCCIVA(instruction, form);
+        when ScalarOperation_DC_CSW =>
+            ExecuteDCCSW(instruction, form);
+        when ScalarOperation_DC_CVA =>
+            ExecuteDCCVA(instruction, form);
+        when ScalarOperation_DC_IALL =>
+            ExecuteDCIALL(instruction, form);
+        when ScalarOperation_DC_ISW =>
+            ExecuteDCISW(instruction, form);
+        when ScalarOperation_DC_IVA =>
+            ExecuteDCIVA(instruction, form);
+        when ScalarOperation_DC_ZVA =>
+            ExecuteDCZVA(instruction, form);
+        when ScalarOperation_EBREAK =>
+            ExecuteEBREAK(instruction, form);
+        when ScalarOperation_FENCE_D =>
+            ExecuteFENCED(instruction, form);
+        when ScalarOperation_FENCE_I =>
+            ExecuteFENCEI(instruction, form);
         when ScalarOperation_HL_SSRGET =>
-            ExecuteSystemRegisterGet(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ScalarDecodedSystemRegisterAddress(
-                    instruction, form, ScalarField_SSR_ID));
+            ExecuteHLSSRGET(instruction, form);
         when ScalarOperation_HL_SSRSET =>
-            ExecuteSystemRegisterSet(
-                DecodeReg5(instruction, form, ScalarField_SrcL),
-                ScalarDecodedSystemRegisterAddress(
-                    instruction, form, ScalarField_SSR_ID));
+            ExecuteHLSSRSET(instruction, form);
+        when ScalarOperation_IC_IALL =>
+            ExecuteICIALL(instruction, form);
+        when ScalarOperation_IC_IVA =>
+            ExecuteICIVA(instruction, form);
         when ScalarOperation_LSRGET =>
-            ExecuteLocalStateRegisterGet(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                DecodeScalarOperandRaw(
-                    instruction, form, ScalarField_LSR_ID)[11:0]);
-        when ScalarOperation_SSRGET =>
-            ExecuteSystemRegisterGet(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ScalarDecodedSystemRegisterAddress(
-                    instruction, form, ScalarField_SSR_ID));
-        when ScalarOperation_SSRSET =>
-            ExecuteSystemRegisterSet(
-                DecodeReg5(instruction, form, ScalarField_SrcL),
-                ScalarDecodedSystemRegisterAddress(
-                    instruction, form, ScalarField_SSR_ID));
-        when ScalarOperation_SSRSWAP =>
-            ExecuteSystemRegisterSwap(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                DecodeReg5(instruction, form, ScalarField_SrcL),
-                ScalarDecodedSystemRegisterAddress(
-                    instruction, form, ScalarField_SSR_ID));
+            ExecuteLSRGET(instruction, form);
         when ScalarOperation_SETC_TGT =>
-            SetCommitTarget(ReadDecodedReg5(
-                instruction, form, ScalarField_SrcL));
+            ExecuteSETCTGT(instruction, form);
+        when ScalarOperation_SSRGET =>
+            ExecuteSSRGET(instruction, form);
+        when ScalarOperation_SSRSET =>
+            ExecuteSSRSET(instruction, form);
+        when ScalarOperation_SSRSWAP =>
+            ExecuteSSRSWAP(instruction, form);
+        when ScalarOperation_SYNC_CORE =>
+            ExecuteSyncCore();
+        when ScalarOperation_TLB_IA =>
+            ExecuteTLBIA(instruction, form);
+        when ScalarOperation_TLB_IALL =>
+            ExecuteTLBIALL(instruction, form);
+        when ScalarOperation_TLB_IAV =>
+            ExecuteTLBIAV(instruction, form);
+        when ScalarOperation_TLB_IV =>
+            ExecuteTLBIV(instruction, form);
         otherwise => unreachable;
     end;
 end;

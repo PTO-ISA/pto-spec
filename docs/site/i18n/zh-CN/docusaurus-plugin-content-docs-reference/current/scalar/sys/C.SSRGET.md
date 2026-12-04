@@ -110,11 +110,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/C.SSRGET.asl -->
 ```asl
-readonly func CSSRGETOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_C_SSRGET;
-end;
+    let address = ZeroExtend{24}(SSRID);
+    let d = 31;
+    // Shared decode accepts direct IDs 0 (THREAD_PTR), 1 (GLOBAL_PTR), and 16 (TIME).
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -128,43 +126,10 @@ C.SSRGET executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/C.SSRGET.asl -->
 ```asl
-readonly func CSSRGETHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteCompressedSystemRegisterGet;
-end;
-
-pure func CSSRGETRequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func CSSRGETSystemTransferKind()
-    => bits(2)
-begin
-    return '00';
-end;
-
-pure func CSSRGETSystemAddressWidth()
-    => integer {5,12,24}
-begin
-    return 5;
-end;
-
-pure func CSSRGETPushesTemporaryT()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func CSSRGETDirectSystemIDLegal(
-    identifier: bits(5)) => boolean
-begin
-    return identifier == '00000' ||
-           identifier == '00001' ||
-           identifier == '10000';
-end;
+    let value = ReadSystemRegisterAddress(address);
+    if _LastFault == Fault_None && !_ScalarExecutionBlocked then
+        Reg5(d) = value;
+    end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -270,22 +270,31 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/operands/B.IOT.asl -->
 ```asl
-readonly func BIOTEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_b_iot_32_10db6db84f5d) ||
-           (operation == CommandOperation_b_iot_32_2c07e7177fad) ||
-           (operation == CommandOperation_b_iot_32_8b8bce6bffe8) ||
-           (operation == CommandOperation_b_iot_32_c11eb189dd83) ||
-           (operation == CommandOperation_b_iot_32_efa0fe3fe49a) ||
-           (operation == CommandOperation_b_iot_32_ll_src) ||
-           (operation == CommandOperation_b_iot_32_rl_src) ||
-           (operation == CommandOperation_b_iot_32_lr_src) ||
-           (operation == CommandOperation_b_iot_32_ll_dst) ||
-           (operation == CommandOperation_b_iot_32_rl_dst) ||
-           (operation == CommandOperation_b_iot_32_lr_dst) ||
-           (operation == CommandOperation_b_iot_32_last_src) ||
-           (operation == CommandOperation_b_iot_32_last_dst);
-end;
+    let has_src0 = CommandOperandPresent(form, CommandField_SrcTile0);
+    let has_src1 = CommandOperandPresent(form, CommandField_SrcTile1);
+    let has_dst = CommandOperandPresent(form, CommandField_DstTile);
+    let encoded_size = CommandDecodedSmall(
+        instruction, form, CommandField_SizeCode);
+    if (!has_dst && encoded_size != 0) ||
+       (has_dst && !LocalTileSizeCodeIsLegal(encoded_size)) then
+        SetFault(Fault_IllegalInstruction, ReadTPC());
+        return FALSE;
+    end;
+
+    let src0 = if has_src0 then
+        CommandDecodedTile(instruction, form, CommandField_SrcTile0) else 0;
+    let src1 = if has_src1 then
+        CommandDecodedTile(instruction, form, CommandField_SrcTile1) else 0;
+    let dst = if has_dst then
+        CommandDecodedTile(instruction, form, CommandField_DstTile) else 0;
+    let size = if has_dst then encoded_size else 0;
+    let mask = PEMaskOfPEMode(DecodeCommandOperandRaw(
+        instruction, form, CommandField_PEMode)[2:0]);
+    let operation = CommandOperationOfForm(form);
+    let reuse0 = BIOTSource0Reuse(operation);
+    let reuse1 = BIOTSource1Reuse(operation);
+    let last = CommandOperandPresent(form, CommandField_L) &&
+        CommandDecodedBool(instruction, form, CommandField_L);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -299,70 +308,34 @@ Header command after BSTART and before the first body instruction. One or more e
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/operands/B.IOT.asl -->
 ```asl
-// Complete-bundle matrix consumers use the compact Local stream documented by
-// PTO-BLOCK-MODEL-DISPATCH-TILE-SCHEMA and
-// spec/evidence/bundle-command-totality.json: existing mathematical sources,
-// optional RowMaxIn, vector QuantParam, vector PReLUParam, then D followed by
-// optional RowMaxOut and GroupMaxOut.  The carrier is bounded at eight source
-// and three destination ordinals; static operation catalogs remain unchanged.
-pure func BIOTCompleteBundleLocalSourceCapacity() => integer
-begin
-    return 8;
-end;
+    if mask == Zeros{4} then
+        if _BundleActive && !_BundleBodyActive then
+            _BundleZeroParticipationSeen = TRUE;
+            OpenBundleRangeTileGroup(TRUE, has_src0, has_src1, has_dst);
+        end;
+        return TRUE;
+    end;
 
-pure func BIOTCompleteBundleLocalDestinationCapacity() => integer
-begin
-    return 3;
-end;
+    if BundleTGPR2TSelected() && !BundleTGPR2TScalarBindingsComplete() then
+        SetFault(Fault_BundleControl, ReadTPC());
+        return FALSE;
+    end;
+    if !_BundleActive || _BundleBodyActive || BundleTileBindingSequenceClosed() then
+        SetFault(Fault_BundleControl, ReadTPC());
+        return FALSE;
+    end;
+    if !BundleTileMaskCanAppend(mask) || (has_dst && size == 0) then
+        SetFault(Fault_TileLegality, ReadTPC());
+        return FALSE;
+    end;
 
-pure func BIOTZeroMaskNoEffect(
-    pe_mask: bits(4)) => boolean
-begin
-    return pe_mask == Zeros{4};
-end;
-
-pure func BIOTSource0Reuse(
-    operation: CommandOperation) => boolean
-begin
-    return operation == CommandOperation_b_iot_32_10db6db84f5d ||
-           operation == CommandOperation_b_iot_32_2c07e7177fad ||
-           operation == CommandOperation_b_iot_32_8b8bce6bffe8 ||
-           operation == CommandOperation_b_iot_32_c11eb189dd83 ||
-           operation == CommandOperation_b_iot_32_rl_src ||
-           operation == CommandOperation_b_iot_32_rl_dst;
-end;
-
-pure func BIOTSource1Reuse(
-    operation: CommandOperation) => boolean
-begin
-    return operation == CommandOperation_b_iot_32_2c07e7177fad ||
-           operation == CommandOperation_b_iot_32_8b8bce6bffe8 ||
-           operation == CommandOperation_b_iot_32_lr_src ||
-           operation == CommandOperation_b_iot_32_lr_dst;
-end;
-
-pure func BIOTHasMaskOnlySharedCompanion() => boolean
-begin
+    AddBundleTileBindingWithReuse(has_dst, dst, size, mask,
+        has_src0, has_src1, src0, src1, reuse0, reuse1, last);
+    if _LastFault != Fault_None then return FALSE; end;
+    MarkBundleTileBindingSourcesRelative(
+        BundleTileBindingLastIndex() as BundleTileBindingIndex);
+    OpenBundleRangeTileGroup(FALSE, has_src0, has_src1, has_dst);
     return FALSE;
-end;
-
-pure func BIOTPerPECapacity(
-    size_code: integer {1..10}) => integer
-begin
-    return TileSizeCodeBytes(size_code);
-end;
-
-pure func BIOTCoreCapacity(
-    size_code: integer {1..10}, pe_mask: bits(4)) => integer
-begin
-    return TileCoreAllocationBytes(pe_mask,
-        BIOTPerPECapacity(size_code));
-end;
-
-readonly func BIOTHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_BindBundleTileIO;
-end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -133,10 +133,15 @@ Carries the operation-selected PadValue or ByteId union field.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/reduce-and-expand/row-expansion/TROWEXPAND.asl -->
 ```asl
-readonly func TROWEXPANDOperation() => TileOperation
-begin
-    return TileOperation_TROWEXPAND;
-end;
+    // Shared dispatch has validated source bindings and prepared the target.
+    let broadcast = _Tiles[[broadcast_source]];
+    let destination = target.value;
+    let (type_valid, selected_type) = ResolveTileSelectedOperationType(destination.data_type);
+    assert type_valid;
+    let broadcast_slot = TileExpansionBroadcastSlot(
+        TileAxis_Row, broadcast.layout, selected_type);
+    let rows = destination.valid_rows;
+    let columns = destination.valid_columns;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -156,43 +161,27 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/reduce-and-expand/row-expansion/TROWEXPAND.asl -->
 ```asl
-pure func TROWEXPANDDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileVecArithmeticDataTypeSupported(data_type);
-end;
-
-readonly func TROWEXPANDOperandsLegal(
-    destination: TileIndex,
-    broadcast: TileIndex) => boolean
-begin
-    return TileOperandsLegal_ExecuteTileExpand(
-        TileExpand_COPY,
-        TileAxis_Row,
-        destination,
-        broadcast,
-        broadcast);
-end;
-
-readonly func TROWEXPANDHandler() => TileSemanticHandler
-begin
-    return TileHandler_ExecuteTileExpand;
-end;
-
-func ExecuteTROWEXPAND(
-    destination: TileIndex,
-    broadcast: TileIndex)
-begin
-    assert TROWEXPANDOperandsLegal(
-        destination,
-        broadcast);
-    ExecuteTileExpand(
-        TileExpand_COPY,
-        TileAxis_Row,
-        destination,
-        broadcast,
-        broadcast);
-end;
+    var result = destination;
+    for row = 0 to rows - 1 looplimit 65536 do
+        for column = 0 to columns - 1 looplimit 65536 do
+            let r = row as integer {0..65535};
+            let c = column as integer {0..65535};
+            let element = TileLogicalLinearIndex(result, r, c);
+            var value: Word;
+            if BundleExecutionMaskActiveAt(result.layout, r, c) then
+                let broadcast_element = TileLogicalLinearIndex(broadcast, r, broadcast_slot);
+                let broadcast_value = TileReadLogicalElement(broadcast, broadcast_element);
+                value = broadcast_value;
+            else
+                value = BundleExecutionMaskDestinationValue(result.layout, r, c, Zeros{PTO_XLEN});
+            end;
+            result = TileInfoWithLogicalElement(result, element, value);
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, CurrentBundlePadValue());
+    RecordNumericStatusFlags(Zeros{5});
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

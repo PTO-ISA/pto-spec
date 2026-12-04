@@ -123,6 +123,70 @@ TILE_LEGALITY_OWNS_SOURCE_DEFINEDNESS = {
     "TMATMUL_MX_BIAS",
     "TCVT",
 }
+# Mnemonic owners share catalog legality but execute their own value body.
+TILE_OWNER_EXECUTION = {
+    "TileOperation_TADD": "ExecuteTADD",
+    "TileOperation_TSUB": "ExecuteTSUB",
+    "TileOperation_TMUL": "ExecuteTMUL",
+    "TileOperation_TAND": "ExecuteTAND",
+    "TileOperation_TOR": "ExecuteTOR",
+    "TileOperation_TXOR": "ExecuteTXOR",
+    "TileOperation_TSHL": "ExecuteTSHL",
+    "TileOperation_TSHR": "ExecuteTSHR",
+    "TileOperation_TMIN": "ExecuteTMIN",
+    "TileOperation_TMAX": "ExecuteTMAX",
+    "TileOperation_TDIV": "ExecuteTDIV",
+    "TileOperation_TREM": "ExecuteTREM",
+    "TileOperation_TADDS": "ExecuteTADDS",
+    "TileOperation_TSUBS": "ExecuteTSUBS",
+    "TileOperation_TMULS": "ExecuteTMULS",
+    "TileOperation_TDIVS": "ExecuteTDIVS",
+    "TileOperation_TREMS": "ExecuteTREMS",
+    "TileOperation_TMINS": "ExecuteTMINS",
+    "TileOperation_TMAXS": "ExecuteTMAXS",
+    "TileOperation_TANDS": "ExecuteTANDS",
+    "TileOperation_TORS": "ExecuteTORS",
+    "TileOperation_TXORS": "ExecuteTXORS",
+    "TileOperation_TSHLS": "ExecuteTSHLS",
+    "TileOperation_TSHRS": "ExecuteTSHRS",
+    "TileOperation_TABS": "ExecuteTABS",
+    "TileOperation_TNEG": "ExecuteTNEG",
+    "TileOperation_TNOT": "ExecuteTNOT",
+    "TileOperation_TRELU": "ExecuteTRELU",
+    "TileOperation_TEXP": "ExecuteTEXP",
+    "TileOperation_TLOG": "ExecuteTLOG",
+    "TileOperation_TSQRT": "ExecuteTSQRT",
+    "TileOperation_TRSQRT": "ExecuteTRSQRT",
+    "TileOperation_TRECIP": "ExecuteTRECIP",
+    "TileOperation_TROWARGMAX": "ExecuteTROWARGMAX",
+    "TileOperation_TROWARGMIN": "ExecuteTROWARGMIN",
+    "TileOperation_TROWMAX": "ExecuteTROWMAX",
+    "TileOperation_TROWMIN": "ExecuteTROWMIN",
+    "TileOperation_TROWPROD": "ExecuteTROWPROD",
+    "TileOperation_TROWSUM": "ExecuteTROWSUM",
+    "TileOperation_TCOLARGMAX": "ExecuteTCOLARGMAX",
+    "TileOperation_TCOLARGMIN": "ExecuteTCOLARGMIN",
+    "TileOperation_TCOLMAX": "ExecuteTCOLMAX",
+    "TileOperation_TCOLMIN": "ExecuteTCOLMIN",
+    "TileOperation_TCOLPROD": "ExecuteTCOLPROD",
+    "TileOperation_TCOLSUM": "ExecuteTCOLSUM",
+    "TileOperation_TROWEXPAND": "ExecuteTROWEXPAND",
+    "TileOperation_TROWEXPANDADD": "ExecuteTROWEXPANDADD",
+    "TileOperation_TROWEXPANDDIV": "ExecuteTROWEXPANDDIV",
+    "TileOperation_TROWEXPANDEXPDIF": "ExecuteTROWEXPANDEXPDIF",
+    "TileOperation_TROWEXPANDMAX": "ExecuteTROWEXPANDMAX",
+    "TileOperation_TROWEXPANDMIN": "ExecuteTROWEXPANDMIN",
+    "TileOperation_TROWEXPANDMUL": "ExecuteTROWEXPANDMUL",
+    "TileOperation_TROWEXPANDSUB": "ExecuteTROWEXPANDSUB",
+    "TileOperation_TCOLEXPAND": "ExecuteTCOLEXPAND",
+    "TileOperation_TCOLEXPANDADD": "ExecuteTCOLEXPANDADD",
+    "TileOperation_TCOLEXPANDDIV": "ExecuteTCOLEXPANDDIV",
+    "TileOperation_TCOLEXPANDEXPDIF": "ExecuteTCOLEXPANDEXPDIF",
+    "TileOperation_TCOLEXPANDMAX": "ExecuteTCOLEXPANDMAX",
+    "TileOperation_TCOLEXPANDMIN": "ExecuteTCOLEXPANDMIN",
+    "TileOperation_TCOLEXPANDMUL": "ExecuteTCOLEXPANDMUL",
+    "TileOperation_TCOLEXPANDSUB": "ExecuteTCOLEXPANDSUB",
+}
 TILE_DESTINATION_VALUE_HANDLERS = {
     "ExecuteTileBinary": (
         "TileOperandsLegal_ExecuteTileBinaryToValue",
@@ -5539,6 +5603,15 @@ def tile_argument_expression(argument: dict) -> str:
             return "CurrentBundlePadValue()"
         raise ValueError(f"unknown tile runtime binding: {runtime}")
     raise ValueError(f"invalid tile binding argument: {argument!r}")
+
+
+def tile_owner_arguments(row: dict) -> list[dict]:
+    arguments = [argument for argument in row["arguments"] if "constant" not in argument]
+    if row["arguments"][0].get("constant") == "TileExpand_COPY":
+        # The generic expansion binding names the same source in two roles.
+        assert arguments[1] == arguments[2]
+        return arguments[:2]
+    return arguments
 
 
 def agu_metadata(row: dict) -> dict:
@@ -13217,7 +13290,14 @@ def _emit_monolithic() -> None:
             print("            end;")
             print("            return (TileExecution_Executed, value);")
         else:
-            print(f"            {row['semantic_handler']}({arguments});")
+            owner = TILE_OWNER_EXECUTION.get(operation_name)
+            if owner is None:
+                print(f"            {row['semantic_handler']}({arguments});")
+            else:
+                owner_arguments = ", ".join(
+                    tile_argument_expression(argument) for argument in tile_owner_arguments(row)
+                )
+                print(f"            {owner}({owner_arguments});")
             print("            if _LastFault != Fault_None then")
             print("                return (TileExecution_Rejected, Zeros{PTO_XLEN});")
             print("            end;")
@@ -13281,6 +13361,13 @@ def _emit_monolithic() -> None:
         print("                SetFault(Fault_TileLegality, ReadPC());")
         print("                return (TileExecution_Rejected, destination_target.value);")
         print("            end;")
+        owner = TILE_OWNER_EXECUTION.get(operation_name)
+        if owner is not None:
+            value_handler = owner + "ToValue"
+            arguments = ", ".join(
+                tile_argument_expression(argument).replace("operands.destination0", "destination_target")
+                for argument in tile_owner_arguments(row)
+            )
         print(f"            let result = {value_handler}({arguments});")
         print("            if _LastFault != Fault_None then")
         print("                return (TileExecution_Rejected, result);")

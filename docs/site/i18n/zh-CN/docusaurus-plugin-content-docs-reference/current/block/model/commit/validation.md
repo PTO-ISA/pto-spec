@@ -72,7 +72,7 @@ This page is a generated reference view of the normative ASL unit.
 
 <!-- GENERATED-ASL-BEGIN: unit source=asl/block/model/commit/validation.asl -->
 ```asl
-// PTO-UNIT: {"id":"PTO-BLOCK-MODEL-COMMIT-VALIDATION","surface":"block","classification":["model","commit","validation"],"depends_on":["PTO-BLOCK-MODEL-DISPATCH-DECODE","PTO-BLOCK-MODEL-DISPATCH-GM-OBLIGATION","PTO-BLOCK-MODEL-DISPATCH-TILE-EXECUTION","PTO-BLOCK-MODEL-STATE-CONTROL-STATE"]}
+// PTO-UNIT: {"id":"PTO-BLOCK-MODEL-COMMIT-VALIDATION","surface":"block","classification":["model","commit","validation"],"depends_on":["PTO-BLOCK-MODEL-DISPATCH-DECODE","PTO-BLOCK-MODEL-DISPATCH-GM-OBLIGATION","PTO-BLOCK-MODEL-DISPATCH-TILE-EXECUTION","PTO-BLOCK-MODEL-STATE-CONTROL-STATE","PTO-BLOCK-MODEL-LIFECYCLE-BEGIN","PTO-BLOCK-MODEL-STATE-DESCRIPTOR-STATE"]}
 func CompleteBundleAtWithAcceptedApplicabilityRules(
     rules: NumericApplicabilityRuleSet, continuation: Word) => boolean
 begin
@@ -122,6 +122,76 @@ func CompleteBundleAt(continuation: Word) => boolean
 begin
     return CompleteBundleAtWithAcceptedApplicabilityRules(
         NumericApplicabilityRules_None, continuation);
+end;
+
+readonly func RetiringBundleBPCNAvailable() => boolean
+begin
+    return _BundleActive &&
+           (_BARG.block_type == BundleKind_Standard ||
+            _BARG.block_type == BundleKind_Floating);
+end;
+
+func OpenBundleAfterPredecessor(
+    rules: NumericApplicabilityRuleSet,
+    instruction: bits(64), descriptor: BundleOperationDescriptor,
+    kind: BundleKind, transfer: BundleTransfer, instruction_pc: Word,
+    target: Word, fallthrough: Word, return_target: Word)
+    => CommandExecutionStatus
+begin
+    if target[0] == '1' then
+        SetFault(Fault_InstructionPC, target);
+        return CommandExecution_Rejected;
+    end;
+    // A following BSTART first commits the active predecessor.  The fetched
+    // BSTART is installed only when that commit selects this instruction PC;
+    // otherwise it belongs to an unselected path and must not replace the
+    // predecessor-selected continuation.
+    if _BundleActive then
+        if !CompleteBundleAtWithAcceptedApplicabilityRules(
+            rules, instruction_pc) then
+            if _LastFault != Fault_None then
+                return CommandExecution_Rejected;
+            elsif CurrentAtomicTStoreDrainPending() then
+                return CommandExecution_Blocked;
+            end;
+            // An incomplete non-Atomic predecessor remains live. Preserve the
+            // legacy command result and leave the fetched BSTART uninstalled.
+            return CommandExecution_Executed;
+        end;
+        if ReadTPC() != instruction_pc then
+            return CommandExecution_Executed;
+        end;
+    end;
+    ClearBundleHeaderState();
+    BeginBundleAt(instruction_pc, kind, transfer, target, fallthrough,
+        return_target, transfer != BundleTransfer_Conditional);
+    if _LastFault == Fault_None then
+        InstallBundleOperationDescriptor(descriptor);
+        _BundleStartEncodedInstruction = instruction;
+        return CommandExecution_Executed;
+    end;
+    return CommandExecution_Rejected;
+end;
+
+func StartBundleWithTransfer(
+    rules: NumericApplicabilityRuleSet,
+    instruction: bits(64), descriptor: BundleOperationDescriptor,
+    kind: BundleKind, transfer: BundleTransfer, instruction_pc: Word,
+    direct_target: Word, fallthrough: Word, return_target: Word)
+    => CommandExecutionStatus
+begin
+    let reads_retiring_bpcn = transfer == BundleTransfer_Indirect ||
+        transfer == BundleTransfer_IndirectCall;
+    if reads_retiring_bpcn && !RetiringBundleBPCNAvailable() then
+        SetFault(Fault_BundleControl, instruction_pc);
+        return CommandExecution_Rejected;
+    end;
+    let target = if transfer == BundleTransfer_Return then _ReturnAddress
+        else if reads_retiring_bpcn then _BARG.bpcn
+        else if transfer == BundleTransfer_Fallthrough then fallthrough
+        else direct_target;
+    return OpenBundleAfterPredecessor(rules, instruction, descriptor,
+        kind, transfer, instruction_pc, target, fallthrough, return_target);
 end;
 
 // A TRACE hint selects the active direct block boundary. The Linx runtime

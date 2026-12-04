@@ -100,11 +100,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/TLB.IAV.asl -->
 ```asl
-readonly func TLBIAVOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_TLB_IAV;
-end;
+    let n = UInt(SrcL);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -118,35 +114,18 @@ TLB.IAV executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/TLB.IAV.asl -->
 ```asl
-readonly func TLBIAVHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteMaintenance;
-end;
+    let operand = Reg5(n);
+    if CurrentACR() != 0 then
+        SetFault(Fault_IllegalInstruction, ReadPC());
+        return;
+    end;
+    if operand != SignExtend{PTO_XLEN}(operand[47:0]) then
+        SetFault(Fault_DataPage, operand);
+        return;
+    end;
 
-pure func TLBIAVRequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func TLBIAVMaintenanceOperation()
-    => MaintenanceOperation
-begin
-    return Maintenance_TLB_IAV;
-end;
-
-pure func TLBIAVMaintenanceUsesOperand()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func TLBIAVMaintenanceRequiresRootRing()
-    => boolean
-begin
-    return TRUE;
-end;
+    _TLBEpoch = _TLBEpoch + 1;
+    RecordMaintenance(Maintenance_TLB_IAV, operand);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

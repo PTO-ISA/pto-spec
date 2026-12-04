@@ -96,70 +96,6 @@ Suppose GPR 3 holds 10 and T#1 holds 5.
 <!-- GENERATED-ASL-BEGIN: unit source=asl/scalar/model/dispatch/alu.asl -->
 ```asl
 // PTO-UNIT: {"id":"PTO-SCALAR-MODEL-DISPATCH-ALU","surface":"scalar","classification":["model","dispatch","alu"],"depends_on":["PTO-SCALAR-MODEL-DISPATCH-DECODE","PTO-SCALAR-MODEL-ALU-SEMANTICS","PTO-SCALAR-ADD","PTO-SCALAR-ADDI","PTO-SCALAR-ADDIW","PTO-SCALAR-ADDW","PTO-SCALAR-AND","PTO-SCALAR-ANDI","PTO-SCALAR-ANDIW","PTO-SCALAR-ANDW","PTO-SCALAR-BCNT","PTO-SCALAR-BIC","PTO-SCALAR-BIS","PTO-SCALAR-BXS","PTO-SCALAR-BXU","PTO-SCALAR-C-ADD","PTO-SCALAR-C-ADDI","PTO-SCALAR-C-AND","PTO-SCALAR-C-MOVI","PTO-SCALAR-C-MOVR","PTO-SCALAR-C-OR","PTO-SCALAR-C-SETC-TGT","PTO-SCALAR-C-SETRET","PTO-SCALAR-C-SEXT-B","PTO-SCALAR-C-SEXT-H","PTO-SCALAR-C-SEXT-W","PTO-SCALAR-C-SLLI","PTO-SCALAR-C-SRLI","PTO-SCALAR-C-SUB","PTO-SCALAR-C-ZEXT-B","PTO-SCALAR-C-ZEXT-H","PTO-SCALAR-C-ZEXT-W","PTO-SCALAR-CLZ","PTO-SCALAR-CSEL","PTO-SCALAR-CTZ","PTO-SCALAR-DIV","PTO-SCALAR-DIVU","PTO-SCALAR-DIVUW","PTO-SCALAR-DIVW","PTO-SCALAR-HL-ADDI","PTO-SCALAR-HL-ADDIW","PTO-SCALAR-HL-ANDI","PTO-SCALAR-HL-ANDIW","PTO-SCALAR-HL-BFI","PTO-SCALAR-HL-CCAT","PTO-SCALAR-HL-CCATW","PTO-SCALAR-HL-DIV","PTO-SCALAR-HL-DIVU","PTO-SCALAR-HL-DIVUW","PTO-SCALAR-HL-DIVW","PTO-SCALAR-HL-LIS","PTO-SCALAR-HL-LIU","PTO-SCALAR-HL-LUI","PTO-SCALAR-HL-MADD","PTO-SCALAR-HL-MADDW","PTO-SCALAR-HL-MIADD","PTO-SCALAR-HL-MISUB","PTO-SCALAR-HL-MUL","PTO-SCALAR-HL-MULU","PTO-SCALAR-HL-ORI","PTO-SCALAR-HL-ORIW","PTO-SCALAR-HL-REM","PTO-SCALAR-HL-REMU","PTO-SCALAR-HL-REMUW","PTO-SCALAR-HL-REMW","PTO-SCALAR-HL-SUBI","PTO-SCALAR-HL-SUBIW","PTO-SCALAR-HL-XORI","PTO-SCALAR-HL-XORIW","PTO-SCALAR-LUI","PTO-SCALAR-MADD","PTO-SCALAR-MADDW","PTO-SCALAR-MAX","PTO-SCALAR-MAXU","PTO-SCALAR-MIN","PTO-SCALAR-MINU","PTO-SCALAR-MUL","PTO-SCALAR-MULU","PTO-SCALAR-MULUW","PTO-SCALAR-MULW","PTO-SCALAR-OR","PTO-SCALAR-ORI","PTO-SCALAR-ORIW","PTO-SCALAR-ORW","PTO-SCALAR-REM","PTO-SCALAR-REMU","PTO-SCALAR-REMUW","PTO-SCALAR-REMW","PTO-SCALAR-REV","PTO-SCALAR-SLL","PTO-SCALAR-SLLI","PTO-SCALAR-SLLIW","PTO-SCALAR-SLLW","PTO-SCALAR-SRA","PTO-SCALAR-SRAI","PTO-SCALAR-SRAIW","PTO-SCALAR-SRAW","PTO-SCALAR-SRL","PTO-SCALAR-SRLI","PTO-SCALAR-SRLIW","PTO-SCALAR-SRLW","PTO-SCALAR-SUB","PTO-SCALAR-SUBI","PTO-SCALAR-SUBIW","PTO-SCALAR-SUBW","PTO-SCALAR-XOR","PTO-SCALAR-XORI","PTO-SCALAR-XORIW","PTO-SCALAR-XORW"]}
-func ExecuteDecodedBinary(instruction: bits(48),
-                          form: integer {0..PTO_SCALAR_FORM_COUNT-1},
-                          operation: ScalarBinaryOperation,
-                          logical_family: boolean, word_operation: boolean)
-begin
-    let destination = DecodeReg5(instruction, form, ScalarField_RegDst);
-    let left = ReadDecodedReg5(instruction, form, ScalarField_SrcL);
-    let unmodified_right = ReadDecodedReg5(instruction, form, ScalarField_SrcR);
-    let modifier = ScalarDecodedBinaryRightModifier(instruction, form);
-    let shift_amount = ScalarDecodedUInt6(instruction, form, ScalarField_shamt);
-    let right = ShiftModifiedScalar(unmodified_right, modifier, shift_amount, logical_family);
-    let result = if word_operation then ScalarBinaryW(operation, left, right)
-                 else ScalarBinary(operation, left, right);
-    WriteReg5(destination, result);
-end;
-
-func ExecuteDecodedImmediateBinary(instruction: bits(48),
-                                   form: integer {0..PTO_SCALAR_FORM_COUNT-1},
-                                   operation: ScalarBinaryOperation,
-                                   immediate_field: ScalarOperandField,
-                                   word_operation: boolean)
-begin
-    let destination = DecodeReg5(instruction, form, ScalarField_RegDst);
-    let left = ReadDecodedReg5(instruction, form, ScalarField_SrcL);
-    let right = ScalarDecodedWord(instruction, form, immediate_field);
-    let result = if word_operation then ScalarBinaryW(operation, left, right)
-                 else ScalarBinary(operation, left, right);
-    WriteReg5(destination, result);
-end;
-
-func ExecuteDecodedSimpleBinary(instruction: bits(48),
-                                form: integer {0..PTO_SCALAR_FORM_COUNT-1},
-                                operation: ScalarBinaryOperation,
-                                word_operation: boolean)
-begin
-    let destination = DecodeReg5(instruction, form, ScalarField_RegDst);
-    let left = ReadDecodedReg5(instruction, form, ScalarField_SrcL);
-    let right = ReadDecodedReg5(instruction, form, ScalarField_SrcR);
-    let result = if word_operation then ScalarBinaryW(operation, left, right)
-                 else ScalarBinary(operation, left, right);
-    WriteReg5(destination, result);
-end;
-
-func ExecuteDecodedShiftImmediate(instruction: bits(48),
-                                  form: integer {0..PTO_SCALAR_FORM_COUNT-1},
-                                  operation: ScalarBinaryOperation,
-                                  word_operation: boolean)
-begin
-    let destination = DecodeReg5(instruction, form, ScalarField_RegDst);
-    let left = ReadDecodedReg5(instruction, form, ScalarField_SrcL);
-    let amount = ScalarDecodedWord(instruction, form, ScalarField_shamt);
-    let result = if word_operation then ScalarBinaryW(operation, left, amount)
-                 else ScalarBinary(operation, left, amount);
-    WriteReg5(destination, result);
-end;
-
-func ExecuteDecodedCompressedBinary(instruction: bits(48),
-                                    form: integer {0..PTO_SCALAR_FORM_COUNT-1},
-                                    operation: ScalarBinaryOperation)
-begin
-    let left = ReadDecodedReg5(instruction, form, ScalarField_SrcL);
-    let right = ReadDecodedReg5(instruction, form, ScalarField_SrcR);
-    WriteCompressedTResult(ScalarBinary(operation, left, right));
-end;
 
 func ExecuteDecodedALUForm(instruction: bits(48),
                            form: integer {0..PTO_SCALAR_FORM_COUNT-1})
@@ -167,391 +103,248 @@ begin
     let operation = ScalarOperationOfForm(form);
     case operation of
         when ScalarOperation_ADD =>
-            ExecuteDecodedBinary(instruction, form, ScalarBinary_ADD, FALSE, FALSE);
+            ExecuteADD(
+                DecodeScalarOperandRaw(instruction, form, ScalarField_RegDst)[4:0],
+                DecodeScalarOperandRaw(instruction, form, ScalarField_SrcL)[4:0],
+                DecodeScalarOperandRaw(instruction, form, ScalarField_SrcR)[4:0],
+                DecodeScalarOperandRaw(instruction, form, ScalarField_SrcRType)[1:0],
+                DecodeScalarOperandRaw(instruction, form, ScalarField_shamt)[4:0]);
         when ScalarOperation_ADDW =>
-            ExecuteDecodedBinary(instruction, form, ScalarBinary_ADD, FALSE, TRUE);
+            ExecuteADDW(
+                DecodeScalarOperandRaw(instruction, form, ScalarField_RegDst)[4:0],
+                DecodeScalarOperandRaw(instruction, form, ScalarField_SrcL)[4:0],
+                DecodeScalarOperandRaw(instruction, form, ScalarField_SrcR)[4:0],
+                DecodeScalarOperandRaw(instruction, form, ScalarField_SrcRType)[1:0],
+                DecodeScalarOperandRaw(instruction, form, ScalarField_shamt)[4:0]);
         when ScalarOperation_AND =>
-            ExecuteDecodedBinary(instruction, form, ScalarBinary_AND, TRUE, FALSE);
+            ExecuteAND(
+                DecodeScalarOperandRaw(instruction, form, ScalarField_RegDst)[4:0],
+                DecodeScalarOperandRaw(instruction, form, ScalarField_SrcL)[4:0],
+                DecodeScalarOperandRaw(instruction, form, ScalarField_SrcR)[4:0],
+                DecodeScalarOperandRaw(instruction, form, ScalarField_SrcRType)[1:0],
+                DecodeScalarOperandRaw(instruction, form, ScalarField_shamt)[4:0]);
         when ScalarOperation_ANDW =>
-            ExecuteDecodedBinary(instruction, form, ScalarBinary_AND, TRUE, TRUE);
+            ExecuteANDW(instruction, form);
         when ScalarOperation_OR =>
-            ExecuteDecodedBinary(instruction, form, ScalarBinary_OR, TRUE, FALSE);
+            ExecuteOR(instruction, form);
         when ScalarOperation_ORW =>
-            ExecuteDecodedBinary(instruction, form, ScalarBinary_OR, TRUE, TRUE);
+            ExecuteORW(instruction, form);
         when ScalarOperation_SUB =>
-            ExecuteDecodedBinary(instruction, form, ScalarBinary_SUB, FALSE, FALSE);
+            ExecuteSUB(instruction, form);
         when ScalarOperation_SUBW =>
-            ExecuteDecodedBinary(instruction, form, ScalarBinary_SUB, FALSE, TRUE);
+            ExecuteSUBW(instruction, form);
         when ScalarOperation_XOR =>
-            ExecuteDecodedBinary(instruction, form, ScalarBinary_XOR, TRUE, FALSE);
+            ExecuteXOR(instruction, form);
         when ScalarOperation_XORW =>
-            ExecuteDecodedBinary(instruction, form, ScalarBinary_XOR, TRUE, TRUE);
+            ExecuteXORW(instruction, form);
 
         when ScalarOperation_ADDI =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_ADD,
-                ScalarField_uimm12, FALSE);
+            ExecuteADDI(
+                DecodeScalarOperandRaw(instruction, form, ScalarField_RegDst)[4:0],
+                DecodeScalarOperandRaw(instruction, form, ScalarField_SrcL)[4:0],
+                DecodeScalarOperandRaw(instruction, form, ScalarField_uimm12)[11:0]);
         when ScalarOperation_ADDIW =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_ADD,
-                ScalarField_uimm12, TRUE);
+            ExecuteADDIW(instruction, form);
         when ScalarOperation_ANDI =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_AND,
-                ScalarField_simm12, FALSE);
+            ExecuteANDI(instruction, form);
         when ScalarOperation_ANDIW =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_AND,
-                ScalarField_simm12, TRUE);
+            ExecuteANDIW(instruction, form);
         when ScalarOperation_ORI =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_OR,
-                ScalarField_simm12, FALSE);
+            ExecuteORI(instruction, form);
         when ScalarOperation_ORIW =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_OR,
-                ScalarField_simm12, TRUE);
+            ExecuteORIW(instruction, form);
         when ScalarOperation_SUBI =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_SUB,
-                ScalarField_uimm12, FALSE);
+            ExecuteSUBI(instruction, form);
         when ScalarOperation_SUBIW =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_SUB,
-                ScalarField_uimm12, TRUE);
+            ExecuteSUBIW(instruction, form);
         when ScalarOperation_XORI =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_XOR,
-                ScalarField_simm12, FALSE);
+            ExecuteXORI(instruction, form);
         when ScalarOperation_XORIW =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_XOR,
-                ScalarField_simm12, TRUE);
+            ExecuteXORIW(instruction, form);
 
         when ScalarOperation_HL_ADDI =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_ADD,
-                ScalarField_uimm24, FALSE);
+            ExecuteHLADDI(
+                DecodeScalarOperandRaw(instruction, form, ScalarField_RegDst)[4:0],
+                DecodeScalarOperandRaw(instruction, form, ScalarField_SrcL)[4:0],
+                DecodeScalarOperandRaw(instruction, form, ScalarField_uimm24)[23:0]);
         when ScalarOperation_HL_ADDIW =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_ADD,
-                ScalarField_uimm24, TRUE);
+            ExecuteHLADDIW(instruction, form);
         when ScalarOperation_HL_ANDI =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_AND,
-                ScalarField_simm24, FALSE);
+            ExecuteHLANDI(instruction, form);
         when ScalarOperation_HL_ANDIW =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_AND,
-                ScalarField_simm24, TRUE);
+            ExecuteHLANDIW(instruction, form);
         when ScalarOperation_HL_ORI =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_OR,
-                ScalarField_simm24, FALSE);
+            ExecuteHLORI(instruction, form);
         when ScalarOperation_HL_ORIW =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_OR,
-                ScalarField_simm24, TRUE);
+            ExecuteHLORIW(instruction, form);
         when ScalarOperation_HL_SUBI =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_SUB,
-                ScalarField_uimm24, FALSE);
+            ExecuteHLSUBI(instruction, form);
         when ScalarOperation_HL_SUBIW =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_SUB,
-                ScalarField_uimm24, TRUE);
+            ExecuteHLSUBIW(instruction, form);
         when ScalarOperation_HL_XORI =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_XOR,
-                ScalarField_simm24, FALSE);
+            ExecuteHLXORI(instruction, form);
         when ScalarOperation_HL_XORIW =>
-            ExecuteDecodedImmediateBinary(instruction, form, ScalarBinary_XOR,
-                ScalarField_simm24, TRUE);
+            ExecuteHLXORIW(instruction, form);
 
         when ScalarOperation_C_ADD =>
-            ExecuteDecodedCompressedBinary(instruction, form, ScalarBinary_ADD);
+            ExecuteCADD(
+                DecodeScalarOperandRaw(instruction, form, ScalarField_SrcL)[4:0],
+                DecodeScalarOperandRaw(instruction, form, ScalarField_SrcR)[4:0]);
         when ScalarOperation_C_AND =>
-            ExecuteDecodedCompressedBinary(instruction, form, ScalarBinary_AND);
+            ExecuteCAND(instruction, form);
         when ScalarOperation_C_OR =>
-            ExecuteDecodedCompressedBinary(instruction, form, ScalarBinary_OR);
+            ExecuteCOR(instruction, form);
         when ScalarOperation_C_SUB =>
-            ExecuteDecodedCompressedBinary(instruction, form, ScalarBinary_SUB);
+            ExecuteCSUB(instruction, form);
         when ScalarOperation_C_ADDI =>
-            WriteCompressedTResult(ScalarBinary(ScalarBinary_ADD,
-                ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                ScalarDecodedWord(instruction, form, ScalarField_simm5)));
+            ExecuteCADDI(instruction, form);
         when ScalarOperation_C_SLLI =>
-            WriteCompressedTResult(ScalarBinary(ScalarBinary_SLL,
-                ReadReg5(24),
-                ScalarDecodedWord(instruction, form, ScalarField_uimm5)));
+            ExecuteCSLLI(instruction, form);
         when ScalarOperation_C_SRLI =>
-            WriteCompressedTResult(ScalarBinary(ScalarBinary_SRL,
-                ReadReg5(24),
-                ScalarDecodedWord(instruction, form, ScalarField_uimm5)));
+            ExecuteCSRLI(instruction, form);
 
         when ScalarOperation_SLL =>
-            ExecuteDecodedSimpleBinary(instruction, form, ScalarBinary_SLL, FALSE);
+            ExecuteSLL(instruction, form);
         when ScalarOperation_SLLW =>
-            ExecuteDecodedSimpleBinary(instruction, form, ScalarBinary_SLL, TRUE);
+            ExecuteSLLW(instruction, form);
         when ScalarOperation_SRL =>
-            ExecuteDecodedSimpleBinary(instruction, form, ScalarBinary_SRL, FALSE);
+            ExecuteSRL(instruction, form);
         when ScalarOperation_SRLW =>
-            ExecuteDecodedSimpleBinary(instruction, form, ScalarBinary_SRL, TRUE);
+            ExecuteSRLW(instruction, form);
         when ScalarOperation_SRA =>
-            ExecuteDecodedSimpleBinary(instruction, form, ScalarBinary_SRA, FALSE);
+            ExecuteSRA(instruction, form);
         when ScalarOperation_SRAW =>
-            ExecuteDecodedSimpleBinary(instruction, form, ScalarBinary_SRA, TRUE);
+            ExecuteSRAW(instruction, form);
         when ScalarOperation_SLLI =>
-            ExecuteDecodedShiftImmediate(instruction, form, ScalarBinary_SLL, FALSE);
+            ExecuteSLLI(instruction, form);
         when ScalarOperation_SLLIW =>
-            ExecuteDecodedShiftImmediate(instruction, form, ScalarBinary_SLL, TRUE);
+            ExecuteSLLIW(instruction, form);
         when ScalarOperation_SRLI =>
-            ExecuteDecodedShiftImmediate(instruction, form, ScalarBinary_SRL, FALSE);
+            ExecuteSRLI(instruction, form);
         when ScalarOperation_SRLIW =>
-            ExecuteDecodedShiftImmediate(instruction, form, ScalarBinary_SRL, TRUE);
+            ExecuteSRLIW(instruction, form);
         when ScalarOperation_SRAI =>
-            ExecuteDecodedShiftImmediate(instruction, form, ScalarBinary_SRA, FALSE);
+            ExecuteSRAI(instruction, form);
         when ScalarOperation_SRAIW =>
-            ExecuteDecodedShiftImmediate(instruction, form, ScalarBinary_SRA, TRUE);
+            ExecuteSRAIW(instruction, form);
 
         when ScalarOperation_MAX =>
-            ExecuteDecodedSimpleBinary(instruction, form, ScalarBinary_MAX, FALSE);
+            ExecuteMAX(instruction, form);
         when ScalarOperation_MAXU =>
-            ExecuteDecodedSimpleBinary(instruction, form, ScalarBinary_MAXU, FALSE);
+            ExecuteMAXU(instruction, form);
         when ScalarOperation_MIN =>
-            ExecuteDecodedSimpleBinary(instruction, form, ScalarBinary_MIN, FALSE);
+            ExecuteMIN(instruction, form);
         when ScalarOperation_MINU =>
-            ExecuteDecodedSimpleBinary(instruction, form, ScalarBinary_MINU, FALSE);
+            ExecuteMINU(instruction, form);
 
         when ScalarOperation_DIV =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ScalarDivideSigned(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcR)));
+            ExecuteDIV(instruction, form);
         when ScalarOperation_DIVU =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ScalarDivideUnsigned(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcR)));
+            ExecuteDIVU(instruction, form);
         when ScalarOperation_DIVW =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ScalarDivideSignedW(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcR)));
+            ExecuteDIVW(instruction, form);
         when ScalarOperation_DIVUW =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ScalarDivideUnsignedW(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcR)));
+            ExecuteDIVUW(instruction, form);
         when ScalarOperation_REM =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ScalarRemainderSigned(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcR)));
+            ExecuteREM(instruction, form);
         when ScalarOperation_REMU =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ScalarRemainderUnsigned(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcR)));
+            ExecuteREMU(instruction, form);
         when ScalarOperation_REMW =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ScalarRemainderSignedW(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcR)));
+            ExecuteREMW(instruction, form);
         when ScalarOperation_REMUW =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ScalarRemainderUnsignedW(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcR)));
-
-        when ScalarOperation_MUL, ScalarOperation_MULU =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                MultiplyWord(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcR)));
-        when ScalarOperation_MULW, ScalarOperation_MULUW =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ScalarMultiplyW(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcR)));
+            ExecuteREMUW(instruction, form);
+        when ScalarOperation_MUL =>
+            ExecuteMUL(instruction, form);
+        when ScalarOperation_MULU =>
+            ExecuteMULU(instruction, form);
+        when ScalarOperation_MULW =>
+            ExecuteMULW(instruction, form);
+        when ScalarOperation_MULUW =>
+            ExecuteMULUW(instruction, form);
         when ScalarOperation_MADD =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ScalarMultiplyAdd(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcD),
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcR)));
+            ExecuteMADD(instruction, form);
         when ScalarOperation_MADDW =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ScalarMultiplyAddW(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcD),
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcR)));
-
+            ExecuteMADDW(instruction, form);
         when ScalarOperation_HL_MUL =>
-            ExecuteScalarMultiplyPair(
-                DecodeReg5(instruction, form, ScalarField_RegDst0),
-                DecodeReg5(instruction, form, ScalarField_RegDst1),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcR), TRUE);
+            ExecuteHLMUL(instruction, form);
         when ScalarOperation_HL_MULU =>
-            ExecuteScalarMultiplyPair(
-                DecodeReg5(instruction, form, ScalarField_RegDst0),
-                DecodeReg5(instruction, form, ScalarField_RegDst1),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcR), FALSE);
-        when ScalarOperation_HL_MADD, ScalarOperation_HL_MADDW =>
-            ExecuteScalarMultiplyAddPair(
-                DecodeReg5(instruction, form, ScalarField_RegDst0),
-                DecodeReg5(instruction, form, ScalarField_RegDst1),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcD),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcR),
-                operation == ScalarOperation_HL_MADDW);
-
-        when ScalarOperation_HL_DIV, ScalarOperation_HL_DIVU =>
-            ExecuteScalarDividePair(
-                DecodeReg5(instruction, form, ScalarField_RegDst0),
-                DecodeReg5(instruction, form, ScalarField_RegDst1),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcR),
-                operation == ScalarOperation_HL_DIV);
-        when ScalarOperation_HL_REM, ScalarOperation_HL_REMU =>
-            ExecuteScalarRemainderPair(
-                DecodeReg5(instruction, form, ScalarField_RegDst0),
-                DecodeReg5(instruction, form, ScalarField_RegDst1),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcR),
-                operation == ScalarOperation_HL_REM);
-        when ScalarOperation_HL_DIVW, ScalarOperation_HL_DIVUW =>
-            ExecuteScalarDividePairW(
-                DecodeReg5(instruction, form, ScalarField_RegDst0),
-                DecodeReg5(instruction, form, ScalarField_RegDst1),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcR),
-                operation == ScalarOperation_HL_DIVW);
-        when ScalarOperation_HL_REMW, ScalarOperation_HL_REMUW =>
-            ExecuteScalarRemainderPairW(
-                DecodeReg5(instruction, form, ScalarField_RegDst0),
-                DecodeReg5(instruction, form, ScalarField_RegDst1),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcR),
-                operation == ScalarOperation_HL_REMW);
-
+            ExecuteHLMULU(instruction, form);
+        when ScalarOperation_HL_MADD =>
+            ExecuteHLMADD(instruction, form);
+        when ScalarOperation_HL_MADDW =>
+            ExecuteHLMADDW(instruction, form);
+        when ScalarOperation_HL_DIV =>
+            ExecuteHLDIV(instruction, form);
+        when ScalarOperation_HL_DIVU =>
+            ExecuteHLDIVU(instruction, form);
+        when ScalarOperation_HL_REM =>
+            ExecuteHLREM(instruction, form);
+        when ScalarOperation_HL_REMU =>
+            ExecuteHLREMU(instruction, form);
+        when ScalarOperation_HL_DIVW =>
+            ExecuteHLDIVW(instruction, form);
+        when ScalarOperation_HL_DIVUW =>
+            ExecuteHLDIVUW(instruction, form);
+        when ScalarOperation_HL_REMW =>
+            ExecuteHLREMW(instruction, form);
+        when ScalarOperation_HL_REMUW =>
+            ExecuteHLREMUW(instruction, form);
         when ScalarOperation_HL_CCAT =>
-            ExecuteConcatenatePair(
-                DecodeReg5(instruction, form, ScalarField_RegDst0),
-                DecodeReg5(instruction, form, ScalarField_RegDst1),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcR),
-                ScalarDecodedUInt7(instruction, form, ScalarField_shamt));
+            ExecuteHLCCAT(instruction, form);
         when ScalarOperation_HL_CCATW =>
-            ExecuteConcatenatePairW(
-                DecodeReg5(instruction, form, ScalarField_RegDst0),
-                DecodeReg5(instruction, form, ScalarField_RegDst1),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                ReadDecodedReg5(instruction, form, ScalarField_SrcR),
-                ScalarDecodedUInt7(instruction, form, ScalarField_shamt));
-
-        when ScalarOperation_HL_MIADD, ScalarOperation_HL_MISUB =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ScalarMultiplyImmediateAdd(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcR),
-                    ScalarDecodedBits19(instruction, form, ScalarField_uimm19),
-                    operation == ScalarOperation_HL_MISUB));
-
-        when ScalarOperation_BXS, ScalarOperation_BXU =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ExtractBitfield(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ScalarDecodedBitfieldWidth(instruction, form),
-                    ScalarDecodedUInt6(instruction, form, ScalarField_imms),
-                    operation == ScalarOperation_BXS));
-        when ScalarOperation_CLZ, ScalarOperation_CTZ, ScalarOperation_BCNT =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                CountBitfield(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ScalarDecodedBitfieldWidth(instruction, form),
-                    ScalarDecodedUInt6(instruction, form, ScalarField_imms),
-                    operation == ScalarOperation_CLZ,
-                    operation == ScalarOperation_BCNT));
-        when ScalarOperation_BIC, ScalarOperation_BIS =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ModifyBitfield(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ScalarDecodedBitfieldWidth(instruction, form),
-                    ScalarDecodedUInt6(instruction, form, ScalarField_imms),
-                    operation == ScalarOperation_BIS));
+            ExecuteHLCCATW(instruction, form);
+        when ScalarOperation_HL_MIADD =>
+            ExecuteHLMIADD(instruction, form);
+        when ScalarOperation_HL_MISUB =>
+            ExecuteHLMISUB(instruction, form);
+        when ScalarOperation_BXS =>
+            ExecuteBXS(instruction, form);
+        when ScalarOperation_BXU =>
+            ExecuteBXU(instruction, form);
+        when ScalarOperation_CLZ =>
+            ExecuteCLZ(instruction, form);
+        when ScalarOperation_CTZ =>
+            ExecuteCTZ(instruction, form);
+        when ScalarOperation_BCNT =>
+            ExecuteBCNT(instruction, form);
+        when ScalarOperation_BIC =>
+            ExecuteBIC(instruction, form);
+        when ScalarOperation_BIS =>
+            ExecuteBIS(instruction, form);
         when ScalarOperation_REV =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ReverseBitfieldBytes(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ScalarDecodedBitfieldWidth(instruction, form),
-                    ScalarDecodedUInt6(instruction, form, ScalarField_immr)));
+            ExecuteREV(instruction, form);
         when ScalarOperation_HL_BFI =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                InsertBitfield(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcR),
-                    ScalarDecodedUInt6(instruction, form, ScalarField_immr),
-                    ScalarDecodedUInt6(instruction, form, ScalarField_imms)));
-
+            ExecuteHLBFI(instruction, form);
         when ScalarOperation_CSEL =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                ScalarConditionalSelect(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcP),
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL),
-                    ApplySelectModifier(
-                        ReadDecodedReg5(instruction, form, ScalarField_SrcR),
-                        ScalarDecodedSelectRightModifier(instruction, form))));
-
+            ExecuteCSEL(instruction, form);
         when ScalarOperation_LUI =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                MaterializeLUI(ScalarDecodedBits20(instruction, form, ScalarField_imm20)));
+            ExecuteLUI(instruction, form);
         when ScalarOperation_HL_LUI =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                MaterializeLongUpper(ScalarDecodedBits32(instruction, form, ScalarField_imm)));
+            ExecuteHLLUI(instruction, form);
         when ScalarOperation_HL_LIS =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                MaterializeLongSigned(ScalarDecodedBits32(instruction, form, ScalarField_simm32)));
+            ExecuteHLLIS(instruction, form);
         when ScalarOperation_HL_LIU =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                MaterializeLongUnsigned(ScalarDecodedBits32(instruction, form, ScalarField_uimm32)));
+            ExecuteHLLIU(instruction, form);
         when ScalarOperation_C_MOVI =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                MoveScalarValue(
-                    ScalarDecodedWord(instruction, form, ScalarField_simm5)));
+            ExecuteCMOVI(instruction, form);
         when ScalarOperation_C_MOVR =>
-            WriteReg5(
-                DecodeReg5(instruction, form, ScalarField_RegDst),
-                MoveScalarValue(
-                    ReadDecodedReg5(instruction, form, ScalarField_SrcL)));
-
-        when ScalarOperation_C_SEXT_B, ScalarOperation_C_ZEXT_B =>
-            WriteCompressedTResult(ExtendScalarValue(
-                ReadDecodedReg5(instruction, form, ScalarField_SrcL), 8,
-                operation == ScalarOperation_C_SEXT_B));
-        when ScalarOperation_C_SEXT_H, ScalarOperation_C_ZEXT_H =>
-            WriteCompressedTResult(ExtendScalarValue(
-                ReadDecodedReg5(instruction, form, ScalarField_SrcL), 16,
-                operation == ScalarOperation_C_SEXT_H));
-        when ScalarOperation_C_SEXT_W, ScalarOperation_C_ZEXT_W =>
-            WriteCompressedTResult(ExtendScalarValue(
-                ReadDecodedReg5(instruction, form, ScalarField_SrcL), 32,
-                operation == ScalarOperation_C_SEXT_W));
+            ExecuteCMOVR(instruction, form);
+        when ScalarOperation_C_SEXT_B =>
+            ExecuteCSEXTB(instruction, form);
+        when ScalarOperation_C_ZEXT_B =>
+            ExecuteCZEXTB(instruction, form);
+        when ScalarOperation_C_SEXT_H =>
+            ExecuteCSEXTH(instruction, form);
+        when ScalarOperation_C_ZEXT_H =>
+            ExecuteCZEXTH(instruction, form);
+        when ScalarOperation_C_SEXT_W =>
+            ExecuteCSEXTW(instruction, form);
+        when ScalarOperation_C_ZEXT_W =>
+            ExecuteCZEXTW(instruction, form);
         when ScalarOperation_C_SETC_TGT =>
-            SetCompressedCommitTarget(ReadDecodedReg5(
-                instruction,
-                form,
-                ScalarField_SrcL));
+            ExecuteCSETCTGT(instruction, form);
         when ScalarOperation_C_SETRET =>
-            SetReturnAddress(ScalarDecodedWord(instruction, form, ScalarField_uimm5));
-
+            ExecuteCSETRET(instruction, form);
         otherwise => unreachable;
     end;
 end;

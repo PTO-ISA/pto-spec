@@ -48,9 +48,6 @@ begin
     assert _MemoryEvents[[0]].write_performed;
     assert _MemoryEvents[[0]].order == MemoryOrder_Release;
 
-    assert SDSMINAtomicOperation() == Atomic_SMIN;
-    assert SDSMINAtomicSizeBytes() == 8;
-    assert !SDSMINPublishesOldValue();
 end;
 
 func main() => integer

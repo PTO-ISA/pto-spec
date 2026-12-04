@@ -115,10 +115,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/bru/CMP.ANDI.asl -->
 ```asl
-readonly func CMPANDIOperation() => ScalarOperation
-begin
-    return ScalarOperation_CMP_ANDI;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let immediate = SignExtend{PTO_XLEN}(simm12);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -126,27 +125,12 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/bru/CMP.ANDI.asl -->
 ```asl
-readonly func CMPANDIHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteCompareLogical;
-end;
+    let left = Reg5(n);
+    let combined = left AND immediate;
+    let condition = combined != Zeros{PTO_XLEN};
 
-pure func CMPANDICombinesWithOR()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func CMPANDILogicalValue(
-    left: Word,
-    right: Word)
-    => Word
-begin
-    if CMPANDICombinesWithOR() then
-        return left OR right;
-    end;
-    return left AND right;
-end;
+    let result = if condition then Zeros{PTO_XLEN} + 1 else Zeros{PTO_XLEN};
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

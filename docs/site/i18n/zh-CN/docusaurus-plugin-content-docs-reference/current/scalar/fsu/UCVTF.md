@@ -121,11 +121,25 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/fsu/UCVTF.asl -->
 ```asl
-readonly func UCVTFOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_UCVTF;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    var src_type: TileDataType;
+    case SrcType of
+        when '00' => src_type = TileDataType_U64;
+        when '01' => src_type = TileDataType_U32;
+        when '10' => src_type = TileDataType_U16;
+        when '11' => src_type = TileDataType_U8;
+    end;
+    var dst_type: TileDataType;
+    case DstType of
+        when '00000' => dst_type = TileDataType_FP64;
+        when '00001' => dst_type = TileDataType_FP32;
+        when '00010' => dst_type = TileDataType_FP16;
+        when '00011' => dst_type = TileDataType_E4M3;
+    end;
+    // Shared Decode rejects DstType 4 through 31.
+    let width = TileElementBits(src_type);
+    let dst_width = TileElementBits(dst_type);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -133,48 +147,13 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/fsu/UCVTF.asl -->
 ```asl
-readonly func UCVTFHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ConvertFloatingEncoding;
-end;
+    let source = Reg5(n);
+    let (converted, flags) = ScalarIntegerToFPProfile(ScalarFPActiveRoundingMode(), ScalarUnsignedIntegerSourceTypeCode(SrcType),
+        DstType, ZeroExtend{PTO_XLEN}(source[width-1:0]));
 
-pure func UCVTFSourceTypeLegal(encoded: bits(2))
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func DecodeUCVTFSourceCarrier(encoded: bits(2))
-    => bits(5)
-begin
-    assert UCVTFSourceTypeLegal(encoded);
-    return ScalarUnsignedIntegerSourceTypeCode(encoded);
-end;
-
-pure func UCVTFDestinationTypeLegal(encoded: bits(5))
-    => boolean
-begin
-    return UInt(encoded) <= 3;
-end;
-
-pure func UCVTFSourceArity()
-    => integer {1..3}
-begin
-    return 1;
-end;
-
-pure func UCVTFUsesProfileFlags()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func UCVTFUsesActiveRounding()
-    => boolean
-begin
-    return TRUE;
-end;
+    let result = ZeroExtend{PTO_XLEN}(converted[dst_width-1:0]);
+    ScalarFPRecordFlags(flags);
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

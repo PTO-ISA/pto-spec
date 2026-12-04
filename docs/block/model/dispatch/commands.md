@@ -83,7 +83,7 @@ If the same `B.IOT` had `PEMode` `111`, mask `1111`, and appeared after `BSTOP` 
 
 <!-- GENERATED-ASL-BEGIN: unit source=asl/block/model/dispatch/commands.asl -->
 ```asl
-// PTO-UNIT: {"id":"PTO-BLOCK-MODEL-DISPATCH-COMMANDS","surface":"block","classification":["model","dispatch","commands"],"depends_on":["PTO-BLOCK-MODEL-DISPATCH-COMMAND-DATA-ATTRIBUTES","PTO-BLOCK-MODEL-DISPATCH-INDEXED-TLSU-RANGE-COMMAND-STREAM","PTO-BLOCK-MODEL-DISPATCH-SCALAR-SCHEMA","PTO-BLOCK-MODEL-DISPATCH-START","PTO-BLOCK-MODEL-OPERANDS-RANGE-MODIFIERS"]}
+// PTO-UNIT: {"id":"PTO-BLOCK-MODEL-DISPATCH-COMMANDS","surface":"block","classification":["model","dispatch","commands"],"depends_on":["PTO-BLOCK-MODEL-DISPATCH-COMMAND-DATA-ATTRIBUTES","PTO-BLOCK-MODEL-DISPATCH-INDEXED-TLSU-RANGE-COMMAND-STREAM","PTO-BLOCK-MODEL-DISPATCH-SCALAR-SCHEMA","PTO-BLOCK-MODEL-DISPATCH-START","PTO-BLOCK-MODEL-OPERANDS-RANGE-MODIFIERS","PTO-BLOCK-B-CATR","PTO-BLOCK-B-DATR","PTO-BLOCK-B-DIM","PTO-BLOCK-C-B-DIMI","PTO-BLOCK-B-FPATR","PTO-BLOCK-B-SUBVIEW","PTO-BLOCK-B-ASSEMBLE","PTO-BLOCK-B-IOR","PTO-BLOCK-B-IOT","PTO-BLOCK-B-IOS","PTO-BLOCK-BSTOP","PTO-BLOCK-C-BSTOP","PTO-BLOCK-L-BSTOP","PTO-BLOCK-B-HINT","PTO-BLOCK-MCOPY","PTO-BLOCK-MSET","PTO-BLOCK-FENTRY","PTO-BLOCK-FEXIT","PTO-BLOCK-FRET-RA","PTO-BLOCK-FRET-STK","PTO-BLOCK-HL-QMT","PTO-BLOCK-HL-QPOP","PTO-BLOCK-HL-QPUSH"]}
 readonly func BundleFixedPointAttributesCanBePlaced() => boolean
 begin
     if !_BundleActive ||
@@ -104,8 +104,6 @@ func ExecuteDecodedBundleCommand(
     length_bits: integer {16,32,48,64}) => CommandExecutionStatus
 begin
     let handler = CommandHandlerOfForm(form);
-    let hint_trace = handler == CommandHandler_SetBundleHint &&
-        CommandOperandPresent(form, CommandField_B_E);
     if !CommandHandlerSupported(handler) then
         SetFault(Fault_IllegalInstruction, ReadTPC());
         return CommandExecution_Rejected;
@@ -122,50 +120,6 @@ begin
         // A non-modifier closes the preceding non-retroactive range group.
         CloseBundleRangeGroup();
     end;
-    if handler == CommandHandler_ExecuteQueueMove then
-        let flags = CommandDecodedQueueMoveFlags(instruction, form);
-        if flags[1:0] == '11' then
-            SetFault(Fault_IllegalInstruction, ReadTPC());
-            return CommandExecution_Rejected;
-        end;
-        let source_left = CommandDecodedReg5(instruction, form,
-            CommandField_SrcL);
-        if !ScalarSourceSelectorLegal(source_left) then
-            SetFault(Fault_IllegalInstruction, ReadTPC());
-            return CommandExecution_Rejected;
-        end;
-        if flags[3] == '1' then
-            let source_right = CommandDecodedReg5(
-                instruction,
-                form,
-                CommandField_SrcR);
-            if !ScalarSourceSelectorLegal(source_right) then
-                SetFault(Fault_IllegalInstruction, ReadTPC());
-                return CommandExecution_Rejected;
-            end;
-        end;
-    elsif handler == CommandHandler_ExecuteQueuePush then
-        let source_left = CommandDecodedReg5(instruction, form,
-            CommandField_SrcL);
-        let source_right = CommandDecodedReg5(
-            instruction,
-            form,
-            CommandField_SrcR);
-        if !ScalarSourceSelectorLegal(source_left) ||
-           !ScalarSourceSelectorLegal(source_right) then
-            SetFault(Fault_IllegalInstruction, ReadTPC());
-            return CommandExecution_Rejected;
-        end;
-    elsif handler == CommandHandler_ExecuteQueuePop then
-        let source_left = CommandDecodedReg5(
-            instruction,
-            form,
-            CommandField_SrcL);
-        if !ScalarSourceSelectorLegal(source_left) then
-            SetFault(Fault_IllegalInstruction, ReadTPC());
-            return CommandExecution_Rejected;
-        end;
-    end;
     case handler of
         when CommandHandler_SetBundleControlAttributes =>
             if !_BundleActive || _BundleBodyActive ||
@@ -173,301 +127,60 @@ begin
                 SetFault(Fault_BundleControl, ReadTPC());
                 return CommandExecution_Rejected;
             end;
-            SetBundleControlAttributeState(
-                CommandDecodedBool(instruction, form, CommandField_trap),
-                CommandDecodedBool(instruction, form, CommandField_atom),
-                CommandDecodedBool(instruction, form, CommandField_aq),
-                CommandDecodedBool(instruction, form, CommandField_rl),
-                CommandDecodedBool(instruction, form, CommandField_far),
-                CommandDecodedBool(instruction, form, CommandField_DR));
+            ExecuteBCATR(instruction, form);
         when CommandHandler_SetBundleDataAttributes =>
             if !_BundleActive || _BundleBodyActive ||
                _BundleDataAttributesPresent then
                 SetFault(Fault_BundleControl, ReadTPC());
                 return CommandExecution_Rejected;
             end;
-            SetBundleDataAttributesFromCommand(instruction, form);
+            ExecuteBDATR(instruction, form);
         when CommandHandler_SetBundleFixedPointAttributes =>
             if !BundleFixedPointAttributesCanBePlaced() then
                 SetFault(Fault_BundleControl, ReadTPC());
                 return CommandExecution_Rejected;
             end;
-            SetBundleFixedPointAttributeState(
-                DecodeCommandOperandRaw(instruction, form,
-                    CommandField_PreQuantMode)[5:0],
-                DecodeCommandOperandRaw(instruction, form,
-                    CommandField_ReluMode)[2:0],
-                DecodeCommandOperandRaw(instruction, form,
-                    CommandField_GroupNCode)[3:0],
-                CommandDecodedBool(instruction, form, CommandField_RowMaxEn),
-                CommandDecodedBool(instruction, form, CommandField_GroupMaxEn),
-                CommandDecodedBool(instruction, form, CommandField_RowMaxInit),
-                CommandDecodedBool(instruction, form, CommandField_MaxAbsEn),
-                CommandDecodedBool(instruction, form, CommandField_TransA),
-                CommandDecodedBool(instruction, form, CommandField_TransB),
-                CommandDecodedBool(instruction, form, CommandField_CScaleEn));
+            ExecuteBFPATR(instruction, form);
         when CommandHandler_SetBundleDimension =>
             if !_BundleActive || _BundleBodyActive then
                 SetFault(Fault_BundleControl, ReadTPC());
                 return CommandExecution_Rejected;
-            elsif CommandOperandPresent(form, CommandField_RegSrc) then
-                let sum = ReadReg5(CommandDecodedReg5(instruction,
-                        form, CommandField_RegSrc)) +
-                    if CommandOperandPresent(form, CommandField_uimm17) then
-                        CommandDecodedWord(instruction, form, CommandField_uimm17)
-                    else Zeros{PTO_XLEN};
-                SetBundleDimension(CommandDecodedBundleDimension(instruction, form),
-                    ZeroExtend{PTO_XLEN}(sum[15:0]));
+            end;
+            if CommandOperandPresent(form, CommandField_RegSrc) then
+                ExecuteBDIM(instruction, form);
             else
-                SetBundleDimension(CommandDecodedBundleDimension(instruction, form),
-                    CommandDecodedWord(instruction, form, CommandField_imm8));
+                ExecuteCBDIMI(instruction, form);
             end;
         when CommandHandler_BindBundleSharedIO =>
-            let pe_mode = DecodeCommandOperandRaw(instruction, form,
-                CommandField_PEMode)[2:0];
-            let shared_size = if CommandOperandPresent(form, CommandField_SizeCode) then
-                CommandDecodedSmall(instruction, form, CommandField_SizeCode) as integer {0..12}
-            else 0;
-            if !TileSizeCodeIsLegal(shared_size) && shared_size != 0 then
-                SetFault(Fault_IllegalInstruction, ReadTPC());
-                return CommandExecution_Rejected;
-            end;
-            let shared_mask = PEMaskOfPEMode(pe_mode);
-            if shared_mask == Zeros{4} then
-                // Strict no-op before placement, duplicate, stream, schema,
-                // allocation, descriptor, and operation-specific checks.
-                if _BundleActive && !_BundleBodyActive then
-                    _BundleZeroParticipationSeen = TRUE;
-                    OpenBundleRangeSharedGroup(TRUE, shared_size == 0,
-                        shared_size != 0);
-                end;
+            if ExecuteBIOS(instruction, form) then
                 WriteTPC(ReadTPC() + (Zeros{PTO_XLEN} + (length_bits DIV 8)));
                 return CommandExecution_Executed;
-            end;
-            if !_BundleActive || _BundleBodyActive then
-                SetFault(Fault_BundleControl, ReadTPC());
-                return CommandExecution_Rejected;
-            end;
-            BindBundleSharedIOWithReuse(
-                DecodeCommandOperandRaw(instruction, form,
-                    CommandField_SharedTileID)[5:0] as SharedTileID,
-                shared_size, shared_mask,
-                BIOSSharedSourceReuse(CommandOperationOfForm(form)));
-            if _LastFault == Fault_None then
-                OpenBundleRangeSharedGroup(FALSE, shared_size == 0,
-                    shared_size != 0);
             end;
         when CommandHandler_BindBundleScalarIO =>
-            let selected_tgpr2t = BundleTGPR2TSelected();
-            let selected_multi_ior = BundleMultiIORSelected();
-            let binding_index = BundleMultiIORBindingIndex();
-            let execution_mask_present =
-                DecodeCommandOperandRaw(instruction, form,
-                    CommandField_ExecMaskPresent)[0] == '1';
-            if !_BundleActive || _BundleBodyActive ||
-               _BundleScalarBindings[[binding_index]].valid ||
-               (!selected_multi_ior && _BundleScalarBindings[[0]].valid) ||
-               !BundleMultiIORScalarCommandCanBePlaced(
-                   binding_index, instruction, form) then
-                SetFault(Fault_BundleControl, ReadTPC());
-                return CommandExecution_Rejected;
-            end;
-            SetBundleScalarBindingWithExecutionMask(binding_index,
-                CommandDecodedReg5(instruction, form, CommandField_RegDst),
-                CommandDecodedReg5(instruction, form, CommandField_RegSrc0),
-                CommandDecodedReg5(instruction, form, CommandField_RegSrc1),
-                CommandDecodedReg5(instruction, form, CommandField_RegSrc2),
-                if selected_tgpr2t && binding_index == 1 &&
-                   !execution_mask_present then 1 else 3,
-                execution_mask_present); BundleMarkIndexedTLSURangeMaskSecondPending(binding_index == 0 && !execution_mask_present);
+            ExecuteBIOR(instruction, form);
         when CommandHandler_BindBundleTileIO =>
-            let pe_mode = DecodeCommandOperandRaw(
-                instruction, form, CommandField_PEMode)[2:0];
-            let local_destination = CommandOperandPresent(form, CommandField_DstTile);
-            let encoded_tile_size = CommandDecodedSmall(
-                instruction, form, CommandField_SizeCode);
-            if !local_destination && encoded_tile_size != 0 then
-                SetFault(Fault_IllegalInstruction, ReadTPC());
-                return CommandExecution_Rejected;
-            end;
-            let tile_size = if local_destination then encoded_tile_size else 0;
-            if local_destination && !LocalTileSizeCodeIsLegal(tile_size) then
-                SetFault(Fault_IllegalInstruction, ReadTPC());
-                return CommandExecution_Rejected;
-            end;
-            let pe_mask = PEMaskOfPEMode(pe_mode);
-            if pe_mask == Zeros{4} then
-                // Strict no-op: zero participation suppresses placement, stream,
-                // schema, allocation, and descriptor checks.
-                if _BundleActive && !_BundleBodyActive then
-                    _BundleZeroParticipationSeen = TRUE;
-                    OpenBundleRangeTileGroup(TRUE,
-                        CommandOperandPresent(form, CommandField_SrcTile0),
-                        CommandOperandPresent(form, CommandField_SrcTile1),
-                        CommandOperandPresent(form, CommandField_DstTile));
-                end;
+            if ExecuteBIOT(instruction, form) then
                 WriteTPC(ReadTPC() + (Zeros{PTO_XLEN} + (length_bits DIV 8)));
                 return CommandExecution_Executed;
             end;
-            if BundleTGPR2TSelected() && !BundleTGPR2TScalarBindingsComplete() then
-                SetFault(Fault_BundleControl, ReadTPC());
-                return CommandExecution_Rejected;
-            end;
-            if !_BundleActive || _BundleBodyActive ||
-               BundleTileBindingSequenceClosed() then
-                SetFault(Fault_BundleControl, ReadTPC());
-                return CommandExecution_Rejected;
-            end;
-            if !BundleTileMaskCanAppend(pe_mask) ||
-                (local_destination && tile_size == 0) then
-                SetFault(Fault_TileLegality, ReadTPC());
-                return CommandExecution_Rejected;
-            end;
-            AddBundleTileBindingWithReuse(
-                local_destination,
-                if CommandOperandPresent(form, CommandField_DstTile) then
-                    CommandDecodedTile(instruction, form, CommandField_DstTile)
-                else 0,
-                tile_size,
-                pe_mask,
-                CommandOperandPresent(form, CommandField_SrcTile0),
-                CommandOperandPresent(form, CommandField_SrcTile1),
-                if CommandOperandPresent(form, CommandField_SrcTile0) then
-                    CommandDecodedTile(instruction, form, CommandField_SrcTile0)
-                else 0,
-                if CommandOperandPresent(form, CommandField_SrcTile1) then
-                    CommandDecodedTile(instruction, form, CommandField_SrcTile1)
-                else 0,
-                BIOTSource0Reuse(CommandOperationOfForm(form)), BIOTSource1Reuse(CommandOperationOfForm(form)),
-                CommandOperandPresent(form, CommandField_L) &&
-                    CommandDecodedBool(instruction, form, CommandField_L));
-            if _LastFault == Fault_None then
-                MarkBundleTileBindingSourcesRelative(BundleTileBindingLastIndex() as BundleTileBindingIndex);
-                OpenBundleRangeTileGroup(FALSE,
-                    CommandOperandPresent(form, CommandField_SrcTile0),
-                    CommandOperandPresent(form, CommandField_SrcTile1),
-                    CommandOperandPresent(form, CommandField_DstTile));
-            end;
         when CommandHandler_ApplyBundleSubview =>
-            let reg_src = CommandDecodedReg5(instruction, form,
-                CommandField_RegSrc);
-            let size_code = CommandDecodedSmall(instruction, form,
-                CommandField_SubviewSizeCode);
-            let source_select = CommandDecodedBool(instruction, form,
-                CommandField_SrcSelect);
-            let uimm11 = DecodeCommandOperandRaw(instruction, form,
-                CommandField_uimm11)[10:0];
-            // Decode legality precedes PEMode suppression and every GPR read;
-            // reserved selectors/codes leave carriers and range state unchanged.
-            if !ScalarSourceSelectorLegal(reg_src) ||
-               !BundleRangeSubviewRawLegal(size_code) then
-                SetFault(Fault_IllegalInstruction, ReadTPC());
-                return CommandExecution_Rejected;
-            end;
-            if !BundleRangeSubviewLegal(source_select, size_code) then
-                if !_BundleRangeGroup.zero_mode &&
-                   _BundleRangeGroup.kind == BundleRangeGroup_Local &&
-                   (size_code == 11 || size_code == 12) then
-                    SetFault(Fault_TileLegality, ReadTPC());
-                else
-                    SetFault(Fault_BundleControl, ReadTPC());
-                end;
-                return CommandExecution_Rejected;
-            end;
-            if !_BundleRangeGroup.zero_mode then
-                let offset = ReadReg5(reg_src) +
-                    ZeroExtend{PTO_XLEN}(uimm11);
-                RecordBundleRangeSubview(source_select, reg_src, uimm11,
-                    size_code as integer {1..12}, offset);
-            end;
+            ExecuteBSUBVIEW(instruction, form);
         when CommandHandler_ApplyBundleAssemble =>
-            let reg_src = CommandDecodedReg5(instruction, form,
-                CommandField_RegSrc);
-            let size_code = CommandDecodedSmall(instruction, form,
-                CommandField_WriterSizeCode);
-            let init = CommandDecodedBool(instruction, form,
-                CommandField_INIT);
-            let last = CommandDecodedBool(instruction, form,
-                CommandField_LAST);
-            let uimm11 = DecodeCommandOperandRaw(instruction, form,
-                CommandField_uimm11)[10:0];
-            if !ScalarSourceSelectorLegal(reg_src) || size_code > 12 then
-                SetFault(Fault_IllegalInstruction, ReadTPC());
-                return CommandExecution_Rejected;
-            end;
-            if !BundleRangeAssembleLegal(init, size_code) then
-                if !_BundleRangeGroup.zero_mode &&
-                   _BundleRangeGroup.kind == BundleRangeGroup_Local &&
-                   (size_code == 11 || size_code == 12) then
-                    SetFault(Fault_TileLegality, ReadTPC());
-                else
-                    SetFault(Fault_BundleControl, ReadTPC());
-                end;
-                return CommandExecution_Rejected;
-            end;
-            if !_BundleRangeGroup.zero_mode then
-                let offset = ReadReg5(reg_src) +
-                    ZeroExtend{PTO_XLEN}(uimm11);
-                RecordBundleRangeAssemble(init, last, reg_src, uimm11,
-                    size_code as integer {0..15}, offset);
-            end;
+            ExecuteBASSEMBLE(instruction, form);
         when CommandHandler_ExecuteBundleStart =>
             return ExecuteDecodedBundleStart(instruction, form, length_bits);
         when CommandHandler_ExecuteBundleStop =>
-            let completed = CompleteBundleAt(ReadTPC() +
-                (Zeros{PTO_XLEN} + (length_bits DIV 8)));
+            let completed = if length_bits == 16 then ExecuteCBSTOP()
+                else if length_bits == 32 then ExecuteBSTOP()
+                else if length_bits == 64 then ExecuteLBSTOP()
+                else CompleteBundleAt(ReadTPC() +
+                    (Zeros{PTO_XLEN} + (length_bits DIV 8)));
             if !completed then
                 if _LastFault != Fault_None then return CommandExecution_Rejected; end;
                 if CurrentAtomicTStoreDrainPending() then return CommandExecution_Blocked; end;
             end;
         when CommandHandler_SetBundleHint =>
-            if LinxTraceBoundaryHintApplies(hint_trace, instruction, form) then return ExecuteLinxTraceBoundaryHint(instruction, form); end;
-            if hint_trace then
-                let instruction_pc = ReadTPC();
-                if _BundleActive then
-                    if !CompleteBundleAt(instruction_pc) then
-                        if _LastFault != Fault_None then
-                            return CommandExecution_Rejected;
-                        end;
-                        if CurrentAtomicTStoreDrainPending() then
-                            return CommandExecution_Blocked;
-                        end;
-                        return CommandExecution_Rejected;
-                    end;
-                    if ReadTPC() != instruction_pc then
-                        return CommandExecution_Executed;
-                    end;
-                end;
-                ClearBundleHeaderState();
-                let sequential = instruction_pc +
-                    (Zeros{PTO_XLEN} + (length_bits DIV 8));
-                BeginBundle(BundleKind_Standard,
-                    BundleTransfer_Fallthrough, sequential, sequential,
-                    sequential, TRUE);
-                if _LastFault != Fault_None then
-                    return CommandExecution_Rejected;
-                end;
-            elsif !_BundleActive || _BundleBodyActive ||
-                  _BundleHint.present then
-                SetFault(Fault_BundleControl, ReadTPC());
-                return CommandExecution_Rejected;
-            end;
-            _LastBundleHintPayload = instruction;
-            _BundleHint.present = TRUE;
-            _BundleHint.trace = hint_trace;
-            _BundleHint.trace_end = hint_trace &&
-                CommandDecodedBool(instruction, form, CommandField_B_E);
-            _BundleHint.branch_valid = !hint_trace &&
-                CommandDecodedBool(instruction, form, CommandField_V);
-            _BundleHint.branch_likely = !hint_trace &&
-                CommandDecodedBool(instruction, form, CommandField_L_UL);
-            _BundleHint.temperature = if hint_trace then Zeros{2}
-                else DecodeCommandOperandRaw(instruction, form,
-                    CommandField_temp)[1:0];
-            _BundleHint.prefetch_size = if hint_trace then Zeros{12}
-                else DecodeCommandOperandRaw(instruction, form,
-                    CommandField_prefetch_size)[11:0];
-            BundleTransformHint();
+            return ExecuteBHINT(instruction, form, length_bits);
         when CommandHandler_SaveExecutionContext =>
             SaveExecutionContextState(
                 ReadReg5(CommandDecodedReg5(instruction, form,
@@ -485,87 +198,23 @@ begin
                 ReadReg5(CommandDecodedReg5(instruction, form,
                     CommandField_RegSrc2)));
         when CommandHandler_ExecuteFrameEntry =>
-            ExecuteFENTRY(
-                CommandDecodedReg5(instruction, form, CommandField_SrcBegin),
-                CommandDecodedReg5(instruction, form, CommandField_SrcEnd),
-                LSL(CommandDecodedWord(instruction, form, CommandField_uimm), 3));
+            ExecuteFENTRY(instruction, form);
         when CommandHandler_ExecuteFrameExit =>
-            ExecuteFEXIT(
-                CommandDecodedReg5(instruction, form, CommandField_DstBegin),
-                CommandDecodedReg5(instruction, form, CommandField_DstEnd),
-                LSL(CommandDecodedWord(instruction, form, CommandField_uimm), 3));
+            ExecuteFEXIT(instruction, form);
         when CommandHandler_ExecuteFrameReturnAddress =>
-            ExecuteFRETRA(
-                CommandDecodedReg5(instruction, form, CommandField_DstBegin),
-                CommandDecodedReg5(instruction, form, CommandField_DstEnd),
-                LSL(CommandDecodedWord(instruction, form, CommandField_uimm), 3));
+            ExecuteFRETRA(instruction, form);
         when CommandHandler_ExecuteFrameReturnStack =>
-            ExecuteFRETSTK(
-                CommandDecodedReg5(instruction, form, CommandField_DstBegin),
-                CommandDecodedReg5(instruction, form, CommandField_DstEnd),
-                LSL(CommandDecodedWord(instruction, form, CommandField_uimm), 3));
+            ExecuteFRETSTK(instruction, form);
         when CommandHandler_ExecuteQueueMove =>
-            let flags = CommandDecodedQueueMoveFlags(instruction, form);
-            let capacity_source = if flags[3] == '1' then
-                ReadReg5(CommandDecodedReg5(
-                    instruction,
-                    form,
-                    CommandField_SrcR))
-            else
-                Zeros{PTO_XLEN};
-            ExecuteHLQMT(
-                CommandDecodedReg5(instruction, form, CommandField_RegDst),
-                ReadReg5(CommandDecodedReg5(instruction, form,
-                    CommandField_SrcL)),
-                capacity_source,
-                flags);
+            ExecuteHLQMT(instruction, form);
         when CommandHandler_ExecuteQueuePop =>
-            ExecuteHLQPOP(
-                CommandDecodedReg5(instruction, form, CommandField_RegDst0),
-                CommandDecodedReg5(instruction, form, CommandField_RegDst1),
-                ReadReg5(CommandDecodedReg5(instruction, form,
-                    CommandField_SrcL)),
-                CommandDecodedQueuePopFlags(instruction, form));
+            ExecuteHLQPOP(instruction, form);
         when CommandHandler_ExecuteQueuePush =>
-            ExecuteHLQPUSH(
-                CommandDecodedReg5(instruction, form, CommandField_RegDst),
-                ReadReg5(CommandDecodedReg5(instruction, form,
-                    CommandField_SrcL)),
-                ReadReg5(CommandDecodedReg5(instruction, form,
-                    CommandField_SrcR)),
-                CommandDecodedQueuePushFlags(instruction, form));
+            ExecuteHLQPUSH(instruction, form);
         when CommandHandler_ExecuteMemoryCopy =>
-            if _MemoryCopyTemplate.active then
-                ExecuteMemoryCopyTemplate(
-                    _MemoryCopyTemplate.destination,
-                    _MemoryCopyTemplate.source,
-                    _MemoryCopyTemplate.length);
-            else
-                let destination = ReadGPR(
-                    CommandDecodedReg5(
-                        instruction,
-                        form,
-                        CommandField_RegSrc0) as GPRIndex);
-                let source = ReadGPR(
-                    CommandDecodedReg5(
-                        instruction,
-                        form,
-                        CommandField_RegSrc1) as GPRIndex);
-                let length = ReadGPR(
-                    CommandDecodedReg5(
-                        instruction,
-                        form,
-                        CommandField_RegSrc2) as GPRIndex);
-                ExecuteMemoryCopyTemplate(destination, source, length);
-            end;
+            ExecuteMCOPY(instruction, form);
         when CommandHandler_ExecuteMemorySet =>
-            ExecuteMemorySet(
-                ReadReg5(CommandDecodedReg5(instruction, form,
-                    CommandField_RegSrc0)),
-                ReadReg5(CommandDecodedReg5(instruction, form,
-                    CommandField_RegSrc1)),
-                ReadReg5(CommandDecodedReg5(instruction, form,
-                    CommandField_RegSrc2)));
+            ExecuteMSET(instruction, form);
         when CommandHandler_ExecuteCrossBlockTransfer =>
             ExecuteCrossBlockTransferState(
                 DecodeCommandOperandRaw(instruction, form,
@@ -578,7 +227,7 @@ begin
     if _LastFault != Fault_None then
         return CommandExecution_Rejected;
     end;
-    if CommandHandlerAdvancesSequentially(handler) && !hint_trace then
+    if CommandHandlerAdvancesSequentially(handler) then
         WriteTPC(ReadTPC() + (Zeros{PTO_XLEN} + (length_bits DIV 8)));
     end;
     return CommandExecution_Executed;

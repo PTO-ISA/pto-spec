@@ -113,10 +113,15 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/irregular-and-complex/layout/TSCATTER.asl -->
 ```asl
-readonly func TSCATTEROperation() => TileOperation
-begin
-    return TileOperation_TSCATTER;
-end;
+    let zero_packed_tile_elements = ZeroPackedTileDefinedElements();
+    assert TileOperandsLegal_TSCATTER(destination, source, indices);
+    let source_tile = _Tiles[[source]];
+    let index_tile = _Tiles[[indices]];
+    var result = _Tiles[[destination]];
+    result.contents_defined = FALSE;
+    result.defined_elements = Zeros{PTO_MODEL_TILE_ELEMENTS};
+    result.defined_valid_elements = 0;
+    result.packed_defined_elements = zero_packed_tile_elements;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -136,30 +141,42 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/irregular-and-complex/layout/TSCATTER.asl -->
 ```asl
-readonly func TSCATTEROperandsLegal(
-    destination: TileIndex,
-    source: TileIndex,
-    indices: TileIndex) => boolean
-begin
-    return TileOperandsLegal_TSCATTER(destination, source, indices);
-end;
-
-readonly func TSCATTERHandler() => TileSemanticHandler
-begin
-    return TileHandler_TSCATTER;
-end;
-
-func ExecuteTSCATTER(
-    destination: TileIndex,
-    source: TileIndex,
-    indices: TileIndex)
-begin
-    assert TSCATTEROperandsLegal(
-        destination,
-        source,
-        indices);
-    TSCATTER(destination, source, indices);
-end;
+    for row = 0 to result.rows - 1 looplimit 65536 do
+        for column = 0 to result.columns - 1 looplimit 65536 do
+            let destination_element = TileLogicalLinearIndex(
+                result,
+                row as integer {0..65535},
+                column as integer {0..65535});
+            result = TileInfoWithLogicalElement(result, destination_element,
+                Zeros{PTO_XLEN});
+        end;
+    end;
+    for row = 0 to source_tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to source_tile.valid_columns - 1 looplimit 65536 do
+            let source_element = TileLogicalLinearIndex(
+                source_tile,
+                row as integer {0..65535},
+                column as integer {0..65535});
+            let index_element = TileLogicalLinearIndex(
+                index_tile,
+                row as integer {0..65535},
+                column as integer {0..65535});
+            let destination_row = TileIndexedRowValue(
+                TileReadLogicalElement(index_tile, index_element),
+                index_tile.data_type);
+            let destination_element = TileLogicalLinearIndex(
+                result,
+                destination_row as integer {0..65535},
+                column as integer {0..65535});
+            result = TileInfoWithLogicalElement(result, destination_element,
+                TileReadLogicalElement(source_tile, source_element));
+        end;
+    end;
+    result.defined_valid_elements =
+        (result.valid_rows * result.valid_columns)
+            as integer {0..524288};
+    result.contents_defined = TRUE;
+    _Tiles[[destination]] = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

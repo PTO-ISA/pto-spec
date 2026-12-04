@@ -22,12 +22,5 @@ begin
     assert _LastFault == Fault_None;
     assert ReadGPR(3) == Zeros{PTO_XLEN} + 0x1100;
     assert ReadTPC() == Zeros{PTO_XLEN} + 0x106;
-    assert HLADDTPCImmediateWidth() == 32;
-    assert HLADDTPCImmediateIsSigned();
-    assert HLADDTPCPageShift() == 12;
-    assert !HLADDTPCWritesTPC();
-    assert HLADDTPCTarget(
-        Zeros{PTO_XLEN} + 0x100,
-        Zeros{PTO_XLEN} + 1) == Zeros{PTO_XLEN} + 0x1100;
     return 0;
 end;

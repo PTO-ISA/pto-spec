@@ -90,11 +90,7 @@ This instruction has no explicit operand fields.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/BC.IALL.asl -->
 ```asl
-readonly func BCIALLOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_BC_IALL;
-end;
+    let operand = Zeros{PTO_XLEN};
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -108,35 +104,8 @@ BC.IALL executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/BC.IALL.asl -->
 ```asl
-readonly func BCIALLHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteMaintenance;
-end;
-
-pure func BCIALLRequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func BCIALLMaintenanceOperation()
-    => MaintenanceOperation
-begin
-    return Maintenance_BC_IALL;
-end;
-
-pure func BCIALLMaintenanceUsesOperand()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func BCIALLMaintenanceRequiresRootRing()
-    => boolean
-begin
-    return FALSE;
-end;
+    _BundleCacheEpoch = _BundleCacheEpoch + 1;
+    RecordMaintenance(Maintenance_BC_IALL, operand);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

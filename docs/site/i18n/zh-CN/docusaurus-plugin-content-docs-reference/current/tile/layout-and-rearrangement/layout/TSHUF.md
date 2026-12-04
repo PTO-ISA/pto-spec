@@ -109,10 +109,18 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/layout-and-rearrangement/layout/TSHUF.asl -->
 ```asl
-readonly func TSHUFOperation() => TileOperation
-begin
-    return TileOperation_TSHUF;
-end;
+    let destination_tile = destination.value;
+    let source_tile = _Tiles[[source]];
+    let controls_tile = _Tiles[[controls]];
+    let mode = UInt(control[7:0]);
+    let segment_code = UInt(control[15:8]);
+    let boundary = UInt(control[23:16]);
+    let segment_width = if segment_code == 0 then 2
+        else if segment_code == 1 then 4
+        else if segment_code == 2 then 8
+        else if segment_code == 3 then 16
+        else 32;
+    var result = destination_tile;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -131,32 +139,61 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/layout-and-rearrangement/layout/TSHUF.asl -->
 ```asl
-readonly func TSHUFHandler() => TileSemanticHandler
-begin
-    return TileHandler_TSHUF;
-end;
-
-pure func TSHUFDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileCubeDataTypeSupported(data_type);
-end;
-
-readonly func TSHUFOperandsLegal(
-    destination: TileIndex, source: TileIndex,
-    controls: TileIndex, control: Word) => boolean
-begin
-    return TileOperandsLegal_TSHUF(destination, source, controls, control);
-end;
-
-func ExecuteTSHUF(
-    destination: TileIndex, source: TileIndex,
-    controls: TileIndex, control: Word)
-begin
-    assert TSHUFOperandsLegal(
-        destination, source, controls, control);
-    TSHUF(destination, source, controls, control);
-end;
+    for row = 0 to source_tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to source_tile.valid_columns - 1 looplimit 65536 do
+            var value = Zeros{PTO_XLEN};
+            if BundleExecutionMaskActiveAt(
+                   source_tile.layout, row as integer {0..65535},
+                   column as integer {0..65535}) then
+                let first_word = TileCellRearrangementElementWordIndex(
+                    source_tile.data_type,
+                    column as integer {0..65535});
+                let raw_words = if TileElementBits(source_tile.data_type) == 64
+                    then 2 else 1;
+                for raw_word = 0 to raw_words - 1 looplimit 2 do
+                    let word_index = (first_word + raw_word)
+                        as integer {0..65535};
+                    let control_element = TileLogicalLinearIndex(
+                        controls_tile, row as integer {0..65535}, word_index);
+                    let control_word = TileReadLogicalElement(
+                        controls_tile, control_element);
+                    let (source_required, source_row) = TileShuffleSelectedRow(
+                        control_word, row as integer {0..65535},
+                        source_tile.valid_rows as integer {1..65535},
+                        source_tile.layout,
+                        segment_width, mode as integer {0..3},
+                        boundary as integer {0..1});
+                    if source_required then
+                        let source_element = TileLogicalLinearIndex(
+                            source_tile, source_row,
+                            column as integer {0..65535});
+                        let source_value = TileReadLogicalElement(
+                            source_tile, source_element);
+                        if raw_words == 2 then
+                            value = TileCubeM32B64WithRawPlaneWord(
+                                value,
+                                TileCubeM32B64RawPlaneWord(
+                                    source_value, raw_word == 1),
+                                raw_word == 1);
+                        else value = source_value;
+                        end;
+                    end;
+                end;
+            else
+                value = BundleExecutionMaskDestinationValue(
+                    destination_tile.layout, row as integer {0..65535},
+                    column as integer {0..65535}, Zeros{PTO_XLEN});
+            end;
+            let destination_element = TileLogicalLinearIndex(
+                result, row as integer {0..65535},
+                column as integer {0..65535});
+            result = TileInfoWithLogicalElement(
+                result, destination_element, value);
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, TilePad_Null);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

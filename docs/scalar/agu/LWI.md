@@ -119,10 +119,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/LWI.asl -->
 ```asl
-readonly func LWIOperation() => ScalarOperation
-begin
-    return ScalarOperation_LWI;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let offset = LSL(SignExtend{PTO_XLEN}(simm12), 2);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -130,53 +129,15 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/LWI.asl -->
 ```asl
-readonly func LWIHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarLoad;
-end;
+    let base = Reg5(n);
+    let address = base + offset;
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func LWIAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_Load;
-end;
+    let (ok, access) = ProbeMem(address, 4, 4, FALSE, request);
+    if !ok then return; end;
 
-pure func LWIAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Immediate;
-end;
-
-pure func LWIAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 4;
-end;
-
-pure func LWIAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 2;
-end;
-
-pure func LWIAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_None;
-end;
-
-pure func LWIAGUSignedLoad()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func LWIAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    let value = MemRead(access);
+    Reg5(d) = SignExtend{PTO_XLEN}(value[31:0]);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

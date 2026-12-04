@@ -48,9 +48,6 @@ begin
     assert _MemoryEvents[[0]].write_performed;
     assert _MemoryEvents[[0]].order == MemoryOrder_Release;
 
-    assert SWXORAtomicOperation() == Atomic_XOR;
-    assert SWXORAtomicSizeBytes() == 4;
-    assert !SWXORPublishesOldValue();
 end;
 
 func main() => integer

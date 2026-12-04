@@ -42,10 +42,6 @@ begin
     assert _MemoryEvents[[0]].write_performed;
     assert _MemoryEvents[[0]].order == MemoryOrder_AcquireRelease;
 
-    assert LWADDAtomicOperation() == Atomic_ADD;
-    assert LWADDAtomicSizeBytes() == 4;
-    assert LWADDPublishesOldValue();
-    assert LWADDSignExtendsOldValue();
 end;
 
 func main() => integer

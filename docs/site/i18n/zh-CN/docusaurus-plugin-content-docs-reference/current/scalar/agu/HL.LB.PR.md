@@ -135,10 +135,13 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/HL.LB.PR.asl -->
 ```asl
-readonly func HLLBPROperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_LB_PR;
-end;
+    let d = UInt(RegDst0);
+    let wb = UInt(RegDst1);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let modifier = SrcRType;
+    let shift = UInt(shamt);
+    // Shared Decode rejects modifier '11'.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -146,53 +149,23 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/HL.LB.PR.asl -->
 ```asl
-readonly func HLLBPRHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarLoad;
-end;
+    let base = Reg5(n);
+    let right = Reg5(m);
+    var offset = right;
+    case modifier of
+        when '00' => offset = right;
+        when '01' => offset = SignExtend{PTO_XLEN}(right[31:0]);
+        when '10' => offset = ZeroExtend{PTO_XLEN}(right[31:0]);
+    end;
+    let updated = base + LSL(offset, shift);
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func HLLBPRAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_Load;
-end;
+    let (ok, access) = ProbeMem(updated, 1, 1, FALSE, request);
+    if !ok then return; end;
 
-pure func HLLBPRAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Register;
-end;
-
-pure func HLLBPRAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 1;
-end;
-
-pure func HLLBPRAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 0;
-end;
-
-pure func HLLBPRAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_PreIndex;
-end;
-
-pure func HLLBPRAGUSignedLoad()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func HLLBPRAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    let value = MemRead(access);
+    Reg5(d) = SignExtend{PTO_XLEN}(value[7:0]);
+    Reg5(wb) = updated;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

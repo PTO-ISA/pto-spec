@@ -108,11 +108,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/ACRC.asl -->
 ```asl
-readonly func ACRCOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_ACRC;
-end;
+    let request = RST_Type;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -126,29 +122,15 @@ ACRC executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/ACRC.asl -->
 ```asl
-readonly func ACRCHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ArchitectureCloseRequest;
-end;
-
-pure func ACRCRequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func ACRCRequestWidth()
-    => integer {4}
-begin
-    return 4;
-end;
-
-pure func ACRCIsTerminalScalar()
-    => boolean
-begin
-    return TRUE;
-end;
+    if !ServiceRequestPermitted(CurrentACR(), request) then
+        SetFault(Fault_IllegalInstruction, ReadTPC());
+        return;
+    end;
+    _SystemBlockTerminalPending = TRUE;
+    if RaiseServiceRequest(request) then
+        _ArchitectureRequestEpoch = _ArchitectureRequestEpoch + 1;
+        _ControlRequestOperand[3:0] = request;
+    end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -226,3 +226,59 @@ begin
         NormalizeAtomicUnsigned(desired, size_bytes), order, succeeds);
     return old_value;
 end;
+
+type ScalarAtomicTransaction of record {
+    access: ScalarMemoryAccess,
+    old: Word
+};
+
+func ProbeAtomic(address: Word, size_bytes: integer {1,2,4,8},
+                 request: ScalarMemoryRequest) => (boolean, ScalarMemoryAccess)
+begin
+    let (read_ok, read_access) = ProbeMem(address, size_bytes, size_bytes,
+        FALSE, request);
+    if !read_ok then return (FALSE, read_access); end;
+    let (write_ok, write_access) = ProbeMem(address, size_bytes, size_bytes,
+        TRUE, request);
+    if !write_ok then return (FALSE, write_access); end;
+    if read_access.translated_address != write_access.translated_address then
+        SetFault(Fault_DataPage, address);
+        return (FALSE, write_access);
+    end;
+    return (TRUE, write_access);
+end;
+
+readonly func BeginAtomic(access: ScalarMemoryAccess)
+    => (ScalarAtomicTransaction, Word)
+begin
+    let old = ReadMemValue(access);
+    return (ScalarAtomicTransaction {access = access, old = old}, old);
+end;
+
+func EndAtomic(transaction: ScalarAtomicTransaction, store: boolean, value: Word)
+begin
+    let access = transaction.access;
+    if store then
+        StoreTranslated(access.address, access.translated_address, access.size_bytes, value);
+    end;
+    RecordAtomicEvent(access.translated_address, access.size_bytes,
+        transaction.old, value, access.order, store);
+end;
+
+func Reserve(address: Word, size_bytes: integer {1,2,4,8}, request: ScalarMemoryRequest)
+    => (boolean, Word)
+begin
+    assert request.scope == _CurrentMemoryShareability;
+    assert request.request_class == _CurrentMemoryRequestClass;
+    let old = LoadReserved(address, size_bytes, request.order);
+    return (_LastFault == Fault_None, old);
+end;
+
+func StoreIfReserved(address: Word, size_bytes: integer {1,2,4,8}, value: Word,
+                     request: ScalarMemoryRequest) => (boolean, boolean)
+begin
+    assert request.scope == _CurrentMemoryShareability;
+    assert request.request_class == _CurrentMemoryRequestClass;
+    let status = StoreConditional(address, size_bytes, value, request.order);
+    return (_LastFault == Fault_None, IsZero(status));
+end;

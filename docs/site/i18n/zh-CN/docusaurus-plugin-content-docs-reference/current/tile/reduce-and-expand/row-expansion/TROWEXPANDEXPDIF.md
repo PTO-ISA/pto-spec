@@ -181,10 +181,19 @@ Selects the Tile element data type carried by Block data attributes and typed Bl
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/reduce-and-expand/row-expansion/TROWEXPANDEXPDIF.asl -->
 ```asl
-readonly func TROWEXPANDEXPDIFOperation() => TileOperation
-begin
-    return TileOperation_TROWEXPANDEXPDIF;
-end;
+    // Shared dispatch has validated source bindings and prepared the target.
+    let input = _Tiles[[source]];
+    let broadcast = _Tiles[[broadcast_source]];
+    let destination = target.value;
+    let (type_valid, selected_type) = ResolveTileSelectedOperationType(destination.data_type);
+    assert type_valid;
+    let input_type = if !BundleTileOperationSelected() then
+        input.data_type else selected_type;
+    let output_type = destination.data_type;
+    let broadcast_slot = TileExpansionBroadcastSlot(
+        TileAxis_Row, broadcast.layout, input_type);
+    let rows = destination.valid_rows;
+    let columns = destination.valid_columns;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -204,49 +213,33 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/reduce-and-expand/row-expansion/TROWEXPANDEXPDIF.asl -->
 ```asl
-pure func TROWEXPANDEXPDIFDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return data_type == TileDataType_FP64 ||
-           data_type == TileDataType_FP16 ||
-           data_type == TileDataType_BF16 ||
-           data_type == TileDataType_FP32;
-end;
-
-readonly func TROWEXPANDEXPDIFOperandsLegal(
-    destination: TileIndex,
-    source: TileIndex,
-    broadcast: TileIndex) => boolean
-begin
-    return TileOperandsLegal_ExecuteTileExpand(
-        TileExpand_EXPDIF,
-        TileAxis_Row,
-        destination,
-        source,
-        broadcast);
-end;
-
-readonly func TROWEXPANDEXPDIFHandler() => TileSemanticHandler
-begin
-    return TileHandler_ExecuteTileExpand;
-end;
-
-func ExecuteTROWEXPANDEXPDIF(
-    destination: TileIndex,
-    source: TileIndex,
-    broadcast: TileIndex)
-begin
-    assert TROWEXPANDEXPDIFOperandsLegal(
-        destination,
-        source,
-        broadcast);
-    ExecuteTileExpand(
-        TileExpand_EXPDIF,
-        TileAxis_Row,
-        destination,
-        source,
-        broadcast);
-end;
+    var result = destination;
+    var flags = Zeros{5};
+    for row = 0 to rows - 1 looplimit 65536 do
+        for column = 0 to columns - 1 looplimit 65536 do
+            let r = row as integer {0..65535};
+            let c = column as integer {0..65535};
+            let element = TileLogicalLinearIndex(result, r, c);
+            var value: Word;
+            if BundleExecutionMaskActiveAt(result.layout, r, c) then
+                let broadcast_element = TileLogicalLinearIndex(broadcast, r, broadcast_slot);
+                let broadcast_value = TileReadLogicalElement(broadcast, broadcast_element);
+                let input_element = TileLogicalLinearIndex(input, r, c);
+                let input_value = TileReadLogicalElement(input, input_element);
+                let (expanded, step_flags) = TileExpdifValueWithTypesAndFlags(
+                        input_type, output_type, input_value, broadcast_value);
+                value = expanded;
+                flags = flags OR step_flags;
+            else
+                value = BundleExecutionMaskDestinationValue(result.layout, r, c, Zeros{PTO_XLEN});
+            end;
+            result = TileInfoWithLogicalElement(result, element, value);
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, CurrentBundlePadValue());
+    RecordNumericStatusFlags(flags);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

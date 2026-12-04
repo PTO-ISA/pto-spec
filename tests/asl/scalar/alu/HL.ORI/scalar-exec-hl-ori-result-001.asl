@@ -14,9 +14,5 @@ begin
     assert status == ScalarExecution_Executed;
     assert ReadGPR(1) == Zeros{PTO_XLEN} + 0xffffffffff800000;
     assert ReadTPC() == Zeros{PTO_XLEN} + 0x46;
-    assert HLORIImmediateWidth() == 24;
-    assert HLORIImmediateIsSigned();
-    assert !HLORIIsWordOperation();
-    assert HLORIResult(Zeros{PTO_XLEN}, immediate) == Zeros{PTO_XLEN} + 0xffffffffff800000;
     return 0;
 end;

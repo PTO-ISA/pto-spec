@@ -129,10 +129,14 @@ Carries the operation-selected PadValue or ByteId union field.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/elementwise-tile-tile/transcendental/TRSQRT.asl -->
 ```asl
-readonly func TRSQRTOperation() => TileOperation
-begin
-    return TileOperation_TRSQRT;
-end;
+    // Shared dispatch has checked the closed bundle and prepared the target.
+    let input = _Tiles[[source]];
+    let destination = target.value;
+    let data_type = destination.data_type;
+    assert input.allocated;
+    assert TileCarrierWidthCompatible(input.data_type, data_type);
+    let rows = input.valid_rows;
+    let columns = input.valid_columns;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -152,41 +156,37 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/elementwise-tile-tile/transcendental/TRSQRT.asl -->
 ```asl
-pure func TRSQRTDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileUnaryDataTypeSupported(
-        TileUnary_RSQRT,
-        data_type);
-end;
-
-readonly func TRSQRTOperandsLegal(
-    destination: TileIndex,
-    source: TileIndex) => boolean
-begin
-    return TileOperandsLegal_ExecuteTileUnary(
-        TileUnary_RSQRT,
-        destination,
-        source);
-end;
-
-readonly func TRSQRTHandler() => TileSemanticHandler
-begin
-    return TileHandler_ExecuteTileUnary;
-end;
-
-func ExecuteTRSQRT(
-    destination: TileIndex,
-    source: TileIndex)
-begin
-    assert TRSQRTOperandsLegal(
-        destination,
-        source);
-    ExecuteTileUnary(
-        TileUnary_RSQRT,
-        destination,
-        source);
-end;
+    var result = destination;
+    var flags = Zeros{5};
+    for row = 0 to rows - 1 looplimit 65536 do
+        for column = 0 to columns - 1 looplimit 65536 do
+            let r = row as integer {0..65535};
+            let c = column as integer {0..65535};
+            let element = TileLogicalLinearIndex(input, r, c);
+            if BundleExecutionMaskActiveAt(input.layout, r, c) then
+                let x = TileReadLogicalElement(input, element);
+                let (handled, special, special_flags) =
+                    TileSFUUnarySpecialValue(TileUnary_RSQRT, data_type, x);
+                var value = special;
+                var step_flags = special_flags;
+                if !handled then
+                    let (calculated, calculated_flags) =
+                        TileProfileUnary(TileUnary_RSQRT, data_type, x);
+                    value = calculated;
+                    step_flags = calculated_flags;
+                end;
+                result = TileInfoWithLogicalElement(result, element, value);
+                flags = flags OR step_flags;
+            else
+                let value = BundleExecutionMaskDestinationValue(input.layout, r, c, Zeros{PTO_XLEN});
+                result = TileInfoWithLogicalElement(result, element, value);
+            end;
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, CurrentBundlePadValue());
+    ScalarFPRecordFlags(flags);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

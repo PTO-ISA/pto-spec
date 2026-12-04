@@ -179,10 +179,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/execution/BSTART.TSTORE.asl -->
 ```asl
-readonly func BSTARTTSTOREEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_bstart_tstore_32_4048b6e8b0f4);
-end;
+    // Shared decode binds the fixed TLSU selector and DataType.
+    let kind = BundleKind_TileMemory;
+    let bytes = length_bits DIV 8;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -198,28 +197,10 @@ Local CUBE source: Function 1 encodes B.DATR Layout M322ND, M162ND, or N82ND wit
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/execution/BSTART.TSTORE.asl -->
 ```asl
-readonly func BSTARTTSTOREHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteBundleStart;
-end;
-
-readonly func BSTARTTSTOREStartedTileOperation()
-    => TileOperation
-begin
-    return TileOperation_TSTORE;
-end;
-
-pure func BSTARTTSTOREStartsTileBundle()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func BSTARTTSTORECubeLayoutLegal(
-    data_layout: bits(5)) => boolean
-begin
-    return TileDataLayoutConversionIsStore(data_layout);
-end;
+    let start = ReadTPC();
+    let next = start + (Zeros{PTO_XLEN} + bytes);
+    return OpenBundleAfterPredecessor(rules, instruction, descriptor,
+        kind, BundleTransfer_Fallthrough, start, next, next, next);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

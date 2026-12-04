@@ -146,10 +146,12 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/amo/HL.CASW.asl -->
 ```asl
-readonly func HLCASWOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_CASW;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let replacement = UInt(SrcD);
+    let order = MemOrder(aq == '1', rl == '1');
+    let far_hint = far == '1';
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -157,34 +159,17 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/amo/HL.CASW.asl -->
 ```asl
-readonly func HLCASWHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_CompareAndSwap;
-end;
+    let address = AtomicAddress(Reg5(n), far_hint);
+    let expected = Reg5(m)[31:0];
+    let desired = ZeroExtend{PTO_XLEN}(Reg5(replacement)[31:0]);
 
-pure func HLCASWCompareSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 4;
-end;
+    let request = MemRequest(order, scope, MemoryRequestClass_Scalar);
+    let (ok, access) = ProbeAtomic(address, 4, request);
+    if !ok then return; end;
 
-pure func HLCASWHasFarField()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func HLCASWZeroExtendsOldValue()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func HLCASWSignExtendsOldValue()
-    => boolean
-begin
-    return TRUE;
-end;
+    let (txn, old) = BeginAtomic(access);
+    EndAtomic(txn, old[31:0] == expected, desired);
+    Reg5(d) = SignExtend{PTO_XLEN}(old[31:0]);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -126,10 +126,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/HL.LHI.PR.asl -->
 ```asl
-readonly func HLLHIPROperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_LHI_PR;
-end;
+    let d = UInt(RegDst0);
+    let wb = UInt(RegDst1);
+    let n = UInt(SrcL);
+    let offset = LSL(SignExtend{PTO_XLEN}(simm17), 1);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -137,53 +137,16 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/HL.LHI.PR.asl -->
 ```asl
-readonly func HLLHIPRHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarLoad;
-end;
+    let base = Reg5(n);
+    let updated = base + offset;
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func HLLHIPRAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_Load;
-end;
+    let (ok, access) = ProbeMem(updated, 2, 2, FALSE, request);
+    if !ok then return; end;
 
-pure func HLLHIPRAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Immediate;
-end;
-
-pure func HLLHIPRAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 2;
-end;
-
-pure func HLLHIPRAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 1;
-end;
-
-pure func HLLHIPRAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_PreIndex;
-end;
-
-pure func HLLHIPRAGUSignedLoad()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func HLLHIPRAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    let value = MemRead(access);
+    Reg5(d) = SignExtend{PTO_XLEN}(value[15:0]);
+    Reg5(wb) = updated;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

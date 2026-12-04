@@ -108,10 +108,8 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/C.MOVR.asl -->
 ```asl
-readonly func CMOVROperation() => ScalarOperation
-begin
-    return ScalarOperation_C_MOVR;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -119,16 +117,9 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/C.MOVR.asl -->
 ```asl
-readonly func CMOVRHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_MoveScalarValue;
-end;
+    let value = Reg5(n);
 
-pure func CMOVRResult(value: Word)
-    => Word
-begin
-    return MoveScalarValue(value);
-end;
+    Reg5(d) = value;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

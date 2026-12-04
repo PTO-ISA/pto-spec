@@ -125,10 +125,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/REMUW.asl -->
 ```asl
-readonly func REMUWOperation() => ScalarOperation
-begin
-    return ScalarOperation_REMUW;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -136,19 +135,18 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/REMUW.asl -->
 ```asl
-readonly func REMUWHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarRemainderUnsignedW;
-end;
-pure func REMUWResult(
-    dividend: Word,
-    divisor: Word)
-    => Word
-begin
-    return ScalarRemainderUnsignedW(
-        dividend,
-        divisor);
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
+
+    let dividend: integer = UInt(left[31:0]);
+    let divisor: integer = UInt(right[31:0]);
+
+    let quotient = if divisor == 0 then 0 else dividend DIVRM divisor;
+
+    let remainder = dividend - quotient * divisor;
+
+    let result = SignExtend{PTO_XLEN}(ToWord(remainder)[31:0]);
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

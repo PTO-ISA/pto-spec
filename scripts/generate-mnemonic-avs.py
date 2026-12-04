@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.instruction_symbols import contract_symbol  # noqa: E402
+from scripts.asl_doc_regions import doc_regions, execution_doc_function  # noqa: E402
 from scripts.asl_units import AslUnit, load_units  # noqa: E402
 from scripts.encoding_witness import encode_field, encoded_catalog_witnesses  # noqa: E402
 from scripts.ndf import instruction_clause_id, parse_ndf_regions  # noqa: E402
@@ -101,7 +102,8 @@ def _catalog(unit: AslUnit) -> tuple[tuple[int, dict[str, object]], ...]:
 
 
 def _scalar_assertions(
-    unit: AslUnit, witness_by_index: dict[int, int] | None = None
+    unit: AslUnit, witness_by_index: dict[int, int] | None = None,
+    *, owner_selectors: bool = True,
 ) -> list[str]:
     mnemonic = asl_identifier(unit.mnemonic or "")
     lines: list[str] = []
@@ -121,10 +123,15 @@ def _scalar_assertions(
                 f"    assert DecodeScalarForm({bit_literal(instruction, 48)}, {length}) == {index};",
                 f"    assert ScalarOperationOfForm({index}) == ScalarOperation_{mnemonic};",
                 f"    assert ScalarHandlerOfForm({index}) == ScalarHandler_{handler};",
-                f"    assert {contract_symbol('Operation', mnemonic)}() == ScalarOperation_{mnemonic};",
-                f"    assert {contract_symbol('Handler', mnemonic)}() == ScalarHandler_{handler};",
             )
         )
+        if owner_selectors:
+            lines.extend(
+                (
+                    f"    assert {contract_symbol('Operation', mnemonic)}() == ScalarOperation_{mnemonic};",
+                    f"    assert {contract_symbol('Handler', mnemonic)}() == ScalarHandler_{handler};",
+                )
+            )
         if record.get("semantic_family") == "AGU":
             agu = record.get("agu")
             if not isinstance(agu, dict):
@@ -133,24 +140,18 @@ def _scalar_assertions(
             returns_address = (
                 "TRUE" if agu.get("prefetch_returns_address") is True else "FALSE"
             )
-            lines.extend(
-                (
-                    f"    assert {contract_symbol('AGUAction', mnemonic)}() "
-                    f"== ScalarAGU_{agu['action']};",
-                    f"    assert {contract_symbol('AGUAddressKind', mnemonic)}() "
-                    f"== ScalarAGU_{agu['address_kind']};",
-                    f"    assert {contract_symbol('AGUSizeBytes', mnemonic)}() "
-                    f"== {agu['size_bytes']};",
-                    f"    assert {contract_symbol('AGUOffsetScale', mnemonic)}() "
-                    f"== {agu['offset_scale']};",
-                    f"    assert {contract_symbol('AGUUpdateMode', mnemonic)}() "
-                    f"== AddressUpdate_{agu['update_mode']};",
-                    f"    assert {contract_symbol('AGUSignedLoad', mnemonic)}() "
-                    f"== {signed_load};",
-                    f"    assert {contract_symbol('AGUPrefetchReturnsAddress', mnemonic)}() "
-                    f"== {returns_address};",
-                )
+            queries = (
+                ("AGUAction", "ScalarAGUActionOfForm", f"ScalarAGU_{agu['action']}"),
+                ("AGUAddressKind", "ScalarAGUAddressKindOfForm", f"ScalarAGU_{agu['address_kind']}"),
+                ("AGUSizeBytes", "ScalarAGUSizeOfForm", agu["size_bytes"]),
+                ("AGUOffsetScale", "ScalarAGUOffsetScaleOfForm", agu["offset_scale"]),
+                ("AGUUpdateMode", "ScalarAGUUpdateModeOfForm", f"AddressUpdate_{agu['update_mode']}"),
+                ("AGUSignedLoad", "ScalarAGUSignedLoadOfForm", signed_load),
+                ("AGUPrefetchReturnsAddress", "ScalarAGUPrefetchReturnsAddress", returns_address),
             )
+            for role, table, expected in queries:
+                query = f"{contract_symbol(role, mnemonic)}()" if owner_selectors else f"{table}({index})"
+                lines.append(f"    assert {query} == {expected};")
         fields = record.get("fields", [])
         if not isinstance(fields, list):
             raise ValueError(f"{unit.source_path}: scalar fields must be an array")
@@ -527,7 +528,12 @@ def render_mnemonic_avs(
         )
     )
     if unit.surface == "scalar":
-        assertions = _scalar_assertions(unit, scalar_witnesses)
+        lines = source_text.splitlines() if source_text is not None else []
+        regions = doc_regions(unit.source_path, lines)
+        execution = execution_doc_function(unit.source_path, lines, regions)
+        assertions = _scalar_assertions(
+            unit, scalar_witnesses, owner_selectors=execution is None,
+        )
     elif unit.surface == "block":
         assertions = _block_assertions(
             unit,

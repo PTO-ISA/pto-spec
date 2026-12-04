@@ -111,10 +111,11 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/layout-and-rearrangement/layout/TGPR2T.asl -->
 ```asl
-readonly func TGPR2TOperation() => TileOperation
-begin
-    return TileOperation_TGPR2T;
-end;
+    let gpr0 = ReadGPR(source0 as GPRIndex);
+    let gpr1 = ReadGPR(source1 as GPRIndex);
+    let gpr2 = ReadGPR(source2 as GPRIndex);
+    let gpr3 = ReadGPR(source3 as GPRIndex);
+    let selected_pad = TileTGPR2TEffectivePadValue();
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -135,33 +136,67 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/layout-and-rearrangement/layout/TGPR2T.asl -->
 ```asl
-readonly func TGPR2THandler() => TileSemanticHandler
-begin
-    return TileHandler_TGPR2T;
-end;
-
-pure func TGPR2TDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return data_type == TileDataType_U8;
-end;
-
-readonly func TGPR2TOperandsLegal(
-    destination: TileIndex, source0: TileIndex, source1: TileIndex,
-    source2: TileIndex, source3: TileIndex) => boolean
-begin
-    return TileOperandsLegal_TGPR2T(
-        destination, source0, source1, source2, source3);
-end;
-
-func ExecuteTGPR2T(
-    destination: TileIndex, source0: TileIndex, source1: TileIndex,
-    source2: TileIndex, source3: TileIndex)
-begin
-    assert TGPR2TOperandsLegal(
-        destination, source0, source1, source2, source3);
-    TGPR2T(destination, source0, source1, source2, source3);
-end;
+    var result = TileWithPadding(destination.value, selected_pad);
+    let pad = TilePadValueForDataType(selected_pad,
+        result.data_type);
+    for row = 0 to result.valid_rows - 1 looplimit 32 do
+        for column = 0 to result.valid_columns - 1 looplimit 8 do
+            let index = TileLogicalLinearIndex(result,
+                row as integer {0..65535}, column as integer {0..65535});
+            let value = if BundleExecutionMaskActiveAt(
+                result.layout, row as integer {0..65535},
+                column as integer {0..65535}) then pad else
+                BundleExecutionMaskDestinationValue(
+                    result.layout, row as integer {0..65535},
+                    column as integer {0..65535}, Zeros{PTO_XLEN});
+            result = TileInfoWithLogicalElementAndDefined(
+                result, index, value, TRUE);
+        end;
+    end;
+    let offset = TileTGPR2TByteOffset(
+        _BundleDataAttributes.rounding_mode);
+    if result.layout == TileLayout_CUBE_M32 then
+        for row = 0 to 31 looplimit 32 do
+            let index = TileLogicalLinearIndex(result,
+                row as integer {0..65535}, offset);
+            var value = Zeros{PTO_XLEN};
+            value[7:0] = TileTGPR2TPackedRowByte(
+                gpr0, gpr1, gpr2, gpr3, row as integer {0..31});
+            if BundleExecutionMaskActiveAt(
+                   result.layout, row as integer {0..65535}, offset) then
+                result = TileInfoWithLogicalElementAndDefined(
+                    result, index, value, TRUE);
+            end;
+        end;
+    else
+        for row = 0 to 15 looplimit 16 do
+            let pair_start = (offset * 2) as integer {0..6};
+            let low = TileLogicalLinearIndex(result,
+                row as integer {0..65535}, pair_start);
+            let high = TileLogicalLinearIndex(result,
+                row as integer {0..65535}, pair_start + 1);
+            var low_value = Zeros{PTO_XLEN};
+            low_value[7:0] = TileTGPR2TPackedRowHalf(
+                gpr0, gpr1, gpr2, gpr3, row as integer {0..15}, FALSE);
+            if BundleExecutionMaskActiveAt(
+                   result.layout, row as integer {0..65535},
+                   pair_start) then
+                result = TileInfoWithLogicalElementAndDefined(
+                    result, low, low_value, TRUE);
+            end;
+            var high_value = Zeros{PTO_XLEN};
+            high_value[7:0] = TileTGPR2TPackedRowHalf(
+                gpr0, gpr1, gpr2, gpr3, row as integer {0..15}, TRUE);
+            if BundleExecutionMaskActiveAt(
+                   result.layout, row as integer {0..65535},
+                   pair_start + 1) then
+                result = TileInfoWithLogicalElementAndDefined(
+                    result, high, high_value, TRUE);
+            end;
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

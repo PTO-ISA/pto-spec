@@ -178,15 +178,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/execution/BSTART.TIMG2COL.asl -->
 ```asl
-readonly func BSTARTTIMG2COLEncodingMatches(
-    operation: CommandOperation) => boolean
-begin
-    return operation ==
-        CommandOperation_bstart_timg2col_32_7a0f8d6c3e21;
-end;
-
-// The standalone TLSU carrier is Function 28 with mask 0x07ffffff and match
-// 0x01c11181; DataType occupies instruction bits [31:27].
+    // Shared decode binds DataType and retains the matched TIMG2COL form.
+    let kind = BundleKind_TileMemory;
+    let bytes = length_bits DIV 8;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -200,45 +194,10 @@ BSTART.TIMG2COL DataType; optional B.DATR; exactly one write-once binding for ea
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/execution/BSTART.TIMG2COL.asl -->
 ```asl
-readonly func BSTARTTIMG2COLHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteBundleStart;
-end;
-
-pure func TIMG2COLLayoutLegal(layout: bits(5)) => boolean
-begin
-    return layout == Zeros{5} + 0 ||
-           layout == Zeros{5} + 6 ||
-           layout == Zeros{5} + 21 ||
-           layout == Zeros{5} + 22 ||
-           layout == Zeros{5} + 29 ||
-           layout == Zeros{5} + 31;
-end;
-
-pure func TIMG2COLIsLocalCube(layout: bits(5)) => boolean
-begin
-    return layout == Zeros{5} + 21 || layout == Zeros{5} + 22 ||
-           layout == Zeros{5} + 29 || layout == Zeros{5} + 31;
-end;
-
-pure func TIMG2COLIsM32(layout: bits(5)) => boolean
-begin
-    return layout == Zeros{5} + 21 || layout == Zeros{5} + 29;
-end;
-
-pure func TIMG2COLDataAttributesLegal(
-    layout: bits(5), data_type: bits(5), pad: bits(2), cmode: bits(3),
-    rmode: bits(3), sat: boolean, canonicalize: boolean) => boolean
-begin
-    return TIMG2COLLayoutLegal(layout) &&
-           data_type == DTYPE_NONE && pad == Zeros{2} &&
-           cmode == Zeros{3} && rmode == Zeros{3} && !sat && !canonicalize;
-end;
-
-pure func TIMG2COLCoreMaskLegal(mask: bits(4)) => boolean
-begin
-    return mask == '1111';
-end;
+    let start = ReadTPC();
+    let next = start + (Zeros{PTO_XLEN} + bytes);
+    return OpenBundleAfterPredecessor(rules, instruction, descriptor,
+        kind, BundleTransfer_Fallthrough, start, next, next, next);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

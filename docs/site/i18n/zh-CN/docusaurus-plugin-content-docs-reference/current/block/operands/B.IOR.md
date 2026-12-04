@@ -303,10 +303,13 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/operands/B.IOR.asl -->
 ```asl
-readonly func BIOREncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_b_ior_32_c3ea71404eb3);
-end;
+    // Shared decode restricts these selectors to absolute GPRs.
+    let d = CommandDecodedReg5(instruction, form, CommandField_RegDst);
+    let n0 = CommandDecodedReg5(instruction, form, CommandField_RegSrc0);
+    let n1 = CommandDecodedReg5(instruction, form, CommandField_RegSrc1);
+    let n2 = CommandDecodedReg5(instruction, form, CommandField_RegSrc2);
+    let exec_mask = CommandDecodedBool(
+        instruction, form, CommandField_ExecMaskPresent);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -321,85 +324,20 @@ Indexed TLSU range descriptor (optional): first B.IOR is BaseGPR, MinIndexGPR, M
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/operands/B.IOR.asl -->
 ```asl
-// B.IOR's complete selected schema is authoritative for record count, source
-// and destination role, omitted fields, and surplus rejection. TGPR2T uses
-// exactly two contiguous source-only records with source arity 3+1. Eligible
-// Local CUBE ExecutionMask GPR forms append one or two source words after all
-// operation-owned GPR inputs and may use at most two contiguous records; the
-// second is source-only, and the two words (when required) are one carrier.
-// A third record, a misplaced record, a non-final presence flag, or any
-// nonzero unconsumed selector is illegal. ExecMaskPresent is B.IOR[26];
-// B.IOR[25] remains fixed zero. PredInv and Zero belong to B.DATR and are
-// not encoded by B.IOR.
-// All four selectors name complete 64-bit architectural GPRs in GPR0..GPR23.
-// Canonical <gpr> spellings are zero, sp, a0..a7, ra, s0..s8, and x0..x3.
-// Relative T/U queue selectors are not legal in any B.IOR field.
-// Each B.IOR record binds up to three dense input slots, RegSrc0..RegSrc2.
-// For eligible Local CUBE ExecutionMask forms, complete schemas concatenate
-// up to two records in operation-owned order followed by mask word(s).
-// Omission is distinct from an encoded zero selector. Consumers own raw-value
-// validation before constrained assignment; a second B.IOR is accepted only
-// by TGPR2T, TIMG2COL, or an eligible ExecutionMask GPR schema.
-// Matrix complete-bundle consumers append optional scalar QuantParam then
-// scalar LReLUParam in the same dense RegSrc order. Their omission/default,
-// surplus-zero, and raw-carrier policy is owned by the dynamic schema at
-// PTO-BLOCK-MODEL-DISPATCH-TILE-SCHEMA and
-// spec/evidence/bundle-command-totality.json.
-pure func BIORMatrixPostProcessGPRQuantSlot() => integer
-begin
-    return 0;
-end;
+    let slot = BundleMultiIORBindingIndex();
+    if !_BundleActive || _BundleBodyActive ||
+       _BundleScalarBindings[[slot]].valid ||
+       (!BundleMultiIORSelected() && _BundleScalarBindings[[0]].valid) ||
+       !BundleMultiIORScalarCommandCanBePlaced(slot, instruction, form) then
+        SetFault(Fault_BundleControl, ReadTPC());
+        return;
+    end;
 
-pure func BIORMatrixPostProcessGPRLReLUSlot() => integer
-begin
-    return 1;
-end;
-
-pure func BIORMatrixPostProcessGPRCapacity() => integer
-begin
-    return 3;
-end;
-
-pure func BIORAbsoluteGPRSelectorLegal(
-    selector: Reg5Selector) => boolean
-begin
-    return selector < PTO_ABSOLUTE_GPR_COUNT;
-end;
-
-// In TLOAD/TSTORE schemas source zero supplies the GM base and source one
-// supplies row stride in bytes.  Omission is distinct from an
-// encoded selector whose current value is zero.
-// Indexed TLSU schemas require an explicit B.IOR: source zero supplies the
-// unsigned GM base. In a first record with ExecMaskPresent=0, the (source1,
-// source2) zero pair means descriptor absent; any other pair binds full-width
-// signed S64 relative byte bounds. ExecMaskPresent=1 on the first record keeps
-// the legacy Base-plus-mask interpretation. A descriptor plus GPR mask uses
-// exactly two contiguous records, with the flag only on the final mask record.
-// RegDst remains zero. Current-participating-PE bound ordering faults occur
-// before that request's indexed effects and preserve peer commits.
-pure func BIORTLSUBaseSource() => integer
-begin
-    return 0;
-end;
-
-pure func BIORTLSURowStrideSource() => integer
-begin
-    return 1;
-end;
-pure func BIORTLSUMinimumDisplacementSource() => integer
-begin
-    return 1;
-end;
-
-pure func BIORTLSUMaximumDisplacementSource() => integer
-begin
-    return 2;
-end;
-
-readonly func BIORHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_BindBundleScalarIO;
-end;
+    let encoded_arity = if BundleTGPR2TSelected() && slot == 1 && !exec_mask
+        then 1 else 3;
+    SetBundleScalarBindingWithExecutionMask(slot, d, n0, n1, n2,
+        encoded_arity, exec_mask);
+    BundleMarkIndexedTLSURangeMaskSecondPending(slot == 0 && !exec_mask);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

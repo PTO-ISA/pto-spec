@@ -120,10 +120,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/HL.DIV.asl -->
 ```asl
-readonly func HLDIVOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_DIV;
-end;
+    let d0 = UInt(RegDst0);
+    let d1 = UInt(RegDst1);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -131,29 +131,27 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/HL.DIV.asl -->
 ```asl
-readonly func HLDIVHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarDividePair;
-end;
-pure func HLDIVQuotient(
-    dividend: Word,
-    divisor: Word)
-    => Word
-begin
-    return ScalarDivideSigned(
-        dividend,
-        divisor);
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
 
-pure func HLDIVRemainder(
-    dividend: Word,
-    divisor: Word)
-    => Word
-begin
-    return ScalarRemainderSigned(
-        dividend,
-        divisor);
-end;
+    let dividend: integer = SInt(left);
+    let divisor: integer = SInt(right);
+
+    var quotient : integer = 0;
+    if divisor != 0 then
+        let dividend_magnitude = if dividend < 0 then -dividend else dividend;
+        let divisor_magnitude = if divisor < 0 then -divisor else divisor;
+        let magnitude = dividend_magnitude DIVRM divisor_magnitude;
+        quotient = if (dividend < 0) != (divisor < 0) then -magnitude else magnitude;
+    end;
+
+    let remainder = dividend - quotient * divisor;
+
+    let quotient_result = ToWord(quotient);
+    let remainder_result = ToWord(remainder);
+
+    Reg5(d0) = quotient_result;
+    Reg5(d1) = remainder_result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

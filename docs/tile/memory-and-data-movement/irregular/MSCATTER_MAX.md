@@ -125,10 +125,10 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/memory-and-data-movement/irregular/MSCATTER_MAX.asl -->
 ```asl
-readonly func MSCATTERMAXEncodingMatches(operation: TileOperation) => boolean
-begin
-    return operation == TileOperation_MSCATTER_MAX;
-end;
+    let element_bytes = TileMemoryElementBytes(data_type);
+    let signed = TileDataTypeIsSigned(data_type);
+    let normalized_old = GMReductionOperand(old, element_bytes, signed);
+    let normalized_input = GMReductionOperand(input, element_bytes, signed);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -149,14 +149,20 @@ When a GPR ExecutionMask is combined with a descriptor: B.IOR MaskLoGPR, MaskHiG
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/memory-and-data-movement/irregular/MSCATTER_MAX.asl -->
 ```asl
-readonly func MSCATTERMAXHandler() => TileSemanticHandler
-begin
-    return TileHandler_GM_RED_VALUE;
-end;
-readonly func MSCATTERMAXOperation() => TileOperation
-begin
-    return TileOperation_MSCATTER_MAX;
-end;
+    if signed then
+        if SInt(normalized_old) > SInt(normalized_input) then
+            return NormalizeMemoryAccessValue(
+                normalized_old, element_bytes);
+        else
+            return NormalizeMemoryAccessValue(
+                normalized_input, element_bytes);
+        end;
+    end;
+    if UInt(normalized_old) > UInt(normalized_input) then
+        return NormalizeMemoryAccessValue(normalized_old, element_bytes);
+    else
+        return NormalizeMemoryAccessValue(normalized_input, element_bytes);
+    end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

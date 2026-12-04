@@ -161,10 +161,17 @@ Selects one absolute architectural GPR for B.IOR input or output binding.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/memory-and-data-movement/irregular/MSCATTER.asl -->
 ```asl
-readonly func MSCATTEROperation() => TileOperation
-begin
-    return TileOperation_MSCATTER;
-end;
+    let source_tile = _Tiles[[source]];
+    let index_tile = _Tiles[[indices]];
+    assert IndexedTLSUExecutionMaskContentsDefined(source);
+    assert IndexedTLSUExecutionMaskContentsDefined(indices);
+    assert IndexedTLSUDataShapeMatchesIndex(
+        source_tile.valid_rows, source_tile.valid_columns,
+        index_tile.valid_rows, index_tile.valid_columns,
+        source_tile.data_type);
+    assert source_tile.layout == index_tile.layout;
+    assert IndexedTLSUMemoryIndexDataTypeLegal(index_tile.data_type);
+    assert IndexedTLSUOrdinaryTransferDataTypeLegal(source_tile.data_type);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -186,34 +193,47 @@ When a GPR ExecutionMask is combined with a descriptor: B.IOR MaskLoGPR, MaskHiG
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/memory-and-data-movement/irregular/MSCATTER.asl -->
 ```asl
-readonly func MSCATTERHandler() => TileSemanticHandler
-begin
-    return TileHandler_MSCATTER;
-end;
-
-pure func MSCATTERUsesByteDisplacements()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func MSCATTERUsesMaskTile()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func MSCATTERIsAtomicMemoryOperation()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func MSCATTERWritesMemory()
-    => boolean
-begin
-    return TRUE;
-end;
+    var lane_order: ScatterLaneOrder;
+    var lane_count: integer {0..PTO_MODEL_TILE_ELEMENTS} = 0;
+    var original_addresses: TilePayload;
+    var translated_addresses: TilePayload;
+    var values: TilePayload;
+    for row = 0 to index_tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to index_tile.valid_columns - 1 looplimit 65536 do
+            if BundleExecutionMaskActiveAt(
+                   index_tile.layout, row as integer {0..65535},
+                   column as integer {0..65535}) then
+            let index_element = TileStorageIndex(index_tile,
+                row as integer {0..65535}, column as integer {0..65535});
+            let address = TileMemoryByteDisplacementAddress(base_address,
+                index_tile.payload[[index_element]], index_tile.data_type);
+            let probe = ProbeTileMemoryAccess(address,
+                source_tile.data_type, TRUE);
+            if RaiseDataAccessFault(probe, address) then return; end;
+            original_addresses[[index_element]] = address;
+            translated_addresses[[index_element]] = probe.translated_address;
+            let first_column = if TileDataTypeIsFourBit(source_tile.data_type)
+                then 2 * column else column;
+            let first = TileLogicalLinearIndex(source_tile,
+                row as integer {0..65535},
+                first_column as integer {0..65535});
+            values[[index_element]] = TileReadLogicalElement(
+                source_tile, first);
+            if TileDataTypeIsFourBit(source_tile.data_type) then
+                let second = TileLogicalLinearIndex(source_tile,
+                    row as integer {0..65535},
+                    (first_column + 1) as integer {0..65535});
+                values[[index_element]][7:4] =
+                    TileReadLogicalElement(source_tile, second)[3:0];
+            end;
+            lane_order[[lane_count]] = NaturalToWord(index_element);
+            lane_count = (lane_count + 1) as
+                integer {0..PTO_MODEL_TILE_ELEMENTS};
+            end;
+        end;
+    end;
+    CommitIndexedScatterTransactions(source_tile.data_type, lane_order,
+        lane_count, original_addresses, translated_addresses, values);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -109,10 +109,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/execution/BSTART.ICALL.asl -->
 ```asl
-readonly func BSTARTICALLEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return operation == CommandOperation_bstart_icall_32_50166001;
-end;
+    let return_displacement = LSL(
+        CommandDecodedWord(instruction, form, CommandField_uimm5), 1);
+    let bytes = length_bits DIV 8;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -126,22 +125,16 @@ BSTART.ICALL retires one active Standard or Floating block whose BARG.BPCN suppl
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/execution/BSTART.ICALL.asl -->
 ```asl
-readonly func BSTARTICALLHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteBundleStart;
-end;
-
-readonly func BSTARTICALLTransfer()
-    => BundleTransfer
-begin
-    return BundleTransfer_IndirectCall;
-end;
-
-pure func BSTARTICALLWritesReturnAddress()
-    => boolean
-begin
-    return TRUE;
-end;
+    let start = ReadTPC();
+    let next = start + (Zeros{PTO_XLEN} + bytes);
+    if !RetiringBundleBPCNAvailable() then
+        SetFault(Fault_BundleControl, start);
+        return CommandExecution_Rejected;
+    end;
+    let target = _BARG.bpcn;
+    let return_target = (next - (Zeros{PTO_XLEN} + 2)) + return_displacement;
+    return OpenBundleAfterPredecessor(rules, instruction, descriptor,
+        BundleKind_Standard, BundleTransfer_IndirectCall, start, target, next, return_target);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

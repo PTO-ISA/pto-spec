@@ -125,11 +125,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/SRLIW.asl -->
 ```asl
-readonly func SRLIWOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_SRLIW;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let shift = UInt(shamt);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -137,23 +135,10 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/SRLIW.asl -->
 ```asl
-readonly func SRLIWHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarBinaryW;
-end;
+    let left = Reg5(n);
 
-pure func SRLIWShiftWidth()
-    => integer {1..64}
-begin
-    return 5;
-end;
-
-pure func SRLIWIsWordOperation()
-    => boolean
-begin
-    return TRUE;
-end;
+    let result = LSR(left[31:0], shift);
+    Reg5(d) = SignExtend{PTO_XLEN}(result);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

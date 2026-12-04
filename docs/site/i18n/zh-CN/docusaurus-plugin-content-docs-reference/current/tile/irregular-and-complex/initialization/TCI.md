@@ -123,10 +123,16 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/irregular-and-complex/initialization/TCI.asl -->
 ```asl
-readonly func TCIOperation() => TileOperation
-begin
-    return TileOperation_TCI;
-end;
+    var result = destination;
+    assert result.allocated;
+    assert (result.layout == TileLayout_CUBE_M16 ||
+            result.layout == TileLayout_CUBE_M32);
+    assert result.valid_rows >= 1 && result.valid_columns >= 1;
+    assert TileTCIDataTypeSupported(result.data_type);
+    let row_step = SInt(step2d[63:32]);
+    let column_step = SInt(step2d[31:0]);
+    assert (row_step == -1 || row_step == 0 || row_step == 1) &&
+           (column_step == -1 || column_step == 0 || column_step == 1);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -148,52 +154,42 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/irregular-and-complex/initialization/TCI.asl -->
 ```asl
-pure func TCIDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileTCIDataTypeSupported(data_type);
-end;
-
-pure func TCIDefaultStart() => Word
-begin
-    return Zeros{PTO_XLEN};
-end;
-
-pure func TCIDefaultDescending() => boolean
-begin
-    return FALSE;
-end;
-
-readonly func TCIOperandsLegal(
-    destination: TileIndex,
-    start: Word,
-    descending: boolean) => boolean
-begin
-    return TileOperandsLegal_TCI(
-        destination,
-        start,
-        descending);
-end;
-
-readonly func TCIHandler() => TileSemanticHandler
-begin
-    return TileHandler_TCI;
-end;
-
-func ExecuteTCI(
-    destination: TileIndex,
-    start: Word,
-    descending: boolean)
-begin
-    assert TCIOperandsLegal(
-        destination,
-        start,
-        descending);
-    TCI(
-        destination,
-        start,
-        descending);
-end;
+    for row = 0 to result.valid_rows - 1 looplimit 65536 do
+        for column = 0 to result.valid_columns - 1 looplimit 65536 do
+            let element = TileLogicalLinearIndex(result,
+                row as integer {0..65535},
+                column as integer {0..65535});
+            if BundleExecutionMaskActiveAt(
+                   result.layout, row as integer {0..65535},
+                   column as integer {0..65535}) then
+                let row_offset = if row_step == -1 then
+                    Zeros{PTO_XLEN} - NaturalToWord(
+                        row as integer {0..65535})
+                else if row_step == 1 then
+                    NaturalToWord(row as integer {0..65535})
+                else
+                    Zeros{PTO_XLEN};
+                let column_offset = if column_step == -1 then
+                    Zeros{PTO_XLEN} - NaturalToWord(
+                        column as integer {0..65535})
+                else if column_step == 1 then
+                    NaturalToWord(column as integer {0..65535})
+                else
+                    Zeros{PTO_XLEN};
+                result = TileInfoWithLogicalElement(result, element,
+                    TileRawElementValue(
+                        start + row_offset + column_offset,
+                        result.data_type));
+            else
+                result = TileInfoWithLogicalElement(result, element,
+                    BundleExecutionMaskDestinationValue(
+                        result.layout, row as integer {0..65535},
+                        column as integer {0..65535}, Zeros{PTO_XLEN}));
+            end;
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    return TileWithPadding(result, TilePad_Null);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -118,11 +118,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/encoding/C.BSTART.asl -->
 ```asl
-readonly func CBSTARTEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_c_bstart_16_c4e238a9227a) ||
-           (operation == CommandOperation_c_bstart_16_f833d2a4753c);
-end;
+    let transfer = CommandBundleTransferOfForm(form);
+    let displacement = LSL(CommandSignedOffsetOfForm(instruction, form), 1);
+    let bytes = length_bits DIV 8;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -136,19 +134,11 @@ After any active predecessor block commits successfully, C.BSTART opens one Stan
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/encoding/C.BSTART.asl -->
 ```asl
-pure func CBSTARTTarget(
-    instruction_pc: Word,
-    displacement: bits(12))
-    => Word
-begin
-    return instruction_pc +
-        LSL(SignExtend{PTO_XLEN}(displacement), 1);
-end;
-
-readonly func CBSTARTHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteBundleStart;
-end;
+    let start = ReadTPC();
+    let next = start + (Zeros{PTO_XLEN} + bytes);
+    let target = start + displacement;
+    return OpenBundleAfterPredecessor(rules, instruction, descriptor,
+        BundleKind_Standard, transfer, start, target, next, next);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

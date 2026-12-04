@@ -103,11 +103,8 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/LSRGET.asl -->
 ```asl
-readonly func LSRGETOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_LSRGET;
-end;
+    let id = LSR_ID;
+    let d = UInt(RegDst);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -121,36 +118,13 @@ LSRGET is legal in any active block body for which the selected BARG word exists
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/LSRGET.asl -->
 ```asl
-readonly func LSRGETHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteLocalStateRegisterGet;
-end;
+    if !CurrentBARGWordApplicable(id) then
+        SetFault(Fault_BundleControl, ReadTPC());
+        return;
+    end;
 
-pure func LSRGETRequiresSystemBlock()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func LSRGETLocalRegisterIDLegal(
-    identifier: bits(12)) => boolean
-begin
-    return UInt(identifier) <= 2;
-end;
-
-pure func LSRGETBPCNApplicable(
-    kind: BundleKind) => boolean
-begin
-    return kind == BundleKind_Standard ||
-           kind == BundleKind_Floating;
-end;
-
-pure func LSRGETReadsBARG()
-    => boolean
-begin
-    return TRUE;
-end;
+    let value = ReadCurrentBARGWord(id);
+    Reg5(d) = value;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

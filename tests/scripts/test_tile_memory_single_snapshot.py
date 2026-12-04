@@ -26,8 +26,8 @@ class TileMemorySingleSnapshotTests(unittest.TestCase):
         cases = (
             (
                 "TLOAD",
-                "asl/tile/model/memory/load-store.asl",
-                "asl/tile/model/memory/load-store.asl",
+                "asl/tile/memory-and-data-movement/regular/TLOAD.asl",
+                "asl/tile/memory-and-data-movement/regular/TLOAD.asl",
                 "TLOADToValue",
                 "raw",
                 1,
@@ -35,8 +35,8 @@ class TileMemorySingleSnapshotTests(unittest.TestCase):
             ),
             (
                 "MGATHER",
-                "asl/tile/model/memory/gather-scatter.asl",
-                "asl/tile/model/memory/gather-scatter-values.asl",
+                "asl/tile/memory-and-data-movement/irregular/MGATHER.asl",
+                "asl/tile/memory-and-data-movement/irregular/MGATHER.asl",
                 "MGATHERToValue",
                 "raw",
                 2,
@@ -44,8 +44,8 @@ class TileMemorySingleSnapshotTests(unittest.TestCase):
             ),
             (
                 "MGATHER_MASK",
-                "asl/tile/model/memory/gather-scatter.asl",
-                "asl/tile/model/memory/gather-scatter-values.asl",
+                "asl/tile/memory-and-data-movement/irregular/MGATHER_MASK.asl",
+                "asl/tile/memory-and-data-movement/irregular/MGATHER_MASK.asl",
                 "MGATHER_MASKToValue",
                 "raw",
                 2,

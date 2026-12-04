@@ -130,10 +130,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/lifecycle/FEXIT.asl -->
 ```asl
-readonly func FEXITEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_fexit_32_37b663f2a34d);
-end;
+    let first = CommandDecodedReg5(instruction, form, CommandField_DstBegin);
+    let last = CommandDecodedReg5(instruction, form, CommandField_DstEnd);
+    let size = LSL(CommandDecodedWord(instruction, form, CommandField_uimm), 3);
+    let kind = FrameTemplate_Exit;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -141,29 +141,7 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/lifecycle/FEXIT.asl -->
 ```asl
-readonly func FEXITHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteFrameExit;
-end;
-
-func ExecuteFEXIT(begin_reg: Reg5Selector,
-                  end_reg: Reg5Selector,
-                  frame_size: Word)
-begin
-    ExitFrame(begin_reg, end_reg, frame_size);
-end;
-
-pure func FEXITUsesInclusiveRegisterRange()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FEXITRejectsInvalidFrameRange()
-    => boolean
-begin
-    return TRUE;
-end;
+    ExecuteFrameTemplate(kind, first, last, size);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

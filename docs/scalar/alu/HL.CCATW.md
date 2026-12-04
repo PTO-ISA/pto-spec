@@ -130,10 +130,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/HL.CCATW.asl -->
 ```asl
-readonly func HLCCATWOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_CCATW;
-end;
+    let d0 = UInt(RegDst0);
+    let d1 = UInt(RegDst1);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let shift = UInt(shamt);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -141,44 +142,19 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/HL.CCATW.asl -->
 ```asl
-readonly func HLCCATWHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteConcatenatePairW;
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
 
-pure func HLCCATWLowResult(
-    left: Word,
-    right: Word,
-    shift_amount: integer {0..127})
-    => Word
-begin
-    if shift_amount < 64 then
-        var packed: Word = Zeros{PTO_XLEN};
-        packed[31:0] = right[31:0];
-        packed[63:32] = left[31:0];
-        return SignExtend{PTO_XLEN}(
-            LSR(packed, shift_amount)[31:0]);
-    else
-        return Zeros{PTO_XLEN};
-    end;
-end;
+    var packed: bits(PTO_XLEN) = Zeros{PTO_XLEN};
+    packed[63:32] = left[31:0];
+    packed[31:0] = right[31:0];
+    let shifted = if shift < PTO_XLEN then LSR(packed, shift) else Zeros{PTO_XLEN};
 
-pure func HLCCATWHighResult(
-    left: Word,
-    right: Word,
-    shift_amount: integer {0..127})
-    => Word
-begin
-    if shift_amount < 64 then
-        var packed: Word = Zeros{PTO_XLEN};
-        packed[31:0] = right[31:0];
-        packed[63:32] = left[31:0];
-        return SignExtend{PTO_XLEN}(
-            LSR(packed, shift_amount)[63:32]);
-    else
-        return Zeros{PTO_XLEN};
-    end;
-end;
+    let low = SignExtend{PTO_XLEN}(shifted[31:0]);
+    let high = SignExtend{PTO_XLEN}(shifted[63:32]);
+
+    Reg5(d0) = low;
+    Reg5(d1) = high;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

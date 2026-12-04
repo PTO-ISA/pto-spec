@@ -133,11 +133,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/XOR.asl -->
 ```asl
-readonly func XOROperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_XOR;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let modifier = SrcRType;
+    let shift = UInt(shamt);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -145,60 +145,20 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/XOR.asl -->
 ```asl
-readonly func XORHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarBinary;
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
 
-pure func DecodeXORRightModifier(encoded: bits(2))
-    => ScalarRightModifier
-begin
-    case encoded of
-        when '00' => return ScalarRight_SignedWord;
-        when '01' => return ScalarRight_UnsignedWord;
-        when '10' => return ScalarRight_NegateOrNot;
-        when '11' => return ScalarRight_None;
+    var operand: bits(PTO_XLEN);
+    case modifier of
+        when '00' => operand = SignExtend{PTO_XLEN}(right[31:0]);
+        when '01' => operand = ZeroExtend{PTO_XLEN}(right[31:0]);
+        when '10' => operand = NOT(right);
+        when '11' => operand = right;
     end;
-end;
+    let shifted = LSL(operand, shift);
 
-pure func XORRightOperand(
-    right: Word,
-    encoded_modifier: bits(2),
-    shift_amount: integer {0..31})
-    => Word
-begin
-    let modifier = DecodeXORRightModifier(encoded_modifier);
-    let transformed = ModifyScalarOperand(right, modifier, TRUE);
-    let shifted = LSL(transformed, shift_amount);
-    return shifted;
-end;
-
-pure func XORResult(
-    left: Word,
-    right: Word,
-    encoded_modifier: bits(2),
-    shift_amount: integer {0..31})
-    => Word
-begin
-    let prepared_right = XORRightOperand(
-        right,
-        encoded_modifier,
-        shift_amount);
-    return ScalarBinary(ScalarBinary_XOR, left, prepared_right);
-end;
-
-pure func XORIsLogicalFamily()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func XORIsWordOperation()
-    => boolean
-begin
-    return FALSE;
-end;
+    let result: bits(PTO_XLEN) = left XOR shifted;
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

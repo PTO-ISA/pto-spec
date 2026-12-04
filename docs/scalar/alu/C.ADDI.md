@@ -111,10 +111,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/C.ADDI.asl -->
 ```asl
-readonly func CADDIOperation() => ScalarOperation
-begin
-    return ScalarOperation_C_ADDI;
-end;
+    let n = UInt(SrcL);
+    let immediate = SignExtend{PTO_XLEN}(simm5);
+    let d = 31;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -122,22 +121,10 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/C.ADDI.asl -->
 ```asl
-readonly func CADDIHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarBinary;
-end;
+    let left = Reg5(n);
 
-pure func CADDIResult(
-    left: Word,
-    encoded_immediate: bits(5))
-    => Word
-begin
-    let immediate = SignExtend{PTO_XLEN}(encoded_immediate);
-    return ScalarBinary(
-        ScalarBinary_ADD,
-        left,
-        immediate);
-end;
+    let result: bits(PTO_XLEN) = left + immediate;
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

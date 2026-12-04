@@ -161,10 +161,22 @@ Selects one absolute architectural GPR for B.IOR input or output binding.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/memory-and-data-movement/irregular/MGATHER_MASK.asl -->
 ```asl
-readonly func MGATHERMASKOperation() => TileOperation
-begin
-    return TileOperation_MGATHER_MASK;
-end;
+    let destination_tile = destination.value;
+    let index_tile = _Tiles[[indices]];
+    let mask_tile = _Tiles[[mask]];
+    assert IndexedTLSUNumericValueDescriptorLegal(destination_tile);
+    assert IndexedTLSUExecutionMaskContentsDefined(indices);
+    assert IndexedTLSUPredicateValuesLegal(mask);
+    assert IndexedTLSUDataShapeMatchesIndex(
+        destination_tile.valid_rows, destination_tile.valid_columns,
+        index_tile.valid_rows, index_tile.valid_columns,
+        destination_tile.data_type);
+    assert index_tile.valid_rows == mask_tile.valid_rows;
+    assert index_tile.valid_columns == mask_tile.valid_columns;
+    assert destination_tile.layout == index_tile.layout;
+    assert destination_tile.layout == mask_tile.layout;
+    assert IndexedTLSUMemoryIndexDataTypeLegal(index_tile.data_type);
+    assert IndexedTLSUOrdinaryTransferDataTypeLegal(destination_tile.data_type);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -186,34 +198,87 @@ When a GPR ExecutionMask is combined with a descriptor: B.IOR MaskLoGPR, MaskHiG
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/memory-and-data-movement/irregular/MGATHER_MASK.asl -->
 ```asl
-readonly func MGATHERMASKHandler() => TileSemanticHandler
-begin
-    return TileHandler_MGATHER_MASK;
-end;
-
-pure func MGATHERMASKUsesByteDisplacements()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func MGATHERMASKUsesMaskTile()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func MGATHERMASKIsAtomicMemoryOperation()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func MGATHERMASKWritesMemory()
-    => boolean
-begin
-    return FALSE;
-end;
+    var translated_addresses: TilePayload;
+    var active_lanes: bits(PTO_MODEL_TILE_ELEMENTS) =
+        Zeros{PTO_MODEL_TILE_ELEMENTS};
+    for row = 0 to index_tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to index_tile.valid_columns - 1 looplimit 65536 do
+            let index_element = TileStorageIndex(index_tile,
+                row as integer {0..65535}, column as integer {0..65535});
+            if BundleExecutionMaskActiveAt(
+                   index_tile.layout, row as integer {0..65535},
+                   column as integer {0..65535}) &&
+               ReadIndexedTLSUPredicate(mask,
+                row as integer {0..65535},
+                column as integer {0..65535}) then
+                let address = TileMemoryByteDisplacementAddress(base_address,
+                    index_tile.payload[[index_element]], index_tile.data_type);
+                let probe = ProbeTileMemoryAccess(address,
+                    destination_tile.data_type, FALSE);
+                if RaiseDataAccessFault(probe, address) then
+                    return destination.value;
+                end;
+                translated_addresses[[index_element]] = probe.translated_address;
+                active_lanes[index_element] = '1';
+            end;
+        end;
+    end;
+    var result = destination_tile;
+    for row = 0 to destination_tile.rows - 1 looplimit 65536 do
+        for column = 0 to destination_tile.columns - 1 looplimit 65536 do
+            let element = TileLogicalLinearIndex(destination_tile,
+                row as integer {0..65535}, column as integer {0..65535});
+            var inactive = FALSE;
+            if row < destination_tile.valid_rows &&
+               column < destination_tile.valid_columns then
+                let transfer_column = if TileDataTypeIsFourBit(
+                    destination_tile.data_type) then column DIVRM 2 else column;
+                inactive = !BundleExecutionMaskActiveAt(
+                    destination_tile.layout,
+                    row as integer {0..65535},
+                    transfer_column as integer {0..65535});
+            end;
+            let value = if inactive then
+                IndexedGatherInactiveDestinationValueForOutput(destination,
+                    row as integer {0..65535},
+                    column as integer {0..65535})
+            else TilePadValueForDataType(
+                pad_value, destination_tile.data_type);
+            result = TileInfoWithLogicalElementAndDefined(
+                result, element, value, TRUE);
+        end;
+    end;
+    for row = 0 to index_tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to index_tile.valid_columns - 1 looplimit 65536 do
+            let index_element = TileStorageIndex(index_tile,
+                row as integer {0..65535}, column as integer {0..65535});
+            if active_lanes[index_element] == '1' then
+                let raw = LoadTranslatedUnsigned(
+                    translated_addresses[[index_element]],
+                    TileMemoryElementBytes(destination_tile.data_type));
+                RecordIndexedLoadEvent(translated_addresses[[index_element]],
+                    TileMemoryElementBytes(destination_tile.data_type), raw,
+                    CurrentBundleMemoryOrder());
+                let first_column = if TileDataTypeIsFourBit(
+                    destination_tile.data_type) then 2 * column else column;
+                let first = TileLogicalLinearIndex(result,
+                    row as integer {0..65535},
+                    first_column as integer {0..65535});
+                result = TileInfoWithLogicalElementAndDefined(result, first,
+                    DecodeTileMemoryElementRaw(
+                        raw, destination_tile.data_type, FALSE), TRUE);
+                if TileDataTypeIsFourBit(destination_tile.data_type) then
+                    let second = TileLogicalLinearIndex(result,
+                        row as integer {0..65535},
+                        (first_column + 1) as integer {0..65535});
+                    result = TileInfoWithLogicalElementAndDefined(result, second,
+                        DecodeTileMemoryElementRaw(
+                            raw, destination_tile.data_type, TRUE), TRUE);
+                end;
+            end;
+        end;
+    end;
+    return TileWithPhysicalRegionDefined(result);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

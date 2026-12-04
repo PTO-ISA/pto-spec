@@ -126,10 +126,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/HL.LDIP.U.asl -->
 ```asl
-readonly func HLLDIPUOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_LDIP_U;
-end;
+    let d0 = UInt(RegDst0);
+    let d1 = UInt(RegDst1);
+    let n = UInt(SrcL);
+    let offset = SignExtend{PTO_XLEN}(simm17);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -137,53 +137,22 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/HL.LDIP.U.asl -->
 ```asl
-readonly func HLLDIPUHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarLoadPair;
-end;
+    let base = Reg5(n);
+    let address = base + offset;
+    let second_address = address + 8;
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func HLLDIPUAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_LoadPair;
-end;
+    let (ok0, access0) = ProbeMem(address, 8, 8, FALSE, request);
+    if !ok0 then return; end;
+    let (ok1, access1) = ProbeMem(second_address, 8, 8, FALSE, request);
+    if !ok1 then return; end;
 
-pure func HLLDIPUAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Immediate;
-end;
-
-pure func HLLDIPUAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 8;
-end;
-
-pure func HLLDIPUAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 0;
-end;
-
-pure func HLLDIPUAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_None;
-end;
-
-pure func HLLDIPUAGUSignedLoad()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func HLLDIPUAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    let first = ReadMemValue(access0);
+    let second = ReadMemValue(access1);
+    RecordMemRead(access0, first);
+    RecordMemRead(access1, second);
+    Reg5(d0) = first;
+    Reg5(d1) = second;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -7,14 +7,11 @@
 // declared in this owner. The operation region below is the executable binding
 // for every accepted decision that names this mnemonic.
 // NDF-END: PTO-BSTART-SFU-DECISION-BINDING-001
-// DOC-BEGIN: decode
 readonly func BSTARTSFUEncodingMatches(
     operation: CommandOperation) => boolean
 begin
     return BSTARTTEPLEncodingMatches(operation);
 end;
-// DOC-END: decode
-// DOC-BEGIN: operation
 readonly func BSTARTSFUHandler() => CommandSemanticHandler
 begin
     return BSTARTTEPLHandler();
@@ -30,4 +27,18 @@ pure func BSTARTSFUAcceptsTileOperation(
 begin
     return TileTEPLAliasAcceptsOperation(TileTEPLAlias_SFU, operation);
 end;
-// DOC-END: operation
+
+func ExecuteBSTARTSFU(
+    rules: NumericApplicabilityRuleSet, instruction: bits(64),
+    length_bits: integer {16,32,48,64}, carrier: BundleOperationDescriptor)
+    => CommandExecutionStatus
+begin
+    // DOC-BEGIN: decode
+    // The assigned SFU alias is encoded by the BSTART.TEPL carrier.
+    let descriptor = carrier;
+    // DOC-END: decode
+
+    // DOC-BEGIN: operation
+    return ExecuteBSTARTTEPL(rules, instruction, length_bits, descriptor);
+    // DOC-END: operation
+end;

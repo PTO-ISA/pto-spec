@@ -120,10 +120,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/HL.MIADD.asl -->
 ```asl
-readonly func HLMIADDOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_MIADD;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let immediate = UInt(uimm19);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -131,18 +131,14 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/HL.MIADD.asl -->
 ```asl
-readonly func HLMIADDHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarMultiplyImmediateAdd;
-end;
-pure func HLMIADDResult(
-    left: Word,
-    right: Word,
-    immediate: bits(19))
-    => Word
-begin
-    return ScalarMultiplyImmediateAdd(left, right, immediate, FALSE);
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
+
+    let multiplier: integer = UInt(right);
+    let product = ToWord(multiplier * immediate);
+    let result: bits(PTO_XLEN) = left + product;
+
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

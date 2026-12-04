@@ -1,31 +1,26 @@
-// PTO-INSTRUCTION: {"assembly":["cmp.lti SrcL, simm, ->{t, u, Rd}"],"block":[],"catalog_indices":[64],"catalog_records":[{"asm":"cmp.lti SrcL, simm, ->{t, u, Rd}","constraints":[],"encoding":[{"index":0,"mask":"0x0000707f","match":"0x00004055","width_bits":32}],"encoding_kind":"L32","fields":[{"name":"RegDst","pieces":[{"instruction_lsb":7,"value_lsb":0,"width":5}],"signedness":"encoding-defined","width":5},{"name":"SrcL","pieces":[{"instruction_lsb":15,"value_lsb":0,"width":5}],"signedness":"encoding-defined","width":5},{"name":"simm12","pieces":[{"instruction_lsb":20,"value_lsb":0,"width":12}],"signedness":"signed","width":12}],"form_id":"cmp_lti_32_02d3081d120b","length_bits":32,"mnemonic":"CMP.LTI","semantic_family":"BRU","semantic_group":"BRU","semantic_handler":"ExecuteCompare","semantic_summary":"CMP.LTI - Compare scalar operands and write the encoded boolean result.","status":"accepted"}],"classification":["bru"],"contract":{"block_composition":["none"],"canonical_assembly":["cmp.lti SrcL, simm, ->{t, u, Rd}"],"defaults":["The selected assembly form determines which fields are present; every present field carries its encoded value and no encoded zero means omission."],"encoding_class":"standalone-encoded","examples":["cmp.lti SrcL, simm, ->{t, u, Rd}"],"exceptions":["Reserved field encodings raise Fault_IllegalInstruction before effects; handler-specific arithmetic, memory, control-flow, system-register, and privilege faults follow the embedded normative ASL operation."],"field_contracts":{},"field_zero_meanings":{"RegDst":"Encoded zero names the architectural zero GPR.","SrcL":"Encoded zero names the architectural zero GPR.","simm12":"Encoded zero supplies numeric zero for the 12-bit signed immediate or displacement."},"legality":["Every value in each unconstrained encoded field is assigned; constrained complements are reserved and reject before effects."],"memory_effects":["none"],"operands":[{"field":"RegDst","role":"absolute GPR destination"},{"field":"SrcL","role":"left absolute GPR source"},{"field":"simm12","role":"12-bit signed immediate or displacement"}],"ordering":["none"],"standalone_opcode":true,"state_effects":["CMP.LTI - Compare scalar operands and write the encoded boolean result.","After decode and legality checks, execute the normative ExecuteCompare ASL handler; no other architectural state is modified."]},"depends_on":["PTO-BLOCK-MODEL-SCHEMA-BUNDLE-ENCODING"],"id":"PTO-SCALAR-CMP-LTI","mnemonic":"CMP.LTI","summary":"CMP.LTI - Compare scalar operands and write the encoded boolean result.","surface":"scalar"}
+// PTO-INSTRUCTION: {"assembly":["cmp.lti SrcL, simm, ->{t, u, Rd}"],"block":[],"catalog_indices":[64],"catalog_records":[{"asm":"cmp.lti SrcL, simm, ->{t, u, Rd}","constraints":[],"encoding":[{"index":0,"mask":"0x0000707f","match":"0x00004055","width_bits":32}],"encoding_kind":"L32","fields":[{"name":"RegDst","pieces":[{"instruction_lsb":7,"value_lsb":0,"width":5}],"signedness":"encoding-defined","width":5},{"name":"SrcL","pieces":[{"instruction_lsb":15,"value_lsb":0,"width":5}],"signedness":"encoding-defined","width":5},{"name":"simm12","pieces":[{"instruction_lsb":20,"value_lsb":0,"width":12}],"signedness":"signed","width":12}],"form_id":"cmp_lti_32_02d3081d120b","length_bits":32,"mnemonic":"CMP.LTI","semantic_family":"BRU","semantic_group":"BRU","semantic_handler":"ExecuteCompare","semantic_summary":"CMP.LTI - Compare scalar operands and write the encoded boolean result.","status":"accepted"}],"classification":["bru"],"contract":{"block_composition":["none"],"canonical_assembly":["cmp.lti SrcL, simm, ->{t, u, Rd}"],"defaults":["The selected assembly form determines which fields are present; every present field carries its encoded value and no encoded zero means omission."],"encoding_class":"standalone-encoded","examples":["cmp.lti SrcL, simm, ->{t, u, Rd}"],"exceptions":["Reserved field encodings raise Fault_IllegalInstruction before effects; handler-specific arithmetic, memory, control-flow, system-register, and privilege faults follow the embedded normative ASL operation."],"field_contracts":{},"field_zero_meanings":{"RegDst":"Encoded zero names the architectural zero GPR.","SrcL":"Encoded zero names the architectural zero GPR.","simm12":"Encoded zero supplies numeric zero for the 12-bit signed immediate or displacement."},"legality":["Every value in each unconstrained encoded field is assigned; constrained complements are reserved and reject before effects."],"memory_effects":["none"],"operands":[{"field":"RegDst","role":"absolute GPR destination"},{"field":"SrcL","role":"left absolute GPR source"},{"field":"simm12","role":"12-bit signed immediate or displacement"}],"ordering":["none"],"standalone_opcode":true,"state_effects":["CMP.LTI - Compare scalar operands and write the encoded boolean result.","After decode and legality checks, execute the normative ExecuteCompare ASL handler; no other architectural state is modified."]},"depends_on":["PTO-BLOCK-MODEL-SCHEMA-BUNDLE-ENCODING","PTO-SCALAR-MODEL-TYPES-OPERANDS","PTO-SCALAR-MODEL-DISPATCH-DECODE","PTO-SCALAR-MODEL-BRU-SEMANTICS"],"id":"PTO-SCALAR-CMP-LTI","mnemonic":"CMP.LTI","summary":"CMP.LTI - Compare scalar operands and write the encoded boolean result.","surface":"scalar"}
 // PTO-REVIEW: {"review_method":"formal-definition-read","outcome":"FORMAL-COMPLETE","reviewed_fields":["assembly","encoding","defaults","operation","state","memory","ordering","faults","reserved"]}
-// DOC-BEGIN: decode
-readonly func CMPLTIOperation() => ScalarOperation
+func ExecuteCMPLTI(instruction: bits(48),
+                   form: integer {0..PTO_SCALAR_FORM_COUNT-1})
 begin
-    return ScalarOperation_CMP_LTI;
-end;
-// DOC-END: decode
-// DOC-BEGIN: operation
-readonly func CMPLTIHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteCompare;
-end;
+    let RegDst: bits(5) = DecodeScalarOperandRaw(
+        instruction, form, ScalarField_RegDst)[4:0];
+    let SrcL: bits(5) = DecodeScalarOperandRaw(
+        instruction, form, ScalarField_SrcL)[4:0];
+    let simm12: bits(12) = DecodeScalarOperandRaw(
+        instruction, form, ScalarField_simm12)[11:0];
 
-pure func CMPLTICondition()
-    => ScalarCondition
-begin
-    return ScalarCondition_LT;
-end;
+    // DOC-BEGIN: decode
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let immediate = SignExtend{PTO_XLEN}(simm12);
+    // DOC-END: decode
 
-pure func CMPLTIResult(
-    left: Word,
-    right: Word)
-    => boolean
-begin
-    return ConditionHolds(
-        CMPLTICondition(),
-        left,
-        right);
+    // DOC-BEGIN: operation
+    let left = Reg5(n);
+    let condition = SInt(left) < SInt(immediate);
+
+    let result = if condition then Zeros{PTO_XLEN} + 1 else Zeros{PTO_XLEN};
+    Reg5(d) = result;
+    // DOC-END: operation
 end;
-// DOC-END: operation

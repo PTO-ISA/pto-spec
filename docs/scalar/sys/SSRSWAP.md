@@ -106,11 +106,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/SSRSWAP.asl -->
 ```asl
-readonly func SSRSWAPOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_SSRSWAP;
-end;
+    let address = ZeroExtend{24}(SSR_ID);
+    let n = UInt(SrcL);
+    let d = UInt(RegDst);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -124,35 +122,16 @@ SSRSWAP executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/SSRSWAP.asl -->
 ```asl
-readonly func SSRSWAPHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteSystemRegisterSwap;
-end;
+    if !SystemRegisterSwapPermitted(address) then
+        SetFault(Fault_IllegalInstruction, ReadPC());
+        return;
+    end;
 
-pure func SSRSWAPRequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func SSRSWAPSystemTransferKind()
-    => bits(2)
-begin
-    return '10';
-end;
-
-pure func SSRSWAPSystemAddressWidth()
-    => integer {5,12,24}
-begin
-    return 12;
-end;
-
-pure func SSRSWAPPushesTemporaryT()
-    => boolean
-begin
-    return FALSE;
-end;
+    let value = Reg5(n);
+    let old = SwapSystemRegisterAddress(address, value);
+    if _LastFault == Fault_None then
+        Reg5(d) = old;
+    end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

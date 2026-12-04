@@ -113,10 +113,10 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/elementwise-tile-tile/arithmetic/TFMA.asl -->
 ```asl
-readonly func TFMAOperation() => TileOperation
-begin
-    return TileOperation_TFMA;
-end;
+    let destination_tile = destination.value;
+    let left_tile = _Tiles[[source_left]];
+    let right_tile = _Tiles[[source_right]];
+    let addend_tile = _Tiles[[addend]];
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -137,55 +137,43 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/elementwise-tile-tile/arithmetic/TFMA.asl -->
 ```asl
-pure func TFMADataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileFusedMultiplyAddDataTypeSupported(data_type);
-end;
-
-readonly func TFMAOperandsLegal(
-    destination: TileIndex,
-    source_left: TileIndex,
-    source_right: TileIndex,
-    addend: TileIndex) => boolean
-begin
-    return TileOperandsLegal_TFMA(
-        destination,
-        source_left,
-        source_right,
-        addend);
-end;
-
-func TFMAValue(
-    data_type: TileDataType,
-    left: Word,
-    right: Word,
-    addend: Word) => (Word, bits(5))
-begin
-    return TileFixedFusedMultiplyAddValue(
-        data_type,
-        left,
-        right,
-        addend);
-end;
-
-readonly func TFMAHandler() => TileSemanticHandler
-begin
-    return TileHandler_TFMA;
-end;
-
-func ExecuteTFMA(
-    destination: TileIndex,
-    source_left: TileIndex,
-    source_right: TileIndex,
-    addend: TileIndex)
-begin
-    TFMA(
-        destination,
-        source_left,
-        source_right,
-        addend);
-end;
+    var result_tile = destination_tile;
+    var flags = Zeros{5};
+    for row = 0 to destination_tile.valid_rows - 1 looplimit 65536 do
+        for column = 0 to destination_tile.valid_columns - 1 looplimit 65536 do
+            let element = TileLogicalLinearIndex(
+                destination_tile,
+                row as integer {0..65535},
+                column as integer {0..65535});
+            var result = Zeros{PTO_XLEN};
+            var element_flags = Zeros{5};
+            if BundleExecutionMaskActiveAt(
+                   destination_tile.layout, row as integer {0..65535},
+                   column as integer {0..65535}) then
+                let (active_result, active_flags) =
+                    TileFixedFusedMultiplyAddValue(
+                        destination_tile.data_type,
+                        TileReadLogicalElement(left_tile, element),
+                        TileReadLogicalElement(right_tile, element),
+                        TileReadLogicalElement(addend_tile, element));
+                result = active_result;
+                element_flags = active_flags;
+            else
+                result = BundleExecutionMaskDestinationValue(
+                    destination_tile.layout, row as integer {0..65535},
+                    column as integer {0..65535}, Zeros{PTO_XLEN});
+            end;
+            result_tile = TileInfoWithLogicalElement(result_tile, element,
+                result);
+            flags = flags OR element_flags;
+        end;
+    end;
+    result_tile = TileWithValidRegionDefined(result_tile);
+    result_tile = TileWithPadding(
+        result_tile,
+        CurrentBundlePadValue());
+    ScalarFPRecordFlags(flags);
+    return result_tile;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -137,11 +137,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/OR.asl -->
 ```asl
-readonly func OROperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_OR;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let modifier = SrcRType;
+    let shift = UInt(shamt);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -149,60 +149,20 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/OR.asl -->
 ```asl
-readonly func ORHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarBinary;
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
 
-pure func DecodeORRightModifier(encoded: bits(2))
-    => ScalarRightModifier
-begin
-    case encoded of
-        when '00' => return ScalarRight_SignedWord;
-        when '01' => return ScalarRight_UnsignedWord;
-        when '10' => return ScalarRight_NegateOrNot;
-        when '11' => return ScalarRight_None;
+    var operand: bits(PTO_XLEN);
+    case modifier of
+        when '00' => operand = SignExtend{PTO_XLEN}(right[31:0]);
+        when '01' => operand = ZeroExtend{PTO_XLEN}(right[31:0]);
+        when '10' => operand = NOT(right);
+        when '11' => operand = right;
     end;
-end;
+    let shifted = LSL(operand, shift);
 
-pure func ORRightOperand(
-    right: Word,
-    encoded_modifier: bits(2),
-    shift_amount: integer {0..31})
-    => Word
-begin
-    let modifier = DecodeORRightModifier(encoded_modifier);
-    let transformed = ModifyScalarOperand(right, modifier, TRUE);
-    let shifted = LSL(transformed, shift_amount);
-    return shifted;
-end;
-
-pure func ORResult(
-    left: Word,
-    right: Word,
-    encoded_modifier: bits(2),
-    shift_amount: integer {0..31})
-    => Word
-begin
-    let prepared_right = ORRightOperand(
-        right,
-        encoded_modifier,
-        shift_amount);
-    return ScalarBinary(ScalarBinary_OR, left, prepared_right);
-end;
-
-pure func ORIsLogicalFamily()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func ORIsWordOperation()
-    => boolean
-begin
-    return FALSE;
-end;
+    let result: bits(PTO_XLEN) = left OR shifted;
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

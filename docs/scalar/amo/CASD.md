@@ -140,10 +140,12 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/amo/CASD.asl -->
 ```asl
-readonly func CASDOperation() => ScalarOperation
-begin
-    return ScalarOperation_CASD;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let replacement = UInt(SrcD);
+    let order = MemOrder(aq == '1', rl == '1');
+    let far_hint = FALSE;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -151,34 +153,17 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/amo/CASD.asl -->
 ```asl
-readonly func CASDHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_CompareAndSwap;
-end;
+    let address = AtomicAddress(Reg5(n), far_hint);
+    let expected = Reg5(m);
+    let desired = Reg5(replacement);
 
-pure func CASDCompareSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 8;
-end;
+    let request = MemRequest(order, scope, MemoryRequestClass_Scalar);
+    let (ok, access) = ProbeAtomic(address, 8, request);
+    if !ok then return; end;
 
-pure func CASDHasFarField()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func CASDZeroExtendsOldValue()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func CASDSignExtendsOldValue()
-    => boolean
-begin
-    return FALSE;
-end;
+    let (txn, old) = BeginAtomic(access);
+    EndAtomic(txn, old == expected, desired);
+    Reg5(d) = old;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

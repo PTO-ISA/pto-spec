@@ -14,9 +14,5 @@ begin
     assert status == ScalarExecution_Executed;
     assert ReadGPR(1) == Ones{PTO_XLEN};
     assert ReadTPC() == Zeros{PTO_XLEN} + 0x46;
-    assert HLSUBIWImmediateWidth() == 24;
-    assert HLSUBIWImmediateIsUnsigned();
-    assert HLSUBIWIsWordOperation();
-    assert HLSUBIWResult(Zeros{PTO_XLEN}, immediate) == Ones{PTO_XLEN};
     return 0;
 end;

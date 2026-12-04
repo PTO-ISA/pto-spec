@@ -141,10 +141,12 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/amo/CASH.asl -->
 ```asl
-readonly func CASHOperation() => ScalarOperation
-begin
-    return ScalarOperation_CASH;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let replacement = UInt(SrcD);
+    let order = MemOrder(aq == '1', rl == '1');
+    let far_hint = FALSE;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -152,34 +154,17 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/amo/CASH.asl -->
 ```asl
-readonly func CASHHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_CompareAndSwap;
-end;
+    let address = AtomicAddress(Reg5(n), far_hint);
+    let expected = Reg5(m)[15:0];
+    let desired = ZeroExtend{PTO_XLEN}(Reg5(replacement)[15:0]);
 
-pure func CASHCompareSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 2;
-end;
+    let request = MemRequest(order, scope, MemoryRequestClass_Scalar);
+    let (ok, access) = ProbeAtomic(address, 2, request);
+    if !ok then return; end;
 
-pure func CASHHasFarField()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func CASHZeroExtendsOldValue()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func CASHSignExtendsOldValue()
-    => boolean
-begin
-    return FALSE;
-end;
+    let (txn, old) = BeginAtomic(access);
+    EndAtomic(txn, old[15:0] == expected, desired);
+    Reg5(d) = ZeroExtend{PTO_XLEN}(old[15:0]);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -48,9 +48,6 @@ begin
     assert _MemoryEvents[[0]].write_performed;
     assert _MemoryEvents[[0]].order == MemoryOrder_Release;
 
-    assert SWADDAtomicOperation() == Atomic_ADD;
-    assert SWADDAtomicSizeBytes() == 4;
-    assert !SWADDPublishesOldValue();
 end;
 
 func main() => integer

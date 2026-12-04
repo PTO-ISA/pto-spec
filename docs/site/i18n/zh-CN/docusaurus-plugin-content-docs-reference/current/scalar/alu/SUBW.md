@@ -131,11 +131,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/SUBW.asl -->
 ```asl
-readonly func SUBWOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_SUBW;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let modifier = SrcRType;
+    let shift = UInt(shamt);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -143,60 +143,20 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/SUBW.asl -->
 ```asl
-readonly func SUBWHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarBinaryW;
-end;
+    let left = Reg5(n);
+    let right = Reg5(m);
 
-pure func DecodeSUBWRightModifier(encoded: bits(2))
-    => ScalarRightModifier
-begin
-    case encoded of
-        when '00' => return ScalarRight_SignedWord;
-        when '01' => return ScalarRight_UnsignedWord;
-        when '10' => return ScalarRight_NegateOrNot;
-        when '11' => return ScalarRight_None;
+    var operand: bits(PTO_XLEN);
+    case modifier of
+        when '00' => operand = SignExtend{PTO_XLEN}(right[31:0]);
+        when '01' => operand = ZeroExtend{PTO_XLEN}(right[31:0]);
+        when '10' => operand = Zeros{PTO_XLEN} - right;
+        when '11' => operand = right;
     end;
-end;
+    let shifted = LSL(operand, shift);
 
-pure func SUBWRightOperand(
-    right: Word,
-    encoded_modifier: bits(2),
-    shift_amount: integer {0..31})
-    => Word
-begin
-    let modifier = DecodeSUBWRightModifier(encoded_modifier);
-    let transformed = ModifyScalarOperand(right, modifier, FALSE);
-    let shifted = LSL(transformed, shift_amount);
-    return shifted;
-end;
-
-pure func SUBWResult(
-    left: Word,
-    right: Word,
-    encoded_modifier: bits(2),
-    shift_amount: integer {0..31})
-    => Word
-begin
-    let prepared_right = SUBWRightOperand(
-        right,
-        encoded_modifier,
-        shift_amount);
-    return ScalarBinaryW(ScalarBinary_SUB, left, prepared_right);
-end;
-
-pure func SUBWIsLogicalFamily()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func SUBWIsWordOperation()
-    => boolean
-begin
-    return TRUE;
-end;
+    let result: bits(32) = left[31:0] - shifted[31:0];
+    Reg5(d) = SignExtend{PTO_XLEN}(result);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

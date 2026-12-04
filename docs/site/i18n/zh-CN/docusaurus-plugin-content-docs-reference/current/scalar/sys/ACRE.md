@@ -110,11 +110,8 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/ACRE.asl -->
 ```asl
-readonly func ACREOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_ACRE;
-end;
+    let request = RRA_Type;
+    // Shared decode admits 0000 and 0001, which select the same recovery operation.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -128,29 +125,30 @@ ACRE executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/ACRE.asl -->
 ```asl
-readonly func ACREHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ArchitectureEnterRequest;
-end;
-
-pure func ACRERequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func ACRERequestTypeLegal(
-    request_type: bits(4)) => boolean
-begin
-    return request_type == '0000' || request_type == '0001';
-end;
-
-pure func ACREIsImplicitBlockStop()
-    => boolean
-begin
-    return TRUE;
-end;
+    // Request types 0 and 1 are architectural aliases in PTO v0. Both restore
+    // the same complete visible snapshot; a future profile must use a distinct
+    // identity before assigning different recovery behavior.
+    if request != '0000' && request != '0001' then
+        SetFault(Fault_IllegalInstruction, ReadPC());
+        return;
+    end;
+    let target = CurrentACR();
+    let recovery_context = _TrapContexts[[target]];
+    if !TrapContextRecoverable(target) then
+        SetFault(Fault_ExecutionStateCheck, ReadPC());
+        if recovery_context.valid then
+            _TrapContexts[[target]] = recovery_context;
+        end;
+        return;
+    end;
+    if !CompleteBundleAt(_BundleSequentialPC) then
+        _TrapContexts[[target]] = recovery_context;
+        return;
+    end;
+    let recovered = RecoverTrapContext(target);
+    assert recovered;
+    _ArchitectureRequestEpoch = _ArchitectureRequestEpoch + 1;
+    _ControlRequestOperand[3:0] = request;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

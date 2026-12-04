@@ -102,11 +102,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/EBREAK.asl -->
 ```asl
-readonly func EBREAKOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_EBREAK;
-end;
+    let cause = ZeroExtend{24}(imm4);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -120,29 +116,7 @@ EBREAK executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/EBREAK.asl -->
 ```asl
-readonly func EBREAKHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_SoftwareBreakpoint;
-end;
-
-pure func EBREAKRequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func EBREAKBreakpointImmediateWidth()
-    => integer {4,5}
-begin
-    return 4;
-end;
-
-pure func EBREAKBreakpointPublishesTrapCause()
-    => boolean
-begin
-    return TRUE;
-end;
+    SetFaultWithCause(Fault_SoftwareBreakpoint, ReadPC(), cause);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

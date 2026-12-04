@@ -2,7 +2,7 @@
   "schema": "pto.site-instruction-projection.v1",
   "unitId": "PTO-TILE-TLOAD",
   "ownerSource": "asl/tile/memory-and-data-movement/regular/TLOAD.asl",
-  "ownerSourceSha256": "c64e62e3266aeda7631fb1bf05bf8569f106f3eca5a779a0ae083991f9d74679",
+  "ownerSourceSha256": "7895d212ece9253a19ef3efc70307a9d17f44f8174869edfa47e3c5fd279ba02",
   "composition": {
     "owner": "PTO-TILE-TLOAD",
     "variants": [
@@ -1077,8 +1077,8 @@
         "sharedRegions": [],
         "status": "source-gap",
         "gap": {
-          "en": "The current owner exposes instruction selection but no operand-binding Decode procedure.",
-          "zh-CN": "当前 owner 仅暴露指令选择，没有操作数绑定 Decode 过程。"
+          "en": "The shared bundle dispatcher binds the encoded operands before the owner receives the prepared Tile and GM addressing inputs.",
+          "zh-CN": "共享 bundle dispatcher 绑定编码操作数，随后将准备好的 Tile 和 GM 寻址输入交给指令体。"
         },
         "ownerSymbols": [
           "TLOADOperation"
@@ -1269,7 +1269,7 @@
         },
         "sharedRegions": [
           {
-            "sourcePath": "asl/tile/model/memory/load-store.asl",
+            "sourcePath": "asl/tile/memory-and-data-movement/regular/TLOAD.asl",
             "label": {
               "en": "Local first-fault load",
               "zh-CN": "Local 首 fault 载入"
@@ -1279,11 +1279,11 @@
               "zh-CN": "逐元素探测并载入 Local；首个 fault 时保留已完成元素，仅在完整成功后应用 CUBE 尾部 PadValue。"
             },
             "symbols": [
-              "TLOAD"
+              "TLOADToValue"
             ]
           },
           {
-            "sourcePath": "asl/tile/model/memory/shared-movement.asl",
+            "sourcePath": "asl/tile/memory-and-data-movement/regular/TLOAD.asl",
             "label": {
               "en": "Shared first-fault load",
               "zh-CN": "Shared 首 fault 载入"
@@ -1348,13 +1348,11 @@
           "zh-CN": "使用具名 typed locals 表达目标形状、dtype、layout、base 与字节跨度，再通过 mnemonic-specific 可执行 wrapper 调用共享内存 helper。"
         },
         "sharedRegions": [],
-        "status": "source-gap",
-        "gap": {
-          "en": "The current owner binds the generic Tile handler; executable effects remain in the referenced shared modules.",
-          "zh-CN": "当前 owner 绑定通用 Tile handler；可执行效果位于下方引用的共享模块。"
-        },
+        "status": "complete",
+        "gap": null,
         "ownerSymbols": [
-          "TLOADHandler"
+          "TLOADToValue",
+          "TLOADShared"
         ],
         "facts": [
           {

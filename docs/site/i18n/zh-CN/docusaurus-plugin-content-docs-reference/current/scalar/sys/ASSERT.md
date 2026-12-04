@@ -104,11 +104,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/ASSERT.asl -->
 ```asl
-readonly func ASSERTOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_ASSERT;
-end;
+    let n = UInt(SrcL);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -122,29 +118,10 @@ ASSERT executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/ASSERT.asl -->
 ```asl
-readonly func ASSERTHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ArchitectureAssert;
-end;
-
-pure func ASSERTRequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func ASSERTFaultsWhenZero()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func ASSERTPreservesSource()
-    => boolean
-begin
-    return TRUE;
-end;
+    let value = Reg5(n);
+    if value == Zeros{PTO_XLEN} then
+        SetFault(Fault_Assert, ReadTPC());
+    end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -108,10 +108,8 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/HL.LIS.asl -->
 ```asl
-readonly func HLLISOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_LIS;
-end;
+    let d = UInt(RegDst);
+    let immediate = SignExtend{PTO_XLEN}(simm32);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -119,17 +117,7 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/HL.LIS.asl -->
 ```asl
-readonly func HLLISHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_MaterializeLongSigned;
-end;
-
-pure func HLLISResult(
-    encoded_immediate: bits(32))
-    => Word
-begin
-    return MaterializeLongSigned(encoded_immediate);
-end;
+    Reg5(d) = immediate;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

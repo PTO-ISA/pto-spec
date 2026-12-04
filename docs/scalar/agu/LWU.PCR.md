@@ -115,10 +115,8 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/LWU.PCR.asl -->
 ```asl
-readonly func LWUPCROperation() => ScalarOperation
-begin
-    return ScalarOperation_LWU_PCR;
-end;
+    let d = UInt(RegDst);
+    let offset = LSL(SignExtend{PTO_XLEN}(simm17), 2);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -126,53 +124,16 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/LWU.PCR.asl -->
 ```asl
-readonly func LWUPCRHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarLoad;
-end;
+    var base = ReadTPC();
+    base[1:0] = Zeros{2};
+    let address = base + offset;
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func LWUPCRAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_Load;
-end;
+    let (ok, access) = ProbeMem(address, 4, 4, FALSE, request);
+    if !ok then return; end;
 
-pure func LWUPCRAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_PCRelative;
-end;
-
-pure func LWUPCRAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 4;
-end;
-
-pure func LWUPCRAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 2;
-end;
-
-pure func LWUPCRAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_None;
-end;
-
-pure func LWUPCRAGUSignedLoad()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func LWUPCRAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    let value = MemRead(access);
+    Reg5(d) = ZeroExtend{PTO_XLEN}(value[31:0]);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -92,10 +92,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/amo/SD.SUB.asl -->
 ```asl
-readonly func SDSUBOperation() => ScalarOperation
-begin
-    return ScalarOperation_SD_SUB;
-end;
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let order = MemOrder(FALSE, rl == '1');
+    let far_hint = FALSE;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -103,29 +103,17 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/amo/SD.SUB.asl -->
 ```asl
-readonly func SDSUBHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_AtomicReadModifyWrite;
-end;
+    let address = AtomicAddress(Reg5(n), far_hint);
+    let operand = Reg5(m);
 
-pure func SDSUBAtomicOperation()
-    => AtomicOperation
-begin
-    return Atomic_SUB;
-end;
+    let request = MemRequest(order, scope, MemoryRequestClass_Scalar);
+    let (ok, access) = ProbeAtomic(address, 8, request);
+    if !ok then return; end;
 
-pure func SDSUBAtomicSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 8;
-end;
-
-pure func SDSUBPublishesOldValue()
-    => boolean
-begin
-    return FALSE;
-end;
+    let (txn, old) = BeginAtomic(access);
+    let previous = old;
+    let result: bits(64) = previous - operand;
+    EndAtomic(txn, TRUE, result);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

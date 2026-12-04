@@ -118,11 +118,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/XORI.asl -->
 ```asl
-readonly func XORIOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_XORI;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let immediate = SignExtend{PTO_XLEN}(simm12);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -130,29 +128,10 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/XORI.asl -->
 ```asl
-readonly func XORIHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarBinary;
-end;
+    let left = Reg5(n);
 
-pure func XORIImmediateWidth()
-    => integer {1..64}
-begin
-    return 12;
-end;
-
-pure func XORIImmediateIsSigned()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func XORIIsWordOperation()
-    => boolean
-begin
-    return FALSE;
-end;
+    let result: bits(PTO_XLEN) = left XOR immediate;
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

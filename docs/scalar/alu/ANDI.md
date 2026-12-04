@@ -112,11 +112,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/ANDI.asl -->
 ```asl
-readonly func ANDIOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_ANDI;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let immediate = SignExtend{PTO_XLEN}(simm12);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -124,29 +122,10 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/ANDI.asl -->
 ```asl
-readonly func ANDIHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarBinary;
-end;
+    let left = Reg5(n);
 
-pure func ANDIImmediateWidth()
-    => integer {1..64}
-begin
-    return 12;
-end;
-
-pure func ANDIImmediateIsSigned()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func ANDIIsWordOperation()
-    => boolean
-begin
-    return FALSE;
-end;
+    let result: bits(PTO_XLEN) = left AND immediate;
+    Reg5(d) = result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

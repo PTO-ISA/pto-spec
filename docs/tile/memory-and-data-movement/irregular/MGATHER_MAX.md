@@ -123,10 +123,8 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/memory-and-data-movement/irregular/MGATHER_MAX.asl -->
 ```asl
-readonly func MGATHERMAXEncodingMatches(operation: TileOperation) => boolean
-begin
-    return operation == TileOperation_MGATHER_MAX;
-end;
+    let observed = old;
+    let operand = value;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -147,14 +145,10 @@ When a GPR ExecutionMask is combined with a descriptor: B.IOR MaskLoGPR, MaskHiG
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/memory-and-data-movement/irregular/MGATHER_MAX.asl -->
 ```asl
-readonly func MGATHERMAXHandler() => TileSemanticHandler
-begin
-    return TileHandler_GM_ATOM_VALUE;
-end;
-readonly func MGATHERMAXOperation() => TileOperation
-begin
-    return TileOperation_MGATHER_MAX;
-end;
+    if TileDataTypeIsSigned(data_type) then
+        if SInt(observed) > SInt(operand) then return (observed, TRUE); else return (operand, TRUE); end;
+    end;
+    if UInt(observed) > UInt(operand) then return (observed, TRUE); else return (operand, TRUE); end;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

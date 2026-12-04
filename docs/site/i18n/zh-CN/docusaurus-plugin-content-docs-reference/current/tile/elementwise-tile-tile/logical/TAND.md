@@ -107,10 +107,14 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/elementwise-tile-tile/logical/TAND.asl -->
 ```asl
-readonly func TANDOperation() => TileOperation
-begin
-    return TileOperation_TAND;
-end;
+    // Shared dispatch has checked the closed bundle and prepared the target.
+    let left = _Tiles[[source_left]];
+    let right = _Tiles[[source_right]];
+    let destination = target.value;
+    AssertTileBinaryValueOperands(TileBinary_AND, destination, left, right);
+    let data_type = destination.data_type;
+    let rows = left.valid_rows;
+    let columns = left.valid_columns;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -130,40 +134,29 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/elementwise-tile-tile/logical/TAND.asl -->
 ```asl
-pure func TANDDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileVecScalarIntegerDataTypeSupported(data_type);
-end;
-
-readonly func TANDOperandsLegal(
-    destination: TileIndex,
-    source_left: TileIndex,
-    source_right: TileIndex) => boolean
-begin
-    return TileOperandsLegal_ExecuteTileBinary(
-        TileBinary_AND,
-        destination,
-        source_left,
-        source_right);
-end;
-
-readonly func TANDHandler() => TileSemanticHandler
-begin
-    return TileHandler_ExecuteTileBinary;
-end;
-
-func ExecuteTAND(
-    destination: TileIndex,
-    source_left: TileIndex,
-    source_right: TileIndex)
-begin
-    ExecuteTileBinary(
-        TileBinary_AND,
-        destination,
-        source_left,
-        source_right);
-end;
+    var result = destination;
+    for row = 0 to rows - 1 looplimit 65536 do
+        for column = 0 to columns - 1 looplimit 65536 do
+            let r = row as integer {0..65535};
+            let c = column as integer {0..65535};
+            let left_element = TileLogicalLinearIndex(left, r, c);
+            let right_element = TileLogicalLinearIndex(right, r, c);
+            let element = TileLogicalLinearIndex(result, r, c);
+            var value: Word;
+            if BundleExecutionMaskActiveAt(left.layout, r, c) then
+                let left_value = TileReadLogicalElement(left, left_element);
+                let right_value = TileReadLogicalElement(right, right_element);
+                value = TileRawElementValue(left_value AND right_value, data_type);
+            else
+                value = BundleExecutionMaskDestinationValue(left.layout, r, c, Zeros{PTO_XLEN});
+            end;
+            result = TileInfoWithLogicalElement(result, element, value);
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    let pad = CurrentBundlePadValue();
+    return if result.storage_kind == TileStorage_PredicateCell then
+        PredicateCellWithPadding(result, pad) else TileWithPadding(result, pad);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

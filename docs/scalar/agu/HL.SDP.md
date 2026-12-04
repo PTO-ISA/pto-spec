@@ -144,10 +144,13 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/agu/HL.SDP.asl -->
 ```asl
-readonly func HLSDPOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_SDP;
-end;
+    let s0 = UInt(SrcD);
+    let s1 = UInt(SrcD1);
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let modifier = SrcRType;
+    let shift = 3;
+    // Shared Decode rejects modifier '11'.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -155,53 +158,27 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/agu/HL.SDP.asl -->
 ```asl
-readonly func HLSDPHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteScalarStorePair;
-end;
+    let base = Reg5(n);
+    let right = Reg5(m);
+    var offset = right;
+    case modifier of
+        when '00' => offset = right;
+        when '01' => offset = SignExtend{PTO_XLEN}(right[31:0]);
+        when '10' => offset = ZeroExtend{PTO_XLEN}(right[31:0]);
+    end;
+    let address = base + LSL(offset, shift);
+    let second_address = address + 8;
+    let request = MemRequest(MemoryOrder_Relaxed, scope, MemoryRequestClass_Scalar);
 
-pure func HLSDPAGUAction()
-    => ScalarAGUAction
-begin
-    return ScalarAGU_StorePair;
-end;
+    let (ok0, access0) = ProbeMem(address, 8, 8, TRUE, request);
+    if !ok0 then return; end;
+    let (ok1, access1) = ProbeMem(second_address, 8, 8, TRUE, request);
+    if !ok1 then return; end;
 
-pure func HLSDPAGUAddressKind()
-    => ScalarAGUAddressKind
-begin
-    return ScalarAGU_Register;
-end;
-
-pure func HLSDPAGUSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 8;
-end;
-
-pure func HLSDPAGUOffsetScale()
-    => integer {0..3}
-begin
-    return 3;
-end;
-
-pure func HLSDPAGUUpdateMode()
-    => AddressUpdateMode
-begin
-    return AddressUpdate_None;
-end;
-
-pure func HLSDPAGUSignedLoad()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func HLSDPAGUPrefetchReturnsAddress()
-    => boolean
-begin
-    return FALSE;
-end;
+    let first = Reg5(s0);
+    let second = Reg5(s1);
+    MemWrite(access0, first);
+    MemWrite(access1, second);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

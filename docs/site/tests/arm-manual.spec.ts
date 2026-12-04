@@ -2,8 +2,8 @@ import {createHash} from 'node:crypto';
 import {expect, test} from '@playwright/test';
 
 const representatives = [
-  {section: 'scalar', mnemonic: 'ADD', helper: 'ADDResult'},
-  {section: 'float', mnemonic: 'FMADD', helper: 'ExecuteFPMulAdd'},
+  {section: 'scalar', mnemonic: 'ADD', helper: 'ExecuteADD', source: 'let d = UInt(RegDst);'},
+  {section: 'float', mnemonic: 'FMADD', helper: 'ExecuteFMADD', source: 'let d = UInt(RegDst);'},
   {section: 'block', mnemonic: 'B.IOT', helper: 'BIOTZeroMaskNoEffect'},
   {section: 'cube', mnemonic: 'TMATMUL', helper: 'TMATMULOperandsLegal'},
   {section: 'vector', mnemonic: 'TADD', helper: 'ExecuteTADD'},
@@ -16,7 +16,9 @@ test.describe('static manual', () => {
 
   test('all seven instruction categories can be read with JavaScript disabled', async ({page}) => {
     test.setTimeout(120_000);
-    for (const {section, mnemonic, helper} of representatives) {
+    for (const representative of representatives) {
+      const {section, mnemonic, helper} = representative;
+      const sourceExcerpt = 'source' in representative ? representative.source : `func ${helper}(`;
       await page.goto(`/instructions/${section}/`);
       const entry = page.locator('main table').getByRole('link', {name: mnemonic, exact: true});
       await expect(entry).toHaveCount(1);
@@ -26,16 +28,29 @@ test.describe('static manual', () => {
       await expect(page.locator('#encoding table').first()).toBeVisible();
       const exactDefinition = page.locator(`pre[aria-label^="${helper},"]`);
       await expect(exactDefinition.first()).toBeVisible();
-      await expect(exactDefinition.first()).toContainText(`func ${helper}(`);
+      await expect(exactDefinition.first()).toContainText(sourceExcerpt);
       const href = await page.getByRole('link', {name: new RegExp(`^${helper} ↗$`)}).first().getAttribute('href');
       expect(href).toMatch(/^(?:\/evidence\/asl-fragments\/[0-9a-f]{64}\.asl|https:\/\/github\.com\/PTO-ISA\/pto-spec\/blob\/[0-9a-f]{40}\/asl\/.+#L\d+-L\d+)$/);
       if (href?.startsWith('/evidence/')) {
         const response = await page.request.get(href);
         expect(response.ok()).toBe(true);
         const source = await response.text();
-        expect(source).toContain(`func ${helper}(`);
+        expect(source).toContain(sourceExcerpt);
         expect(href).toContain(createHash('sha256').update(source).digest('hex'));
       }
+    }
+  });
+
+  test('ADD and C.ADD show the executed Decode and Operation without JavaScript', async ({page}) => {
+    for (const [prefix, mnemonic, result] of [
+      ['', 'ADD', 'left + shifted'],
+      ['/zh-CN', 'C.ADD', 'left + right'],
+    ]) {
+      await page.goto(`${prefix}/instructions/scalar/alu/${mnemonic}/`);
+      await expect(page.locator('#decode-pseudocode pre')).toContainText('let n = UInt(SrcL);');
+      const operation = page.locator('#operation-pseudocode pre');
+      await expect(operation).toContainText(result);
+      await expect(operation).toContainText('Reg5(d) = result;');
     }
   });
 
@@ -76,14 +91,12 @@ test.describe('static manual', () => {
     const operation = page.getByRole('heading', {name: 'Operation', exact: true, level: 2});
     const information = page.getByRole('heading', {name: 'Operational information', level: 2});
     await expect(operation).toBeVisible();
-    await expect(page.getByRole('heading', {name: 'Execute FP Mul Add', level: 3})).toBeVisible();
-    const execution = page.locator('pre[aria-label^="ExecuteFPMulAdd,"]');
-    await expect(execution).toContainText('func ExecuteFPMulAdd(');
+    const execution = page.locator('#operation-pseudocode pre[aria-label^="ExecuteFMADD,"]');
+    await expect(execution).toContainText('let (result, flags) = FPMulAdd(');
     await expect(execution.getByRole('link', {name: 'FPMulAdd', exact: true})).toHaveAttribute(
       'href',
       /^\/evidence\/asl-fragments\/[0-9a-f]{64}\.asl$/,
     );
-    await expect(page.getByText('Instruction bindings and contract helpers', {exact: true})).toBeVisible();
     const operationPosition = await operation.evaluate((element) => element.getBoundingClientRect().top);
     const informationPosition = await information.evaluate((element) => element.getBoundingClientRect().top);
     expect(operationPosition).toBeLessThan(informationPosition);
@@ -113,8 +126,10 @@ test('manual indexes hydrate and link to the same canonical instructions', async
   await expect(page.getByRole('navigation', {name: 'Encoding groups'}).getByRole('link', {name: 'SCOPED64'})).toBeVisible();
   await manual.getByRole('link', {name: 'Scalar', exact: true}).click();
   await page.locator('main table').getByRole('link', {name: 'ADD', exact: true}).click();
-  const call = page.locator('#operation-addresult pre').getByRole('link', {name: 'ADDRightOperand', exact: true});
-  await expect(call).toHaveAttribute('href', '#operation-addrightoperand');
-  await call.click();
-  await expect(page).toHaveURL(/#operation-addrightoperand$/);
+  const call = page.locator('#operation-executeadd pre').getByRole('link', {name: 'Reg5', exact: true}).first();
+  const target = await call.getAttribute('href');
+  expect(target).toMatch(/^\/evidence\/asl-fragments\/[0-9a-f]{64}\.asl$/);
+  const response = await page.request.get(target!);
+  expect(response.ok()).toBe(true);
+  expect(await response.text()).toMatch(/^accessor Reg5\(/);
 });

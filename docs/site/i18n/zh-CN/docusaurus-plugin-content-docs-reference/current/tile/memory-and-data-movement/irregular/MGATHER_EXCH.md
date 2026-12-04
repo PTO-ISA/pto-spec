@@ -123,10 +123,7 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/memory-and-data-movement/irregular/MGATHER_EXCH.asl -->
 ```asl
-readonly func MGATHEREXCHEncodingMatches(operation: TileOperation) => boolean
-begin
-    return operation == TileOperation_MGATHER_EXCH;
-end;
+    let replacement = value;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -147,14 +144,7 @@ When a GPR ExecutionMask is combined with a descriptor: B.IOR MaskLoGPR, MaskHiG
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/memory-and-data-movement/irregular/MGATHER_EXCH.asl -->
 ```asl
-readonly func MGATHEREXCHHandler() => TileSemanticHandler
-begin
-    return TileHandler_GM_ATOM_VALUE;
-end;
-readonly func MGATHEREXCHOperation() => TileOperation
-begin
-    return TileOperation_MGATHER_EXCH;
-end;
+    return (GMRawElementValue(replacement, data_type), TRUE);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

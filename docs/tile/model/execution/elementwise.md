@@ -92,7 +92,7 @@ The destination row is 1, 2, 0, 2. Integer paths return no flags, so the numeric
 
 <!-- GENERATED-ASL-BEGIN: unit source=asl/tile/model/execution/elementwise.asl -->
 ```asl
-// PTO-UNIT: {"id":"PTO-TILE-MODEL-EXECUTION-ELEMENTWISE","surface":"tile","classification":["model","execution","elementwise"],"depends_on":["PTO-SCALAR-MODEL-FSU-SCALAR-FP","PTO-TILE-MODEL-DEFINEDNESS-ELEMENTS","PTO-TILE-MODEL-EXECUTION-MASK-STATE","PTO-TILE-MODEL-EXECUTION-MINMAX","PTO-TILE-MODEL-STATE-TYPES","PTO-TILE-MODEL-LEGALITY-PREDICATE-CARRIERS"]}
+// PTO-UNIT: {"id":"PTO-TILE-MODEL-EXECUTION-ELEMENTWISE","surface":"tile","classification":["model","execution","elementwise"],"depends_on":["PTO-SCALAR-MODEL-FSU-SCALAR-FP","PTO-TILE-MODEL-DEFINEDNESS-ELEMENTS","PTO-TILE-MODEL-EXECUTION-MASK-STATE","PTO-TILE-MODEL-EXECUTION-MINMAX","PTO-TILE-MODEL-STATE-TYPES","PTO-TILE-MODEL-LEGALITY-PREDICATE-CARRIERS","PTO-TILE-MODEL-LEGALITY-DTYPE-LAYOUT"]}
 // PTO-REQ-TEPL-001: direct, read-before-write TEPL semantics.
 func TileSquareRoot(value: Word) => Word
 begin
@@ -441,20 +441,7 @@ begin
     let right_tile = _Tiles[[source_right]];
     let destination_tile = destination.value;
     let operation_type = destination_tile.data_type;
-    assert left_tile.allocated && right_tile.allocated;
-    // Operand legality has already checked compatible source geometry.
-    // The transient writer may be narrower than the unchanged parent.
-    assert destination_tile.valid_rows == left_tile.valid_rows &&
-           destination_tile.valid_columns == left_tile.valid_columns &&
-           destination_tile.layout == left_tile.layout;
-    assert !TileLayoutIsCube(destination_tile.layout) ||
-           destination_tile.storage_kind == TileStorage_PredicateCell ||
-           TileCubeDescriptorLegal(destination_tile);
-    assert TileCarrierWidthCompatible(left_tile.data_type, operation_type);
-    assert TileCarrierWidthCompatible(right_tile.data_type, operation_type);
-    assert destination_tile.data_type == operation_type;
-    assert (op != TileBinary_SHL && op != TileBinary_SHR) ||
-           TileDataTypeIsInteger(right_tile.data_type);
+    AssertTileBinaryValueOperands(op, destination_tile, left_tile, right_tile);
     // Snapshot both sources before the first destination write. This defines
     // source/destination aliasing as read-before-write.
     var result = destination_tile;
@@ -501,44 +488,6 @@ begin
     };
     _Tiles[[destination]] = ExecuteTileBinaryToValue(
         op, target, source_left, source_right);
-end;
-
-func ExecuteTileFillScalarToValue(
-    destination: TileOutputValueTarget, scalar: Word) => TileInfo
-begin
-    var result = destination.value;
-    let normalized_scalar = TileRawElementValue(
-        scalar,
-        result.data_type);
-    for row = 0 to result.valid_rows - 1 looplimit 65536 do
-        for column = 0 to result.valid_columns - 1 looplimit 65536 do
-            let element = TileLogicalLinearIndex(
-                result,
-                row as integer {0..65535},
-                column as integer {0..65535});
-            let value = if BundleExecutionMaskActiveAt(
-                result.layout, row as integer {0..65535},
-                column as integer {0..65535}) then normalized_scalar
-                else BundleExecutionMaskDestinationValue(
-                    result.layout, row as integer {0..65535},
-                    column as integer {0..65535}, Zeros{PTO_XLEN});
-            result = TileInfoWithLogicalElement(result, element,
-                value);
-        end;
-    end;
-    result = TileWithValidRegionDefined(result);
-    result = TileWithPadding(result, CurrentBundlePadValue());
-    return result;
-end;
-
-func ExecuteTileFillScalar(destination: TileIndex, scalar: Word)
-begin
-    assert TileOperandsLegal_ExecuteTileFillScalar(destination, scalar);
-    let target = TileOutputValueTarget {
-        destination = destination,
-        value = _Tiles[[destination]]
-    };
-    _Tiles[[destination]] = ExecuteTileFillScalarToValue(target, scalar);
 end;
 
 func ExecuteTileScalarToValue(

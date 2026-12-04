@@ -14,9 +14,5 @@ begin
     assert status == ScalarExecution_Executed;
     assert ReadGPR(1) == Zeros{PTO_XLEN} + 0xffffffffff800000;
     assert ReadTPC() == Zeros{PTO_XLEN} + 0x46;
-    assert HLANDIImmediateWidth() == 24;
-    assert HLANDIImmediateIsSigned();
-    assert !HLANDIIsWordOperation();
-    assert HLANDIResult(Ones{PTO_XLEN}, immediate) == Zeros{PTO_XLEN} + 0xffffffffff800000;
     return 0;
 end;

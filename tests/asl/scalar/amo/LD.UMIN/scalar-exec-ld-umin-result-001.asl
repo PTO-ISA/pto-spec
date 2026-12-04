@@ -42,10 +42,6 @@ begin
     assert _MemoryEvents[[0]].write_value == expected;
     assert _MemoryEvents[[0]].write_performed;
     assert _MemoryEvents[[0]].order == MemoryOrder_AcquireRelease;
-    assert LDUMINAtomicOperation() == Atomic_UMIN;
-    assert LDUMINAtomicSizeBytes() == 8;
-    assert LDUMINPublishesOldValue();
-    assert !LDUMINSignExtendsOldValue();
 end;
 
 func main() => integer

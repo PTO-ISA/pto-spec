@@ -96,54 +96,6 @@ begin
                destination, source_true, scalar_false, operation_type);
 end;
 
-func TileCompareCUBEScalarToGPRAs(source: TileIndex, scalar: Word,
-                                  comparison: TileComparison,
-                                  high: boolean,
-                                  operation_type: TileDataType) => Word
-begin
-    assert TileOperandsLegal_ExecuteTileCompareCUBEScalarGPRAs(
-        source, scalar, operation_type);
-    let tile = _Tiles[[source]];
-    let normalized_scalar = TileRawElementValue(scalar, operation_type);
-    let rows = TileCubePredicateRowBits(tile.layout);
-    let fields = TileCubePredicateFieldCount(operation_type, tile.layout);
-    let base = TileCubePredicateColumnBase(operation_type, tile.layout, high);
-    var result = TilePredicateGPRPaddingValue();
-    var flags = Zeros{5};
-    for field = 0 to fields - 1 looplimit 8 do
-        let column = base + field;
-        if column < tile.valid_columns then
-            for row = 0 to rows - 1 looplimit 32 do
-                if row < tile.valid_rows &&
-                   BundleExecutionMaskActiveAt(
-                       tile.layout, row as integer {0..65535},
-                       column as integer {0..65535}) then
-                    let element = TileLogicalLinearIndex(tile,
-                        row as integer {0..65535},
-                        column as integer {0..65535});
-                    let (predicate, element_flags) = TileCompareElement(
-                        comparison, operation_type,
-                        TileReadLogicalElement(tile, element),
-                        normalized_scalar);
-                    flags = flags OR element_flags;
-                    result[row + field * rows] = if predicate then '1' else '0';
-                end;
-            end;
-        end;
-    end;
-    RecordNumericStatusFlags(flags);
-    return result;
-end;
-func TileCompareCUBEScalarToGPR(source: TileIndex, scalar: Word,
-                                comparison: TileComparison,
-                                high: boolean) => Word
-begin
-    let (operation_type_valid, operation_type) =
-        ResolveTileCarrierOperationType(_Tiles[[source]].data_type);
-    assert operation_type_valid;
-    return TileCompareCUBEScalarToGPRAs(
-        source, scalar, comparison, high, operation_type);
-end;
 func TileExecutionMaskPredicateGPRResult(
     result: Word, old_value: Word, data_type: TileDataType,
     layout: TileLayout, valid_rows: integer {1..65535},
@@ -211,28 +163,7 @@ begin
     result = TileWithPadding(result, CurrentBundlePadValue());
     return result;
 end;
-func ExecuteTileSelectCUBEGPRAs(destination: TileIndex, mask_low: Word,
-                                mask_high: Word, source_true: TileIndex,
-                                source_false: TileIndex,
-                                operation_type: TileDataType)
-begin
-    assert TileOperandsLegal_ExecuteTileSelectCUBEGPRAs(
-        destination, source_true, source_false, operation_type);
-    _Tiles[[destination]] = TileSelectCUBEGPRAsValue(
-        _Tiles[[destination]], mask_low, mask_high, source_true,
-        source_false, operation_type);
-end;
-func ExecuteTileSelectCUBEGPR(destination: TileIndex, mask_low: Word,
-                              mask_high: Word, source_true: TileIndex,
-                              source_false: TileIndex)
-begin
-    let (operation_type_valid, operation_type) =
-        ResolveTileCarrierOperationType(_Tiles[[destination]].data_type);
-    assert operation_type_valid;
-    ExecuteTileSelectCUBEGPRAs(
-        destination, mask_low, mask_high, source_true, source_false,
-        operation_type);
-end;
+
 func TileSelectScalarCUBEGPRAsValue(
     destination: TileInfo, mask_low: Word, mask_high: Word,
     source_true: TileIndex, scalar_false: Word,
@@ -271,28 +202,6 @@ begin
     result = TileWithValidRegionDefined(result);
     result = TileWithPadding(result, CurrentBundlePadValue());
     return result;
-end;
-func ExecuteTileSelectScalarCUBEGPRAs(
-    destination: TileIndex, mask_low: Word, mask_high: Word,
-    source_true: TileIndex, scalar_false: Word,
-    operation_type: TileDataType)
-begin
-    assert TileOperandsLegal_ExecuteTileSelectScalarCUBEGPRAs(
-        destination, source_true, scalar_false, operation_type);
-    _Tiles[[destination]] = TileSelectScalarCUBEGPRAsValue(
-        _Tiles[[destination]], mask_low, mask_high, source_true,
-        scalar_false, operation_type);
-end;
-func ExecuteTileSelectScalarCUBEGPR(destination: TileIndex, mask_low: Word,
-                                    mask_high: Word, source_true: TileIndex,
-                                    scalar_false: Word)
-begin
-    let (operation_type_valid, operation_type) =
-        ResolveTileCarrierOperationType(_Tiles[[destination]].data_type);
-    assert operation_type_valid;
-    ExecuteTileSelectScalarCUBEGPRAs(
-        destination, mask_low, mask_high, source_true, scalar_false,
-        operation_type);
 end;
 
 pure func TileTGPR2TEncodingLegal(mask: integer, match: integer) => boolean
@@ -399,79 +308,6 @@ begin
             tile.valid_rows == 32 && tile.valid_columns == 4) ||
            (tile.layout == TileLayout_CUBE_M16 &&
             tile.valid_rows == 16 && tile.valid_columns == 8);
-end;
-
-func TGPR2T(destination: TileIndex, source0: TileIndex, source1: TileIndex,
-            source2: TileIndex, source3: TileIndex)
-begin
-    assert TileOperandsLegal_TGPR2T(
-        destination, source0, source1, source2, source3);
-    let gpr0 = ReadGPR(source0 as GPRIndex);
-    let gpr1 = ReadGPR(source1 as GPRIndex);
-    let gpr2 = ReadGPR(source2 as GPRIndex);
-    let gpr3 = ReadGPR(source3 as GPRIndex);
-    let selected_pad = TileTGPR2TEffectivePadValue();
-    var result = TileWithPadding(_Tiles[[destination]], selected_pad);
-    let pad = TilePadValueForDataType(selected_pad,
-        result.data_type);
-    for row = 0 to result.valid_rows - 1 looplimit 32 do
-        for column = 0 to result.valid_columns - 1 looplimit 8 do
-            let index = TileLogicalLinearIndex(result,
-                row as integer {0..65535}, column as integer {0..65535});
-            let value = if BundleExecutionMaskActiveAt(
-                result.layout, row as integer {0..65535},
-                column as integer {0..65535}) then pad else
-                BundleExecutionMaskDestinationValue(
-                    result.layout, row as integer {0..65535},
-                    column as integer {0..65535}, Zeros{PTO_XLEN});
-            result = TileInfoWithLogicalElementAndDefined(
-                result, index, value, TRUE);
-        end;
-    end;
-    let offset = TileTGPR2TByteOffset(
-        _BundleDataAttributes.rounding_mode);
-    if result.layout == TileLayout_CUBE_M32 then
-        for row = 0 to 31 looplimit 32 do
-            let index = TileLogicalLinearIndex(result,
-                row as integer {0..65535}, offset);
-            var value = Zeros{PTO_XLEN};
-            value[7:0] = TileTGPR2TPackedRowByte(
-                gpr0, gpr1, gpr2, gpr3, row as integer {0..31});
-            if BundleExecutionMaskActiveAt(
-                   result.layout, row as integer {0..65535}, offset) then
-                result = TileInfoWithLogicalElementAndDefined(
-                    result, index, value, TRUE);
-            end;
-        end;
-    else
-        for row = 0 to 15 looplimit 16 do
-            let pair_start = (offset * 2) as integer {0..6};
-            let low = TileLogicalLinearIndex(result,
-                row as integer {0..65535}, pair_start);
-            let high = TileLogicalLinearIndex(result,
-                row as integer {0..65535}, pair_start + 1);
-            var low_value = Zeros{PTO_XLEN};
-            low_value[7:0] = TileTGPR2TPackedRowHalf(
-                gpr0, gpr1, gpr2, gpr3, row as integer {0..15}, FALSE);
-            if BundleExecutionMaskActiveAt(
-                   result.layout, row as integer {0..65535},
-                   pair_start) then
-                result = TileInfoWithLogicalElementAndDefined(
-                    result, low, low_value, TRUE);
-            end;
-            var high_value = Zeros{PTO_XLEN};
-            high_value[7:0] = TileTGPR2TPackedRowHalf(
-                gpr0, gpr1, gpr2, gpr3, row as integer {0..15}, TRUE);
-            if BundleExecutionMaskActiveAt(
-                   result.layout, row as integer {0..65535},
-                   pair_start + 1) then
-                result = TileInfoWithLogicalElementAndDefined(
-                    result, high, high_value, TRUE);
-            end;
-        end;
-    end;
-    result = TileWithValidRegionDefined(result);
-    _Tiles[[destination]] = result;
 end;
 
 pure func TileOperationExecutionMaskEligible(

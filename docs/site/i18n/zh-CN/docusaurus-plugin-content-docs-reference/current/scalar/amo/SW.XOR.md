@@ -129,10 +129,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/amo/SW.XOR.asl -->
 ```asl
-readonly func SWXOROperation() => ScalarOperation
-begin
-    return ScalarOperation_SW_XOR;
-end;
+    let n = UInt(SrcL);
+    let m = UInt(SrcR);
+    let order = MemOrder(FALSE, rl == '1');
+    let far_hint = FALSE;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -140,29 +140,17 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/amo/SW.XOR.asl -->
 ```asl
-readonly func SWXORHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_AtomicReadModifyWrite;
-end;
+    let address = AtomicAddress(Reg5(n), far_hint);
+    let operand = Reg5(m)[31:0];
 
-pure func SWXORAtomicOperation()
-    => AtomicOperation
-begin
-    return Atomic_XOR;
-end;
+    let request = MemRequest(order, scope, MemoryRequestClass_Scalar);
+    let (ok, access) = ProbeAtomic(address, 4, request);
+    if !ok then return; end;
 
-pure func SWXORAtomicSizeBytes()
-    => integer {1,2,4,8}
-begin
-    return 4;
-end;
-
-pure func SWXORPublishesOldValue()
-    => boolean
-begin
-    return FALSE;
-end;
+    let (txn, old) = BeginAtomic(access);
+    let previous = old[31:0];
+    let result: bits(32) = previous XOR operand;
+    EndAtomic(txn, TRUE, ZeroExtend{PTO_XLEN}(result));
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -173,10 +173,13 @@ Selects one absolute architectural GPR for B.IOR input or output binding.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/tile-scalar-and-immediate/logical/TORS.asl -->
 ```asl
-readonly func TORSOperation() => TileOperation
-begin
-    return TileOperation_TORS;
-end;
+    // Shared dispatch has checked the closed bundle and prepared the target.
+    let input = _Tiles[[source]];
+    let destination = target.value;
+    let data_type = destination.data_type;
+    let operand = TileRawElementValue(scalar, data_type);
+    let rows = input.valid_rows;
+    let columns = input.valid_columns;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -197,44 +200,26 @@ BSTOP
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/tile-scalar-and-immediate/logical/TORS.asl -->
 ```asl
-pure func TORSDataTypeLegal(
-    data_type: TileDataType) => boolean
-begin
-    return TileVecScalarIntegerDataTypeSupported(data_type);
-end;
-
-readonly func TORSOperandsLegal(
-    destination: TileIndex,
-    source: TileIndex,
-    scalar: Word) => boolean
-begin
-    return TileOperandsLegal_ExecuteTileScalar(
-        TileBinary_OR,
-        destination,
-        source,
-        scalar);
-end;
-
-readonly func TORSHandler() => TileSemanticHandler
-begin
-    return TileHandler_ExecuteTileScalar;
-end;
-
-func ExecuteTORS(
-    destination: TileIndex,
-    source: TileIndex,
-    scalar: Word)
-begin
-    assert TORSOperandsLegal(
-        destination,
-        source,
-        scalar);
-    ExecuteTileScalar(
-        TileBinary_OR,
-        destination,
-        source,
-        scalar);
-end;
+    var result = destination;
+    for row = 0 to rows - 1 looplimit 65536 do
+        for column = 0 to columns - 1 looplimit 65536 do
+            let r = row as integer {0..65535};
+            let c = column as integer {0..65535};
+            let element = TileLogicalLinearIndex(input, r, c);
+            var value: Word;
+            if BundleExecutionMaskActiveAt(input.layout, r, c) then
+                let x = TileReadLogicalElement(input, element);
+                value = TileRawElementValue(x OR operand, data_type);
+            else
+                value = BundleExecutionMaskDestinationValue(input.layout, r, c, Zeros{PTO_XLEN});
+            end;
+            result = TileInfoWithLogicalElement(result, element, value);
+        end;
+    end;
+    result = TileWithValidRegionDefined(result);
+    result = TileWithPadding(result, CurrentBundlePadValue());
+    RecordNumericStatusFlags(Zeros{5});
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

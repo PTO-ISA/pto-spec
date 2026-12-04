@@ -137,10 +137,12 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/operands/B.ASSEMBLE.asl -->
 ```asl
-readonly func BASSEMBLEEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return operation == CommandOperation_b_assemble_32_122000000002;
-end;
+    let init = INIT == '1';
+    let last = LAST == '1';
+    let n = UInt(RegSrc);
+    let imm = uimm11;
+    let size = UInt(WriterSizeCode);
+    // Shared Decode requires an absolute GPR and a raw size in 0..12.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -154,15 +156,24 @@ Immediately follows B.IOT or B.IOS and is contiguous with the associated modifie
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/operands/B.ASSEMBLE.asl -->
 ```asl
-pure func BASSEMBLEWriterSizeCodeIsRawLegal(code: integer {0..15}) => boolean
-begin
-    return code <= 12;
-end;
+    if !ScalarSourceSelectorLegal(n as Reg5Selector) || size > 12 then
+        SetFault(Fault_IllegalInstruction, ReadTPC());
+        return;
+    end;
+    if !BundleRangeAssembleLegal(init, size) then
+        if !_BundleRangeGroup.zero_mode &&
+           _BundleRangeGroup.kind == BundleRangeGroup_Local &&
+           (size == 11 || size == 12) then
+            SetFault(Fault_TileLegality, ReadTPC());
+        else
+            SetFault(Fault_BundleControl, ReadTPC());
+        end;
+        return;
+    end;
+    if _BundleRangeGroup.zero_mode then return; end;
 
-readonly func BASSEMBLEHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ApplyBundleAssemble;
-end;
+    let offset: Word = ReadReg5(n as Reg5Selector) + ZeroExtend{PTO_XLEN}(imm);
+    RecordBundleRangeAssemble(init, last, n as Reg5Selector, imm, size, offset);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

@@ -37,8 +37,6 @@ begin
     assert _MemoryEvents[[0]].write_value == Zeros{PTO_XLEN} + 0x88;
     assert _MemoryEvents[[0]].write_performed;
     assert _MemoryEvents[[0]].order == MemoryOrder_AcquireRelease;
-    assert CASBCompareSizeBytes() == 1;
-    assert CASBHasFarField() == FALSE;
 end;
 
 func main() => integer

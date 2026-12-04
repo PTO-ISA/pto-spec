@@ -14,9 +14,5 @@ begin
     assert status == ScalarExecution_Executed;
     assert ReadGPR(1) == Zeros{PTO_XLEN} + 0xffffffff80000000;
     assert ReadTPC() == Zeros{PTO_XLEN} + 0x46;
-    assert HLADDIWImmediateWidth() == 24;
-    assert HLADDIWImmediateIsUnsigned();
-    assert HLADDIWIsWordOperation();
-    assert HLADDIWResult(Zeros{PTO_XLEN} + 0x7fffffff, immediate) == Zeros{PTO_XLEN} + 0xffffffff80000000;
     return 0;
 end;

@@ -124,10 +124,11 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/operands/B.SUBVIEW.asl -->
 ```asl
-readonly func BSUBVIEWEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return operation == CommandOperation_b_subview_32_122000000001;
-end;
+    let second = SrcSelect == '1';
+    let n = UInt(RegSrc);
+    let imm = uimm11;
+    let size = UInt(SubviewSizeCode);
+    // Shared Decode requires an absolute GPR and a raw size in 1..12.
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -141,15 +142,24 @@ Immediately follows B.IOT or B.IOS and is contiguous with the associated modifie
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/operands/B.SUBVIEW.asl -->
 ```asl
-pure func BSUBVIEWSubviewSizeCodeIsAssigned(code: integer {0..15}) => boolean
-begin
-    return 1 <= code && code <= 12;
-end;
+    if !ScalarSourceSelectorLegal(n as Reg5Selector) || !BundleRangeSubviewRawLegal(size) then
+        SetFault(Fault_IllegalInstruction, ReadTPC());
+        return;
+    end;
+    if !BundleRangeSubviewLegal(second, size) then
+        if !_BundleRangeGroup.zero_mode &&
+           _BundleRangeGroup.kind == BundleRangeGroup_Local &&
+           (size == 11 || size == 12) then
+            SetFault(Fault_TileLegality, ReadTPC());
+        else
+            SetFault(Fault_BundleControl, ReadTPC());
+        end;
+        return;
+    end;
+    if _BundleRangeGroup.zero_mode then return; end;
 
-readonly func BSUBVIEWHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ApplyBundleSubview;
-end;
+    let offset: Word = ReadReg5(n as Reg5Selector) + ZeroExtend{PTO_XLEN}(imm);
+    RecordBundleRangeSubview(second, n as Reg5Selector, imm, size as integer {1..12}, offset);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

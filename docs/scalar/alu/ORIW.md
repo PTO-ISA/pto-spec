@@ -125,11 +125,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/ORIW.asl -->
 ```asl
-readonly func ORIWOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_ORIW;
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let immediate = SignExtend{PTO_XLEN}(simm12);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -137,29 +135,10 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/ORIW.asl -->
 ```asl
-readonly func ORIWHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ScalarBinaryW;
-end;
+    let left = Reg5(n);
 
-pure func ORIWImmediateWidth()
-    => integer {1..64}
-begin
-    return 12;
-end;
-
-pure func ORIWImmediateIsSigned()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func ORIWIsWordOperation()
-    => boolean
-begin
-    return TRUE;
-end;
+    let result: bits(32) = left[31:0] OR immediate[31:0];
+    Reg5(d) = SignExtend{PTO_XLEN}(result);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

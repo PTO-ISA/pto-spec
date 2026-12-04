@@ -162,11 +162,8 @@ Selects the Tile element data type carried by Block data attributes and typed Bl
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/execution/BSTART.SFU.asl -->
 ```asl
-readonly func BSTARTSFUEncodingMatches(
-    operation: CommandOperation) => boolean
-begin
-    return BSTARTTEPLEncodingMatches(operation);
-end;
+    // The assigned SFU alias is encoded by the BSTART.TEPL carrier.
+    let descriptor = carrier;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -181,21 +178,7 @@ The resulting block uses the same descriptor, header composition, commit, and ro
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/execution/BSTART.SFU.asl -->
 ```asl
-readonly func BSTARTSFUHandler() => CommandSemanticHandler
-begin
-    return BSTARTTEPLHandler();
-end;
-
-pure func BSTARTSFUAliasEngine() => TileExecutionEngine
-begin
-    return TileEngine_SFU;
-end;
-
-pure func BSTARTSFUAcceptsTileOperation(
-    operation: integer {0..PTO_TILE_OPERATION_COUNT-1}) => boolean
-begin
-    return TileTEPLAliasAcceptsOperation(TileTEPLAlias_SFU, operation);
-end;
+    return ExecuteBSTARTTEPL(rules, instruction, length_bits, descriptor);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

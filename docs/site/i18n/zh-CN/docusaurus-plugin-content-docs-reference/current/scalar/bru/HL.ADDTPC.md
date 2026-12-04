@@ -113,10 +113,9 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/bru/HL.ADDTPC.asl -->
 ```asl
-readonly func HLADDTPCOperation() => ScalarOperation
-begin
-    return ScalarOperation_HL_ADDTPC;
-end;
+    // Shared decode selects HL.SETRET when RegDst equals 10.
+    let d = UInt(RegDst);
+    let offset = SignExtend{PTO_XLEN}(imm32);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -124,48 +123,9 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/bru/HL.ADDTPC.asl -->
 ```asl
-readonly func HLADDTPCHandler() => ScalarSemanticHandler
-begin
-    return ScalarHandler_AddToPC;
-end;
+    let address = ReadTPC() + LSL(offset, 12);
 
-pure func HLADDTPCUsesTPC()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func HLADDTPCImmediateWidth()
-    => integer {32}
-begin
-    return 32;
-end;
-
-pure func HLADDTPCImmediateIsSigned()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func HLADDTPCPageShift()
-    => integer {12}
-begin
-    return 12;
-end;
-
-pure func HLADDTPCWritesTPC()
-    => boolean
-begin
-    return FALSE;
-end;
-
-pure func HLADDTPCTarget(
-    base: Word,
-    page_offset: Word)
-    => Word
-begin
-    return base + LSL(page_offset, 12);
-end;
+    Reg5(d) = address;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

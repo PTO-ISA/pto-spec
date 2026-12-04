@@ -120,23 +120,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/alu/BXS.asl -->
 ```asl
-readonly func BXSOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_BXS;
-end;
-
-pure func BXSWidth(encoded_imml: bits(6))
-    => integer {1..64}
-begin
-    return UInt(encoded_imml) + 1;
-end;
-
-pure func DecodeBXSOffset(encoded_imms: bits(6))
-    => integer {0..63}
-begin
-    return UInt(encoded_imms);
-end;
+    let d = UInt(RegDst);
+    let n = UInt(SrcL);
+    let width = UInt(imml) + 1;
+    let offset = UInt(imms);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -144,24 +131,18 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/alu/BXS.asl -->
 ```asl
-readonly func BXSHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExtractBitfield;
-end;
+    let value = Reg5(n);
 
-pure func BXSResult(
-    value: Word,
-    width: integer {1..64},
-    offset: integer {0..63})
-    => Word
-begin
-    return ExtractBitfield(
-        value,
-        width,
-        offset,
-        TRUE);
-end;
+    var field: bits(PTO_XLEN) = Zeros{PTO_XLEN};
+    for i = 0 to width - 1 do
+        field[i] = value[(offset + i) MOD PTO_XLEN];
+    end;
+
+    for i = width to PTO_XLEN - 1 do
+        field[i] = field[width - 1];
+    end;
+
+    Reg5(d) = field;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

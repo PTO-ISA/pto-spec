@@ -130,10 +130,10 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/block/lifecycle/FENTRY.asl -->
 ```asl
-readonly func FENTRYEncodingMatches(operation: CommandOperation) => boolean
-begin
-    return (operation == CommandOperation_fentry_32_a47584ec13b6);
-end;
+    let first = CommandDecodedReg5(instruction, form, CommandField_SrcBegin);
+    let last = CommandDecodedReg5(instruction, form, CommandField_SrcEnd);
+    let size = LSL(CommandDecodedWord(instruction, form, CommandField_uimm), 3);
+    let kind = FrameTemplate_Entry;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -141,29 +141,7 @@ end;
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/block/lifecycle/FENTRY.asl -->
 ```asl
-readonly func FENTRYHandler() => CommandSemanticHandler
-begin
-    return CommandHandler_ExecuteFrameEntry;
-end;
-
-func ExecuteFENTRY(begin_reg: Reg5Selector,
-                   end_reg: Reg5Selector,
-                   frame_size: Word)
-begin
-    EnterFrame(begin_reg, end_reg, frame_size);
-end;
-
-pure func FENTRYUsesInclusiveRegisterRange()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func FENTRYRejectsInvalidFrameRange()
-    => boolean
-begin
-    return TRUE;
-end;
+    ExecuteFrameTemplate(kind, first, last, size);
 ```
 <!-- GENERATED-ASL-END: operation -->
 

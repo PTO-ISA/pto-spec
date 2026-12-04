@@ -100,11 +100,7 @@ Every encoded field value is assigned here, owned by another mnemonic, or reserv
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/scalar/sys/IC.IVA.asl -->
 ```asl
-readonly func ICIVAOperation()
-    => ScalarOperation
-begin
-    return ScalarOperation_IC_IVA;
-end;
+    let n = UInt(SrcL);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -118,35 +114,10 @@ IC.IVA executes as one scalar operation in the body of an active SYS block.
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/scalar/sys/IC.IVA.asl -->
 ```asl
-readonly func ICIVAHandler()
-    => ScalarSemanticHandler
-begin
-    return ScalarHandler_ExecuteMaintenance;
-end;
+    let operand = Reg5(n);
 
-pure func ICIVARequiresSystemBlock()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func ICIVAMaintenanceOperation()
-    => MaintenanceOperation
-begin
-    return Maintenance_IC_IVA;
-end;
-
-pure func ICIVAMaintenanceUsesOperand()
-    => boolean
-begin
-    return TRUE;
-end;
-
-pure func ICIVAMaintenanceRequiresRootRing()
-    => boolean
-begin
-    return FALSE;
-end;
+    _InstructionCacheEpoch = _InstructionCacheEpoch + 1;
+    RecordMaintenance(Maintenance_IC_IVA, operand);
 ```
 <!-- GENERATED-ASL-END: operation -->
 
