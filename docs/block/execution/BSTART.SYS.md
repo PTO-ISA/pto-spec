@@ -19,7 +19,7 @@ The current instruction contract is owned by the ASL source linked above.
 <!-- PTO-READER-BLOCK: block-bstart-sys-purpose role=purpose -->
 ## What BSTART.SYS contributes
 
-`BSTART.SYS` opens a System block. A block (also called a bundle) is a run of header commands and scalar body instructions that ends at a commit boundary: `BSTOP` or the next `BSTART`. A System block is the block kind in which system scalar operations are applicable, for example `SSRSET`, `FENCE.I`, `TLB.IALL`, and `ACRC`.
+`BSTART.SYS` opens a System block. A block (also called a bundle) is a run of header commands and scalar body instructions that ends at a commit boundary: `BSTOP` or the next `BSTART`. A System block is the block kind in which system scalar operations are applicable, for example `SSRSET`, `ISB`, `TLB.IALL`, and `ACRC`.
 
 The mnemonic has one 32-bit form, `BSTART.SYS FALL`, with match value `0x00001081`. It has no transfer target and runs no Tile operation.
 
@@ -67,7 +67,7 @@ This worked example is non-normative; it illustrates the current owner without r
 BSTART.SYS FALL
 ```
 
-Suppose `BSTART.SYS FALL` sits at `0x2000` and the body holds `FENCE.I` followed by a 4-byte `BSTOP` at `0x2008`. After begin, `BPC` is `0x2000`, `BARG.BPCN` is zero, and `TPC` is `0x2004`. `FENCE.I` is applicable because the body is in a System block. `BSTOP` commits with continuation `0x200C`, and because System `BARG` never selects `BPCN`, `TPC` becomes `0x200C`.
+Suppose `BSTART.SYS FALL` sits at `0x2000` and the body holds `ISB` followed by a 4-byte `BSTOP` at `0x2008`. After begin, `BPC` is `0x2000`, `BARG.BPCN` is zero, and `TPC` is `0x2004`. `ISB` is applicable because the body is in a System block. `BSTOP` commits with continuation `0x200C`, and because System `BARG` never selects `BPCN`, `TPC` becomes `0x200C`.
 <!-- SUPPLEMENTARY-END -->
 
 ## Assembly

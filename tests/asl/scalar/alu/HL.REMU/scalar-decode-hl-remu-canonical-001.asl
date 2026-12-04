@@ -2,12 +2,12 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-HL-REMU-DECODE-001","source":"asl/scalar/alu/HL.REMU.asl","requirements":["PTO-INST-SCALAR-HL-REMU"],"kind":"decode-positive","summary":"canonical HL.REMU catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000001010000010101110000000000001110', 48) == 233;
-    assert ScalarOperationOfForm(233) == ScalarOperation_HL_REMU;
-    assert ScalarHandlerOfForm(233) == ScalarHandler_ExecuteScalarRemainderPair;
-    assert DecodeScalarOperandRaw('000000000000000001010000010101110000000000001110', 233, ScalarField_RegDst0) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000001010000010101110000000000001110', 233, ScalarField_RegDst1) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000001010000010101110000000000001110', 233, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000001010000010101110000000000001110', 233, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000001010000010101110000000000001110', 48) == 230;
+    assert ScalarOperationOfForm(230) == ScalarOperation_HL_REMU;
+    assert ScalarHandlerOfForm(230) == ScalarHandler_ExecuteScalarRemainderPair;
+    assert DecodeScalarOperandRaw('000000000000000001010000010101110000000000001110', 230, ScalarField_RegDst0) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000001010000010101110000000000001110', 230, ScalarField_RegDst1) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000001010000010101110000000000001110', 230, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000001010000010101110000000000001110', 230, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

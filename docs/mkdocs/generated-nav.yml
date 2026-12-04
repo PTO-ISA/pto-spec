@@ -676,8 +676,6 @@ nav:
           - HL.SETC.NEI: scalar/bru/HL.SETC.NEI.md
           - HL.SETC.ORI: scalar/bru/HL.SETC.ORI.md
           - HL.SETRET: scalar/bru/HL.SETRET.md
-          - J: scalar/bru/J.md
-          - JR: scalar/bru/JR.md
           - SETC.AND: scalar/bru/SETC.AND.md
           - SETC.ANDI: scalar/bru/SETC.ANDI.md
           - SETC.EQ: scalar/bru/SETC.EQ.md
@@ -707,7 +705,6 @@ nav:
           - FDIV: scalar/fsu/FDIV.md
           - FEQ: scalar/fsu/FEQ.md
           - FEQS: scalar/fsu/FEQS.md
-          - FEXP: scalar/fsu/FEXP.md
           - FGE: scalar/fsu/FGE.md
           - FGES: scalar/fsu/FGES.md
           - FLT: scalar/fsu/FLT.md
@@ -760,8 +757,6 @@ nav:
           - ACRC: scalar/sys/ACRC.md
           - ACRE: scalar/sys/ACRE.md
           - ASSERT: scalar/sys/ASSERT.md
-          - BC.IALL: scalar/sys/BC.IALL.md
-          - BC.IVA: scalar/sys/BC.IVA.md
           - BSE: scalar/sys/BSE.md
           - BWE: scalar/sys/BWE.md
           - BWI: scalar/sys/BWI.md
@@ -776,13 +771,13 @@ nav:
           - DC.ISW: scalar/sys/DC.ISW.md
           - DC.IVA: scalar/sys/DC.IVA.md
           - DC.ZVA: scalar/sys/DC.ZVA.md
+          - DSB: scalar/sys/DSB.md
           - EBREAK: scalar/sys/EBREAK.md
-          - FENCE.D: scalar/sys/FENCE.D.md
-          - FENCE.I: scalar/sys/FENCE.I.md
           - HL.SSRGET: scalar/sys/HL.SSRGET.md
           - HL.SSRSET: scalar/sys/HL.SSRSET.md
           - IC.IALL: scalar/sys/IC.IALL.md
           - IC.IVA: scalar/sys/IC.IVA.md
+          - ISB: scalar/sys/ISB.md
           - LSRGET: scalar/sys/LSRGET.md
           - SETC.TGT: scalar/sys/SETC.TGT.md
           - SSRGET: scalar/sys/SSRGET.md

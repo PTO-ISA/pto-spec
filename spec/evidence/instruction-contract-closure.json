@@ -162,6 +162,7 @@
         "operands"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Immediately follows B.IOT or B.IOS and is contiguous with the associated modifier group."
         ],
@@ -430,6 +431,7 @@
         "attributes"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Optional header command after BSTART and before the first body instruction. At most one B.CATR may appear in a block."
         ],
@@ -830,6 +832,7 @@
         "attributes"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Optional header command after BSTART and before B.IOR, B.IOT, B.IOS, or the first body instruction; at most one B.DATR is permitted."
         ],
@@ -1587,6 +1590,7 @@
         "attributes"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Header command after BSTART and before the first body instruction. B.DIM and compressed dimension forms share one write-once presence bit for each of LB0, LB1, and LB2."
         ],
@@ -2145,6 +2149,7 @@
         "attributes"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Required exactly once in a CUBE Matrix block after BSTART and before scalar or tile bindings and the first body instruction.",
           "The complete block schema places mathematical Local sources first, then optional RowMaxIn, vector pre-quantization, and vector PReLU sources; Local destinations are D, optional RowMaxOut, then optional GroupMaxOut.",
@@ -2797,6 +2802,7 @@
         "lifecycle"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Ordinary form: optional once after BSTART and before the block body.",
           "TRACE form: acts as a block start only when predecessor commit selects the fetched TRACE PC, and an installed trace block must later be terminated by BSTOP or the next block start.",
@@ -3231,6 +3237,7 @@
         "operands"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "One B.IOR may appear after BSTART and before the block body when the complete schema declares GPR operands. Eligible Local CUBE ExecutionMask forms may use one or two immediately contiguous records; TGPR2T and TIMG2COL retain their separately owned two-record forms.",
           "Indexed TLSU range descriptor (optional): first B.IOR is BaseGPR, MinIndexGPR, MaxIndexGPR; when combined with a GPR ExecutionMask, a second contiguous B.IOR supplies the mask word(s) and alone sets ExecMaskPresent."
@@ -4047,6 +4054,7 @@
         "operands"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Header command after BSTART and before the first body instruction. A block may contain zero to four effective B.IOS instructions, ordered according to the selected operation schema."
         ],
@@ -5634,6 +5642,7 @@
         "operands"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Header command after BSTART and before the first body instruction. One or more effective B.IOT instructions form an ordered sequence whose final effective instruction has L=1."
         ],
@@ -6956,6 +6965,7 @@
         "operands"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Immediately follows B.IOT or B.IOS and is contiguous with the associated modifier group."
         ],
@@ -7180,6 +7190,7 @@
         "lifecycle"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -7467,6 +7478,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.FP retires any active predecessor block, then opens one FP block whose header commands execute sequentially until BSTOP or the next BSTART selects the BARG continuation.",
           "COND publishes a candidate BPCN but SETC may update TAKEN before commit; IND requires and snapshots a retiring Standard or Floating BARG.BPCN, while RET snapshots architectural ra before predecessor retirement."
@@ -7677,6 +7689,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.GMOV DataType; optional B.DATR Layout; one terminating B.IOT with one Local source and one Local destination; optional B.IOR peer_tid; BSTOP",
           "B.IOS and B.DIM are not members of a GMOV schema."
@@ -7957,6 +7970,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.ICALL retires one active Standard or Floating block whose BARG.BPCN supplies the call target, then atomically opens a new Standard indirect-call block and writes ra."
         ],
@@ -8101,6 +8115,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -8645,6 +8660,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.ADD DataType",
           "B.DIM LB0=ValidCol",
@@ -9187,6 +9203,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.AND DataType",
           "B.DIM LB0=ValidCol",
@@ -9729,6 +9746,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.CAS DataType",
           "B.DIM LB0=ValidCol",
@@ -10275,6 +10293,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.DEC DataType",
           "B.DIM LB0=ValidCol",
@@ -10817,6 +10836,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.EXCH DataType",
           "B.DIM LB0=ValidCol",
@@ -11359,6 +11379,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.INC DataType",
           "B.DIM LB0=ValidCol",
@@ -11901,6 +11922,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.MASK DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -12447,6 +12469,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.MAX DataType",
           "B.DIM LB0=ValidCol",
@@ -12989,6 +13012,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.MIN DataType",
           "B.DIM LB0=ValidCol",
@@ -13531,6 +13555,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.OR DataType",
           "B.DIM LB0=ValidCol",
@@ -14073,6 +14098,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.XOR DataType",
           "B.DIM LB0=ValidCol",
@@ -14615,6 +14641,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER DataType",
           "B.DATR Layout (optional)",
@@ -15159,6 +15186,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.ADD DataType",
           "B.DIM LB0=ValidCol",
@@ -15701,6 +15729,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.AND DataType",
           "B.DIM LB0=ValidCol",
@@ -16243,6 +16272,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.DEC DataType",
           "B.DIM LB0=ValidCol",
@@ -16785,6 +16815,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.INC DataType",
           "B.DIM LB0=ValidCol",
@@ -17327,6 +17358,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.MASK DataType",
           "B.DATR Layout (optional)",
@@ -17874,6 +17906,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.MAX DataType",
           "B.DIM LB0=ValidCol",
@@ -18416,6 +18449,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.MIN DataType",
           "B.DIM LB0=ValidCol",
@@ -18958,6 +18992,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.OR DataType",
           "B.DIM LB0=ValidCol",
@@ -19500,6 +19535,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.POPC DataType",
           "B.DIM LB0=ValidCol",
@@ -20043,6 +20079,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.XOR DataType",
           "B.DIM LB0=ValidCol",
@@ -20517,6 +20554,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "TileOp resolves to one assigned TEPL Mode:Function selector whose execution engine is SFU; the alias adds no encoding bits or ownership.",
           "The resulting block uses the same descriptor, header composition, commit, and rollback rules as BSTART.TEPL."
@@ -20899,6 +20937,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.STD retires any active predecessor block, then opens one standard block whose header commands execute sequentially until BSTOP or the next BSTART selects the BARG continuation.",
           "COND publishes a candidate BPCN but SETC may update TAKEN before commit; IND requires and snapshots a retiring Standard or Floating BARG.BPCN, while RET snapshots architectural ra before predecessor retirement."
@@ -21085,6 +21124,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SYS retires any active predecessor block, then opens one system block whose header commands execute sequentially until BSTOP or the next BSTART.",
           "SYS has no candidate transfer: BPCN, TYPE, and TAKEN are inapplicable and cannot select the next PC."
@@ -21269,6 +21309,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TEPL is the unchanged Mode:Function carrier. It retires any active predecessor, installs one Tile-element block descriptor, and accepts either the VEC or SFU operation assigned to that selector.",
           "BSTART.TEPL remains accepted compatibility input, but canonical assembly and disassembly select BSTART.VEC or BSTART.SFU from the operation's execution engine."
@@ -21600,6 +21641,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TGEMV AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -21919,6 +21961,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TGEMV.ACC AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -22241,6 +22284,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TGEMV.BIAS AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -22560,6 +22604,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TGEMVMX AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -22879,6 +22924,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TGEMVMX.ACC AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -23201,6 +23247,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TGEMVMX.BIAS AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -23507,6 +23554,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TIMG2COL DataType; optional B.DATR; exactly one write-once binding for each of LB0/LB1/LB2; exactly two immediately contiguous source-only B.IOR records; Shared singleton uses one B.IOS; Shared multi-PE uses one B.IOS with PE_MASK=1111 followed by B.ASSEMBLE; Local direct output uses one B.IOT with PE_MASK=1111; BSTOP or the next BSTART completes the block."
         ],
@@ -23835,6 +23883,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Local destination: BSTART.TLOAD DataType; optional B.DATR Layout; B.DIM supplies ValidCol, ValidRow, and physical Col; optional B.IOR supplies per-PE base and byte row stride; exactly one terminating destination B.IOT allocates the Local result; BSTOP commits.",
           "Shared destination: replace destination B.IOT with one destination B.IOS naming S0..S63, SizeCode, and PE_MASK. One participating issuer loads the complete parent; multiple issuers require B.ASSEMBLE with explicit writer ranges.",
@@ -24175,6 +24224,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TMATMUL AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -24498,6 +24548,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TMATMUL.ACC AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -24824,6 +24875,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TMATMUL.BIAS AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -25147,6 +25199,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TMATMULMX AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -25471,6 +25524,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TMATMULMX.ACC AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -25798,6 +25852,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TMATMULMX.BIAS AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -26122,6 +26177,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Local copy: BSTART.TMOV DataType; optional B.DATR Layout; optional B.DIM shape; one terminating B.IOT binds one Local source and one newly allocated Local destination with one common PE_MASK; BSTOP commits.",
           "Canonical Shared TMOV: Function 2 uses one Local source B.IOT and one Shared destination B.IOS, or one Shared source B.IOS and one Local destination B.IOT; B.SUBVIEW and B.ASSEMBLE provide the explicit source/destination ranges.",
@@ -26309,6 +26365,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TPREFETCH DataType; optional B.DATR Layout; optional B.DIM LB0/ValidCol, LB1/ValidRow, LB2/Col; optional B.IOR base,row_stride; BSTOP",
           "B.IOT and B.IOS are not members of a TPREFETCH block."
@@ -26626,6 +26683,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Local source: BSTART.TSTORE DataType; optional B.DATR Layout; optional B.DIM; optional B.IOR; exactly one terminating source B.IOT; BSTOP commits.",
           "Shared source: BSTART.TSTORE DataType; optional B.DATR/B.DIM/B.IOR; exactly one source B.IOS with any nonzero consumer PE_MASK; optional B.SUBVIEW selects an explicit per-PE source range; BSTOP commits.",
@@ -26887,6 +26945,7 @@
         "execution"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "TileOp resolves to one assigned TEPL Mode:Function selector whose execution engine is VEC; the alias adds no encoding bits or ownership.",
           "The resulting block uses the same descriptor, header composition, commit, and rollback rules as BSTART.TEPL."
@@ -27099,6 +27158,7 @@
         "lifecycle"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -27204,6 +27264,7 @@
         "attributes"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Header command after BSTART and before the first body instruction. C.B.DIMI and B.DIM share one write-once presence bit for each of LB0, LB1, and LB2."
         ],
@@ -27380,6 +27441,7 @@
         "encoding"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "After any active predecessor block commits successfully, C.BSTART opens one Standard block. Header commands execute sequentially until BSTOP or the next BSTART commits the new BARG continuation."
         ],
@@ -27521,6 +27583,7 @@
         "encoding"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "After any active predecessor block commits successfully, C.BSTART.FP opens one Floating block. FALL and RET may start without a predecessor; IND requires an active retiring Standard or Floating BARG."
         ],
@@ -27675,6 +27738,7 @@
         "encoding"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "After any active predecessor block commits successfully, C.BSTART.STD opens one Standard block. FALL and RET may start without a predecessor; IND requires an active retiring Standard or Floating BARG."
         ],
@@ -27800,6 +27864,7 @@
         "encoding"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "After any active predecessor block commits successfully, C.BSTART.SYS opens one System block. Its header commands execute sequentially until BSTOP or the next BSTART."
         ],
@@ -27875,6 +27940,7 @@
         "lifecycle"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -27986,6 +28052,7 @@
         "lifecycle"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none; ERCOV is not an executable PTO command"
         ],
@@ -28161,6 +28228,7 @@
         "lifecycle"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none; ESAVE is not an executable PTO command"
         ],
@@ -28398,6 +28466,7 @@
         "lifecycle"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -28659,6 +28728,7 @@
         "lifecycle"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -28918,6 +28988,7 @@
         "lifecycle"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -29158,6 +29229,7 @@
         "lifecycle"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -29406,6 +29478,7 @@
         "lifecycle"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -29709,6 +29782,7 @@
         "lifecycle"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -29974,6 +30048,7 @@
         "lifecycle"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -30195,6 +30270,7 @@
         "lifecycle"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -30397,6 +30473,7 @@
         "lifecycle"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "MCOPY is one standalone template block. It retires only after the complete byte range has copied or after a legal zero-length no-op."
         ],
@@ -30683,6 +30760,7 @@
         "lifecycle"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "MSET is a standalone template instruction and does not consume a BSTART/BSTOP body."
         ],
@@ -30869,6 +30947,7 @@
         "encoding"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none; XB is not an executable PTO block command"
         ],
@@ -31000,6 +31079,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "ACRC executes as one scalar operation in the body of an active SYS block."
         ],
@@ -31121,6 +31201,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "ACRE executes as one scalar operation in the body of an active SYS block."
         ],
@@ -31286,6 +31367,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -31514,6 +31596,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -31697,6 +31780,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -31874,6 +31958,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -32063,6 +32148,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -32315,6 +32401,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -32543,6 +32630,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -32726,6 +32814,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -32933,6 +33022,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -33137,6 +33227,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "ASSERT executes as one scalar operation in the body of an active SYS block."
         ],
@@ -33202,194 +33293,6 @@
       "ndf_clause": "PTO-INST-SCALAR-ASSERT",
       "source": "asl/scalar/sys/ASSERT.asl",
       "summary": "ASSERT raises the architecture assertion trap exactly when its snapshotted scalar condition is zero.",
-      "surface": "scalar"
-    },
-    {
-      "alias_engine": null,
-      "alias_of": null,
-      "catalog_records": [
-        {
-          "asm": "bc.iall",
-          "constraints": [],
-          "encoding": [
-            {
-              "index": 0,
-              "mask": "0xffffffff",
-              "match": "0x0010402b",
-              "width_bits": 32
-            }
-          ],
-          "encoding_kind": "L32",
-          "fields": [],
-          "form_id": "bc_iall_32_fdceb48516a8",
-          "length_bits": 32,
-          "mnemonic": "BC.IALL",
-          "semantic_family": "SYS",
-          "semantic_group": "SYS",
-          "semantic_handler": "ExecuteMaintenance",
-          "semantic_summary": "BC.IALL completes the bundle-cache all-entry scope maintenance operation synchronously.",
-          "status": "accepted"
-        }
-      ],
-      "classification": [
-        "sys"
-      ],
-      "contract": {
-        "block_composition": [
-          "BC.IALL executes as one scalar operation in the body of an active SYS block."
-        ],
-        "canonical_assembly": [
-          "bc.iall"
-        ],
-        "defaults": [
-          "This form has no operand; the semantic operand is the all-zero XLEN value."
-        ],
-        "encoded_fields": [],
-        "encoding_class": "standalone-encoded",
-        "examples": [
-          "bc.iall"
-        ],
-        "exceptions": [
-          "Invalid block placement raises Illegal Block Exception before encoded-field legality or effects.",
-          "A reserved encoding or rejected access raises Illegal Instruction before destination, queue, system-state, or TPC effects."
-        ],
-        "field_domains": [],
-        "legality": [
-          "Every fixed bit and explicit field constraint is checked before operation semantics.",
-          "Cache maintenance is a local synchronous hint completion at every ACR."
-        ],
-        "memory_effects": [
-          "No ordinary scalar memory access is performed; success records the operation and operand and advances the selected maintenance epoch."
-        ],
-        "operands": [],
-        "ordering": [
-          "Check block placement and encoded legality before source reads or architectural effects.",
-          "Snapshot every scalar source before the selected system effect, then advance TPC only after success."
-        ],
-        "standalone_opcode": true,
-        "state_effects": [
-          "Success records Maintenance_BC_IALL and its exact operand token.",
-          "Success advances exactly one data-cache, instruction-cache, bundle-cache, or TLB epoch and then advances TPC."
-        ]
-      },
-      "documentation": "docs/scalar/sys/BC.IALL.md",
-      "engine": null,
-      "mnemonic": "BC.IALL",
-      "ndf_clause": "PTO-INST-SCALAR-BC-IALL",
-      "source": "asl/scalar/sys/BC.IALL.asl",
-      "summary": "BC.IALL completes the bundle-cache all-entry scope maintenance operation synchronously.",
-      "surface": "scalar"
-    },
-    {
-      "alias_engine": null,
-      "alias_of": null,
-      "catalog_records": [
-        {
-          "asm": "bc.iva SrcL",
-          "constraints": [],
-          "encoding": [
-            {
-              "index": 0,
-              "mask": "0xfff07fff",
-              "match": "0x0000402b",
-              "width_bits": 32
-            }
-          ],
-          "encoding_kind": "L32",
-          "fields": [
-            {
-              "name": "SrcL",
-              "pieces": [
-                {
-                  "instruction_lsb": 15,
-                  "value_lsb": 0,
-                  "width": 5
-                }
-              ],
-              "signedness": "encoding-defined",
-              "width": 5
-            }
-          ],
-          "form_id": "bc_iva_32_c166de534c98",
-          "length_bits": 32,
-          "mnemonic": "BC.IVA",
-          "semantic_family": "SYS",
-          "semantic_group": "SYS",
-          "semantic_handler": "ExecuteMaintenance",
-          "semantic_summary": "BC.IVA completes the bundle-cache virtual-address scope token maintenance operation synchronously.",
-          "status": "accepted"
-        }
-      ],
-      "classification": [
-        "sys"
-      ],
-      "contract": {
-        "block_composition": [
-          "BC.IVA executes as one scalar operation in the body of an active SYS block."
-        ],
-        "canonical_assembly": [
-          "bc.iva SrcL"
-        ],
-        "defaults": [
-          "Every displayed operand is encoded explicitly. Encoded zero is an assigned value and never denotes omission."
-        ],
-        "encoded_fields": [
-          {
-            "assigned_ranges": [
-              [
-                0,
-                31
-              ]
-            ],
-            "field": "SrcL",
-            "form_id": "bc_iva_32_c166de534c98",
-            "other_owner_values": [],
-            "rejection": "none",
-            "reserved_ranges": [],
-            "role": "Reg5 source: R0..R23, T#1..T#4, or U#1..U#4",
-            "signedness": "encoding-defined",
-            "width": 5,
-            "zero_meaning": "Encoded zero names the architectural zero GPR."
-          }
-        ],
-        "encoding_class": "standalone-encoded",
-        "examples": [
-          "bc.iva SrcL"
-        ],
-        "exceptions": [
-          "Invalid block placement raises Illegal Block Exception before encoded-field legality or effects.",
-          "A reserved encoding or rejected access raises Illegal Instruction before destination, queue, system-state, or TPC effects."
-        ],
-        "field_domains": [],
-        "legality": [
-          "Every fixed bit and explicit field constraint is checked before operation semantics.",
-          "Cache maintenance is a local synchronous hint completion at every ACR."
-        ],
-        "memory_effects": [
-          "No ordinary scalar memory access is performed; success records the operation and operand and advances the selected maintenance epoch."
-        ],
-        "operands": [
-          {
-            "field": "SrcL",
-            "role": "Reg5 source: R0..R23, T#1..T#4, or U#1..U#4"
-          }
-        ],
-        "ordering": [
-          "Check block placement and encoded legality before source reads or architectural effects.",
-          "Snapshot every scalar source before the selected system effect, then advance TPC only after success."
-        ],
-        "standalone_opcode": true,
-        "state_effects": [
-          "Success records Maintenance_BC_IVA and its exact operand token.",
-          "Success advances exactly one data-cache, instruction-cache, bundle-cache, or TLB epoch and then advances TPC."
-        ]
-      },
-      "documentation": "docs/scalar/sys/BC.IVA.md",
-      "engine": null,
-      "mnemonic": "BC.IVA",
-      "ndf_clause": "PTO-INST-SCALAR-BC-IVA",
-      "source": "asl/scalar/sys/BC.IVA.asl",
-      "summary": "BC.IVA completes the bundle-cache virtual-address scope token maintenance operation synchronously.",
       "surface": "scalar"
     },
     {
@@ -33472,6 +33375,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -33689,6 +33593,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -33905,6 +33810,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -34085,6 +33991,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSE executes as one scalar operation in the body of an active SYS block."
         ],
@@ -34202,6 +34109,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BWE executes as one scalar operation in the body of an active SYS block."
         ],
@@ -34314,6 +34222,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BWI executes as one scalar operation in the body of an active SYS block."
         ],
@@ -34426,6 +34335,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BWT executes as one scalar operation in the body of an active SYS block."
         ],
@@ -34574,6 +34484,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -34790,6 +34701,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -34982,6 +34894,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -35129,6 +35042,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -35276,6 +35190,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -35411,6 +35326,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -35520,6 +35436,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -35629,6 +35546,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "C.EBREAK executes as one scalar operation in the body of an active SYS block."
         ],
@@ -35760,6 +35678,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -35919,6 +35838,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -36075,6 +35995,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -36231,6 +36152,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -36379,6 +36301,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -36535,6 +36458,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -36686,6 +36610,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -36831,6 +36756,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -36964,6 +36890,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable inside one active Standard or Floating block. The first successful occurrence owns the block target; a second occurrence is illegal."
         ],
@@ -37079,6 +37006,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Standalone scalar return-address materialization. Each BSTART variant's DIRECT form can fuse with C.SETRET into a distinct per-variant call instruction; the accepted BSTART.FP CALL and BSTART.STD CALL forms define call formation separately."
         ],
@@ -37191,6 +37119,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -37306,6 +37235,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -37421,6 +37351,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -37536,6 +37467,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -37650,6 +37582,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -37774,6 +37707,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "C.SSRGET executes as one scalar operation in the body of an active SYS block."
         ],
@@ -37912,6 +37846,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -38068,6 +38003,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -38207,6 +38143,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -38322,6 +38259,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -38437,6 +38375,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -38612,6 +38551,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -38903,6 +38843,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -39194,6 +39135,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -39485,6 +39427,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -39752,6 +39695,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -39969,6 +39913,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -40165,6 +40110,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -40352,6 +40298,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -40548,6 +40495,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -40735,6 +40683,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -40931,6 +40880,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -41118,6 +41068,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -41314,6 +41265,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -41501,6 +41453,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -41697,6 +41650,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -41884,6 +41838,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -42080,6 +42035,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -42267,6 +42223,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -42463,6 +42420,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -42650,6 +42608,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -42846,6 +42805,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -43045,6 +43005,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -43282,6 +43243,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -43463,6 +43425,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "DC.CISW executes as one scalar operation in the body of an active SYS block."
         ],
@@ -43575,6 +43538,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "DC.CIVA executes as one scalar operation in the body of an active SYS block."
         ],
@@ -43687,6 +43651,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "DC.CSW executes as one scalar operation in the body of an active SYS block."
         ],
@@ -43799,6 +43764,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "DC.CVA executes as one scalar operation in the body of an active SYS block."
         ],
@@ -43898,6 +43864,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "DC.IALL executes as one scalar operation in the body of an active SYS block."
         ],
@@ -43987,6 +43954,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "DC.ISW executes as one scalar operation in the body of an active SYS block."
         ],
@@ -44099,6 +44067,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "DC.IVA executes as one scalar operation in the body of an active SYS block."
         ],
@@ -44211,6 +44180,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "DC.ZVA executes as one scalar operation in the body of an active SYS block."
         ],
@@ -44347,6 +44317,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -44530,6 +44501,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -44713,6 +44685,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -44896,6 +44869,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -45067,6 +45041,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -45170,6 +45145,152 @@
       "alias_of": null,
       "catalog_records": [
         {
+          "asm": "dsb pred_imm, succ_imm",
+          "constraints": [],
+          "encoding": [
+            {
+              "index": 0,
+              "mask": "0xf00fffff",
+              "match": "0x0000202b",
+              "width_bits": 32
+            }
+          ],
+          "encoding_kind": "L32",
+          "fields": [
+            {
+              "name": "PRED_IMM",
+              "pieces": [
+                {
+                  "instruction_lsb": 24,
+                  "value_lsb": 0,
+                  "width": 4
+                }
+              ],
+              "signedness": "encoding-defined",
+              "width": 4
+            },
+            {
+              "name": "SUCC_IMM",
+              "pieces": [
+                {
+                  "instruction_lsb": 20,
+                  "value_lsb": 0,
+                  "width": 4
+                }
+              ],
+              "signedness": "encoding-defined",
+              "width": 4
+            }
+          ],
+          "form_id": "fence_d_32_f4783f17d84d",
+          "length_bits": 32,
+          "mnemonic": "DSB",
+          "semantic_family": "SYS",
+          "semantic_group": "SYS",
+          "semantic_handler": "FenceData",
+          "semantic_summary": "DSB records predecessor/successor ordering masks and invalidates the local reservation.",
+          "status": "accepted"
+        }
+      ],
+      "classification": [
+        "sys"
+      ],
+      "contract": {
+        "assembly_aliases": [
+          "fence.d pred_imm, succ_imm"
+        ],
+        "block_composition": [
+          "DSB executes as one scalar operation in the body of an active SYS block."
+        ],
+        "canonical_assembly": [
+          "dsb pred_imm, succ_imm"
+        ],
+        "defaults": [
+          "Every displayed operand is encoded explicitly. Encoded zero is an assigned value and never denotes omission."
+        ],
+        "encoded_fields": [
+          {
+            "assigned_ranges": [
+              [
+                0,
+                15
+              ]
+            ],
+            "field": "PRED_IMM",
+            "form_id": "fence_d_32_f4783f17d84d",
+            "other_owner_values": [],
+            "rejection": "none",
+            "reserved_ranges": [],
+            "role": "fence predecessor access-class mask",
+            "signedness": "encoding-defined",
+            "width": 4,
+            "zero_meaning": "Encoded zero selects value zero of the fence predecessor access-class mask."
+          },
+          {
+            "assigned_ranges": [
+              [
+                0,
+                15
+              ]
+            ],
+            "field": "SUCC_IMM",
+            "form_id": "fence_d_32_f4783f17d84d",
+            "other_owner_values": [],
+            "rejection": "none",
+            "reserved_ranges": [],
+            "role": "fence successor access-class mask",
+            "signedness": "encoding-defined",
+            "width": 4,
+            "zero_meaning": "Encoded zero selects value zero of the fence successor access-class mask."
+          }
+        ],
+        "encoding_class": "standalone-encoded",
+        "examples": [
+          "dsb pred_imm, succ_imm"
+        ],
+        "exceptions": [
+          "Invalid block placement raises Illegal Block Exception before encoded-field legality or effects.",
+          "A reserved encoding or rejected access raises Illegal Instruction before destination, queue, system-state, or TPC effects."
+        ],
+        "field_domains": [],
+        "legality": [
+          "All sixteen values of each four-bit predecessor and successor mask are assigned."
+        ],
+        "memory_effects": [
+          "none"
+        ],
+        "operands": [
+          {
+            "field": "PRED_IMM",
+            "role": "fence predecessor access-class mask"
+          },
+          {
+            "field": "SUCC_IMM",
+            "role": "fence successor access-class mask"
+          }
+        ],
+        "ordering": [
+          "Record the exact predecessor and successor masks as one data-fence event.",
+          "If either mask carries the instruction-visibility bit, advance the instruction-cache epoch."
+        ],
+        "standalone_opcode": true,
+        "state_effects": [
+          "Invalidate the local reservation, record both masks, emit the fence event, and advance TPC."
+        ]
+      },
+      "documentation": "docs/scalar/sys/DSB.md",
+      "engine": null,
+      "mnemonic": "DSB",
+      "ndf_clause": "PTO-INST-SCALAR-DSB",
+      "source": "asl/scalar/sys/DSB.asl",
+      "summary": "DSB records predecessor/successor ordering masks and invalidates the local reservation.",
+      "surface": "scalar"
+    },
+    {
+      "alias_engine": null,
+      "alias_of": null,
+      "catalog_records": [
+        {
           "asm": "ebreak imm",
           "constraints": [],
           "encoding": [
@@ -45209,6 +45330,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "EBREAK executes as one scalar operation in the body of an active SYS block."
         ],
@@ -45352,6 +45474,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -45562,6 +45685,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -45796,6 +45920,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -46036,6 +46161,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -46276,6 +46402,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -46516,6 +46643,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -46756,6 +46884,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -46996,6 +47125,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -47230,6 +47360,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -47378,223 +47509,6 @@
       "alias_of": null,
       "catalog_records": [
         {
-          "asm": "fence.d pred_imm, succ_imm",
-          "constraints": [],
-          "encoding": [
-            {
-              "index": 0,
-              "mask": "0xf00fffff",
-              "match": "0x0000202b",
-              "width_bits": 32
-            }
-          ],
-          "encoding_kind": "L32",
-          "fields": [
-            {
-              "name": "PRED_IMM",
-              "pieces": [
-                {
-                  "instruction_lsb": 24,
-                  "value_lsb": 0,
-                  "width": 4
-                }
-              ],
-              "signedness": "encoding-defined",
-              "width": 4
-            },
-            {
-              "name": "SUCC_IMM",
-              "pieces": [
-                {
-                  "instruction_lsb": 20,
-                  "value_lsb": 0,
-                  "width": 4
-                }
-              ],
-              "signedness": "encoding-defined",
-              "width": 4
-            }
-          ],
-          "form_id": "fence_d_32_f4783f17d84d",
-          "length_bits": 32,
-          "mnemonic": "FENCE.D",
-          "semantic_family": "SYS",
-          "semantic_group": "SYS",
-          "semantic_handler": "FenceData",
-          "semantic_summary": "FENCE.D records predecessor/successor ordering masks and invalidates the local reservation.",
-          "status": "accepted"
-        }
-      ],
-      "classification": [
-        "sys"
-      ],
-      "contract": {
-        "block_composition": [
-          "FENCE.D executes as one scalar operation in the body of an active SYS block."
-        ],
-        "canonical_assembly": [
-          "fence.d pred_imm, succ_imm"
-        ],
-        "defaults": [
-          "Every displayed operand is encoded explicitly. Encoded zero is an assigned value and never denotes omission."
-        ],
-        "encoded_fields": [
-          {
-            "assigned_ranges": [
-              [
-                0,
-                15
-              ]
-            ],
-            "field": "PRED_IMM",
-            "form_id": "fence_d_32_f4783f17d84d",
-            "other_owner_values": [],
-            "rejection": "none",
-            "reserved_ranges": [],
-            "role": "fence predecessor access-class mask",
-            "signedness": "encoding-defined",
-            "width": 4,
-            "zero_meaning": "Encoded zero selects value zero of the fence predecessor access-class mask."
-          },
-          {
-            "assigned_ranges": [
-              [
-                0,
-                15
-              ]
-            ],
-            "field": "SUCC_IMM",
-            "form_id": "fence_d_32_f4783f17d84d",
-            "other_owner_values": [],
-            "rejection": "none",
-            "reserved_ranges": [],
-            "role": "fence successor access-class mask",
-            "signedness": "encoding-defined",
-            "width": 4,
-            "zero_meaning": "Encoded zero selects value zero of the fence successor access-class mask."
-          }
-        ],
-        "encoding_class": "standalone-encoded",
-        "examples": [
-          "fence.d pred_imm, succ_imm"
-        ],
-        "exceptions": [
-          "Invalid block placement raises Illegal Block Exception before encoded-field legality or effects.",
-          "A reserved encoding or rejected access raises Illegal Instruction before destination, queue, system-state, or TPC effects."
-        ],
-        "field_domains": [],
-        "legality": [
-          "All sixteen values of each four-bit predecessor and successor mask are assigned."
-        ],
-        "memory_effects": [
-          "none"
-        ],
-        "operands": [
-          {
-            "field": "PRED_IMM",
-            "role": "fence predecessor access-class mask"
-          },
-          {
-            "field": "SUCC_IMM",
-            "role": "fence successor access-class mask"
-          }
-        ],
-        "ordering": [
-          "Record the exact predecessor and successor masks as one data-fence event.",
-          "If either mask carries the instruction-visibility bit, advance the instruction-cache epoch."
-        ],
-        "standalone_opcode": true,
-        "state_effects": [
-          "Invalidate the local reservation, record both masks, emit the fence event, and advance TPC."
-        ]
-      },
-      "documentation": "docs/scalar/sys/FENCE.D.md",
-      "engine": null,
-      "mnemonic": "FENCE.D",
-      "ndf_clause": "PTO-INST-SCALAR-FENCE-D",
-      "source": "asl/scalar/sys/FENCE.D.asl",
-      "summary": "FENCE.D records predecessor/successor ordering masks and invalidates the local reservation.",
-      "surface": "scalar"
-    },
-    {
-      "alias_engine": null,
-      "alias_of": null,
-      "catalog_records": [
-        {
-          "asm": "fence.i",
-          "constraints": [],
-          "encoding": [
-            {
-              "index": 0,
-              "mask": "0xffffffff",
-              "match": "0x1000202b",
-              "width_bits": 32
-            }
-          ],
-          "encoding_kind": "L32",
-          "fields": [],
-          "form_id": "fence_i_32_a321a2a186b1",
-          "length_bits": 32,
-          "mnemonic": "FENCE.I",
-          "semantic_family": "SYS",
-          "semantic_group": "SYS",
-          "semantic_handler": "FenceInstruction",
-          "semantic_summary": "FENCE.I establishes instruction visibility, invalidates the reservation, and advances the instruction-cache epoch.",
-          "status": "accepted"
-        }
-      ],
-      "classification": [
-        "sys"
-      ],
-      "contract": {
-        "block_composition": [
-          "FENCE.I executes as one scalar operation in the body of an active SYS block."
-        ],
-        "canonical_assembly": [
-          "fence.i"
-        ],
-        "defaults": [
-          "The instruction has no operand or mask field."
-        ],
-        "encoded_fields": [],
-        "encoding_class": "standalone-encoded",
-        "examples": [
-          "fence.i"
-        ],
-        "exceptions": [
-          "Invalid block placement raises Illegal Block Exception before encoded-field legality or effects.",
-          "A reserved encoding or rejected access raises Illegal Instruction before destination, queue, system-state, or TPC effects."
-        ],
-        "field_domains": [],
-        "legality": [
-          "Every fixed bit and explicit field constraint is checked before operation semantics."
-        ],
-        "memory_effects": [
-          "none"
-        ],
-        "operands": [],
-        "ordering": [
-          "Check block placement and encoded legality before architectural effects.",
-          "Invalidate the local reservation and advance the instruction-cache epoch exactly once; FENCE.I emits no data-memory event."
-        ],
-        "standalone_opcode": true,
-        "state_effects": [
-          "Invalidate the local reservation, advance the instruction-cache epoch exactly once, and advance TPC."
-        ]
-      },
-      "documentation": "docs/scalar/sys/FENCE.I.md",
-      "engine": null,
-      "mnemonic": "FENCE.I",
-      "ndf_clause": "PTO-INST-SCALAR-FENCE-I",
-      "source": "asl/scalar/sys/FENCE.I.asl",
-      "summary": "FENCE.I establishes instruction visibility, invalidates the reservation, and advances the instruction-cache epoch.",
-      "surface": "scalar"
-    },
-    {
-      "alias_engine": null,
-      "alias_of": null,
-      "catalog_records": [
-        {
           "asm": "feq.{T} SrcL, SrcR, ->{t, u, Rd}",
           "constraints": [
             {
@@ -47679,6 +47593,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -47910,6 +47825,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -48057,205 +47973,6 @@
       "alias_of": null,
       "catalog_records": [
         {
-          "asm": "fexp.{T} SrcL, ->{t, u, Rd}",
-          "constraints": [
-            {
-              "field": "SrcType",
-              "operator": "one-of",
-              "values": [
-                0,
-                1
-              ]
-            }
-          ],
-          "encoding": [
-            {
-              "index": 0,
-              "mask": "0xf9f0707f",
-              "match": "0x0000307b",
-              "width_bits": 32
-            }
-          ],
-          "encoding_kind": "L32",
-          "fields": [
-            {
-              "name": "RegDst",
-              "pieces": [
-                {
-                  "instruction_lsb": 7,
-                  "value_lsb": 0,
-                  "width": 5
-                }
-              ],
-              "signedness": "encoding-defined",
-              "width": 5
-            },
-            {
-              "name": "SrcL",
-              "pieces": [
-                {
-                  "instruction_lsb": 15,
-                  "value_lsb": 0,
-                  "width": 5
-                }
-              ],
-              "signedness": "encoding-defined",
-              "width": 5
-            },
-            {
-              "name": "SrcType",
-              "pieces": [
-                {
-                  "instruction_lsb": 25,
-                  "value_lsb": 0,
-                  "width": 2
-                }
-              ],
-              "signedness": "encoding-defined",
-              "width": 2
-            }
-          ],
-          "form_id": "fexp_32_592ef5288c7d",
-          "length_bits": 32,
-          "mnemonic": "FEXP",
-          "semantic_family": "FSU",
-          "semantic_group": "FSU",
-          "semantic_handler": "FloatingUnary",
-          "semantic_summary": "FEXP applies the active numeric profile exponential operation to the selected FP64 or FP32 carrier.",
-          "status": "accepted"
-        }
-      ],
-      "classification": [
-        "fsu"
-      ],
-      "contract": {
-        "block_composition": [
-          "none"
-        ],
-        "canonical_assembly": [
-          "fexp.{T} SrcL, ->{t, u, Rd}"
-        ],
-        "defaults": [
-          "Every displayed operand field is encoded explicitly; encoded zero is a value and never denotes omission.",
-          "SrcType=0 selects an FP64 carrier and SrcType=1 selects the zero-extended low-word FP32 carrier. SrcType=2 and SrcType=3 are reserved."
-        ],
-        "encoded_fields": [
-          {
-            "assigned_ranges": [
-              [
-                0,
-                31
-              ]
-            ],
-            "field": "RegDst",
-            "form_id": "fexp_32_592ef5288c7d",
-            "other_owner_values": [],
-            "rejection": "none",
-            "reserved_ranges": [],
-            "role": "Reg5 destination or discard",
-            "signedness": "encoding-defined",
-            "width": 5,
-            "zero_meaning": "Encoded zero discards the result."
-          },
-          {
-            "assigned_ranges": [
-              [
-                0,
-                31
-              ]
-            ],
-            "field": "SrcL",
-            "form_id": "fexp_32_592ef5288c7d",
-            "other_owner_values": [],
-            "rejection": "none",
-            "reserved_ranges": [],
-            "role": "left or sole Reg5 source",
-            "signedness": "encoding-defined",
-            "width": 5,
-            "zero_meaning": "Encoded zero reads the architectural zero GPR."
-          },
-          {
-            "assigned_ranges": [
-              [
-                0,
-                1
-              ]
-            ],
-            "field": "SrcType",
-            "form_id": "fexp_32_592ef5288c7d",
-            "other_owner_values": [],
-            "rejection": "Reserved encodings raise Fault_IllegalInstruction before architectural effects.",
-            "reserved_ranges": [
-              [
-                2,
-                3
-              ]
-            ],
-            "role": "source carrier selector",
-            "signedness": "encoding-defined",
-            "width": 2,
-            "zero_meaning": "Encoded zero selects the 64-bit source carrier; it is not omission."
-          }
-        ],
-        "encoding_class": "standalone-encoded",
-        "examples": [
-          "fexp.fd a0, ->a1",
-          "fexp.fs t#1, ->t"
-        ],
-        "exceptions": [
-          "A fixed-bit mismatch, reserved SrcType, reserved DstType where present, or unavailable selected T/U source raises Fault_IllegalInstruction before source, profile, destination, flag, queue, or TPC effects.",
-          "Numeric profile flags update sticky status and do not themselves raise a synchronous PTO trap."
-        ],
-        "field_domains": [],
-        "legality": [
-          "Every Reg5 source uses codes 0..23 for absolute GPRs, 24..27 for T#1..T#4, and 28..31 for U#1..U#4 without consumption.",
-          "Every Reg5 destination is assigned: codes 1..23 write GPRs, 30 pushes U, 31 pushes T, and 0 plus 24..29 discard only the result.",
-          "SrcType codes 0 and 1 are assigned; codes 2 and 3 are reserved."
-        ],
-        "memory_effects": [
-          "none"
-        ],
-        "operands": [
-          {
-            "field": "RegDst",
-            "role": "Reg5 destination or discard"
-          },
-          {
-            "field": "SrcL",
-            "role": "left or sole Reg5 source"
-          },
-          {
-            "field": "SrcType",
-            "role": "source carrier selector"
-          }
-        ],
-        "ordering": [
-          "Validate every encoded type before the first architectural source read or profile call.",
-          "Snapshot every explicit source before flag or destination effects; duplicate sources, destination aliases, and same-queue read-then-push observe pre-instruction values.",
-          "Accumulate produced flags, publish or discard the destination, and then advance TPC."
-        ],
-        "standalone_opcode": true,
-        "state_effects": [
-          "FEXP applies the active numeric profile exponential operation to the selected FP64 or FP32 carrier.",
-          "The selected numeric profile returns an exact NV, DZ, OF, UF, NX vector which is ORed into existing sticky CORE_STATE flags.",
-          "For pto-v0 finite FP32 and FP64 carriers, execute the declared operation through the reference finite floating profile using the selected rounding mode and publish the returned NV, DZ, OF, UF, and NX flags.",
-          "Destination codes 1..23 write GPRs, 30 pushes U, 31 pushes T, and 0 plus 24..29 discard the result.",
-          "Successful execution advances TPC by four bytes."
-        ]
-      },
-      "documentation": "docs/scalar/fsu/FEXP.md",
-      "engine": null,
-      "mnemonic": "FEXP",
-      "ndf_clause": "PTO-INST-SCALAR-FEXP",
-      "source": "asl/scalar/fsu/FEXP.asl",
-      "summary": "FEXP applies the active numeric profile exponential operation to the selected FP64 or FP32 carrier.",
-      "surface": "scalar"
-    },
-    {
-      "alias_engine": null,
-      "alias_of": null,
-      "catalog_records": [
-        {
           "asm": "fge.{T} SrcL, SrcR, ->{t, u, Rd}",
           "constraints": [
             {
@@ -48340,6 +48057,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -48571,6 +48289,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -48802,6 +48521,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -49033,6 +48753,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -49276,6 +48997,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -49529,6 +49251,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -49760,6 +49483,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -50003,6 +49727,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -50256,6 +49981,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -50488,6 +50214,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -50719,6 +50446,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -50962,6 +50690,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -51227,6 +50956,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -51468,6 +51198,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -51667,6 +51398,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -51878,6 +51610,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -52094,6 +51827,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -52282,6 +52016,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -52464,6 +52199,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -52634,6 +52370,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -52822,6 +52559,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -53029,6 +52767,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -53303,6 +53042,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -53631,6 +53371,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -53959,6 +53700,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -54287,6 +54029,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -54591,6 +54334,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -54841,6 +54585,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -55072,6 +54817,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -55252,6 +54998,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -55432,6 +55179,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -55612,6 +55360,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -55792,6 +55541,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -55972,6 +55722,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -56152,6 +55903,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -56332,6 +56084,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -56519,6 +56272,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -56735,6 +56489,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -56951,6 +56706,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -57167,6 +56923,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -57373,6 +57130,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -57590,6 +57348,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -57899,6 +57658,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -58167,6 +57927,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -58377,6 +58138,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -58609,6 +58371,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -58841,6 +58604,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -59101,6 +58865,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -59356,6 +59121,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -59573,6 +59339,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -59882,6 +59649,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -60150,6 +59918,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -60360,6 +60129,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -60592,6 +60362,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -60824,6 +60595,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -61084,6 +60856,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -61339,6 +61112,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -61556,6 +61330,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -61865,6 +61640,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -62133,6 +61909,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -62343,6 +62120,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -62575,6 +62353,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -62795,6 +62574,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -63005,6 +62785,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -63237,6 +63018,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -63469,6 +63251,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -63700,6 +63483,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -63960,6 +63744,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -64215,6 +64000,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -64432,6 +64218,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -64741,6 +64528,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -65009,6 +64797,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -65219,6 +65008,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -65451,6 +65241,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -65671,6 +65462,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -65881,6 +65673,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -66113,6 +65906,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -66345,6 +66139,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -66576,6 +66371,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -66836,6 +66632,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -67091,6 +66888,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -67308,6 +67106,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -67617,6 +67416,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -67885,6 +67685,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -68095,6 +67896,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -68327,6 +68129,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -68547,6 +68350,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -68757,6 +68561,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -68989,6 +68794,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -69221,6 +69027,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -69452,6 +69259,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -69712,6 +69520,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -69958,6 +69767,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -70110,6 +69920,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -70262,6 +70073,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -70423,6 +70235,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -70640,6 +70453,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -70949,6 +70763,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -71217,6 +71032,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -71427,6 +71243,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -71659,6 +71476,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -71879,6 +71697,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -72089,6 +71908,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -72321,6 +72141,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -72553,6 +72374,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -72784,6 +72606,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -73044,6 +72867,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -73299,6 +73123,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -73516,6 +73341,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -73825,6 +73651,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -74093,6 +73920,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -74303,6 +74131,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -74535,6 +74364,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -74755,6 +74585,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -74965,6 +74796,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -75197,6 +75029,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -75429,6 +75262,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -75660,6 +75494,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -75920,6 +75755,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -76197,6 +76033,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -76444,6 +76281,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -76684,6 +76522,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -76904,6 +76743,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -77119,6 +76959,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -77333,6 +77174,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -77540,6 +77382,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -77728,6 +77571,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -77963,6 +77807,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -78261,6 +78106,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -78541,6 +78387,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -78763,6 +78610,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -78983,6 +78831,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -79199,6 +79048,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -79415,6 +79265,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -79631,6 +79482,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -79842,6 +79694,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -80047,6 +79900,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -80323,6 +80177,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -80575,6 +80430,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -80789,6 +80645,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -81026,6 +80883,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -81263,6 +81121,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -81511,6 +81370,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -81750,6 +81610,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -81955,6 +81816,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -82231,6 +82093,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -82507,6 +82370,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -82783,6 +82647,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -83035,6 +82900,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -83249,6 +83115,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -83486,6 +83353,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -83711,6 +83579,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -83925,6 +83794,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -84162,6 +84032,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -84399,6 +84270,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -84635,6 +84507,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -84883,6 +84756,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -85158,6 +85032,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -85395,6 +85270,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -85578,6 +85454,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -85761,6 +85638,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -85944,6 +85822,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -86127,6 +86006,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -86310,6 +86190,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -86493,6 +86374,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -86676,6 +86558,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -86835,6 +86718,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -86975,6 +86859,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -87180,6 +87065,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -87456,6 +87342,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -87732,6 +87619,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -88008,6 +87896,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -88260,6 +88149,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -88474,6 +88364,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -88711,6 +88602,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -88936,6 +88828,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -89150,6 +89043,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -89387,6 +89281,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -89624,6 +89519,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -89860,6 +89756,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -90108,6 +90005,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -90383,6 +90281,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -90608,6 +90507,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "HL.SSRGET executes as one scalar operation in the body of an active SYS block."
         ],
@@ -90760,6 +90660,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "HL.SSRSET executes as one scalar operation in the body of an active SYS block."
         ],
@@ -90924,6 +90825,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -91112,6 +91014,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -91302,6 +91205,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -91507,6 +91411,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -91783,6 +91688,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -92059,6 +91965,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -92335,6 +92242,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -92587,6 +92495,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -92801,6 +92710,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -93038,6 +92948,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -93263,6 +93174,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -93477,6 +93389,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -93714,6 +93627,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -93951,6 +93865,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -94187,6 +94102,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -94435,6 +94351,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -94710,6 +94627,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -94947,6 +94865,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -95135,6 +95054,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -95281,6 +95201,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "IC.IALL executes as one scalar operation in the body of an active SYS block."
         ],
@@ -95370,6 +95291,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "IC.IVA executes as one scalar operation in the body of an active SYS block."
         ],
@@ -95443,293 +95365,76 @@
       "alias_of": null,
       "catalog_records": [
         {
-          "asm": "j label",
+          "asm": "isb",
           "constraints": [],
           "encoding": [
             {
               "index": 0,
-              "mask": "0x0000707f",
-              "match": "0x00000037",
+              "mask": "0xffffffff",
+              "match": "0x1000202b",
               "width_bits": 32
             }
           ],
           "encoding_kind": "L32",
-          "fields": [
-            {
-              "name": "simm22",
-              "pieces": [
-                {
-                  "instruction_lsb": 15,
-                  "value_lsb": 0,
-                  "width": 17
-                },
-                {
-                  "instruction_lsb": 7,
-                  "value_lsb": 17,
-                  "width": 5
-                }
-              ],
-              "signedness": "signed",
-              "width": 22
-            }
-          ],
-          "form_id": "j_32_a303cf05af42",
+          "fields": [],
+          "form_id": "fence_i_32_a321a2a186b1",
           "length_bits": 32,
-          "mnemonic": "J",
-          "semantic_family": "BRU",
-          "semantic_group": "BRU",
-          "semantic_handler": "JumpRelative",
-          "semantic_summary": "J - Jump to the PC-relative target.",
+          "mnemonic": "ISB",
+          "semantic_family": "SYS",
+          "semantic_group": "SYS",
+          "semantic_handler": "FenceInstruction",
+          "semantic_summary": "ISB establishes instruction visibility, invalidates the reservation, and advances the instruction-cache epoch.",
           "status": "accepted"
         }
       ],
       "classification": [
-        "bru"
+        "sys"
       ],
       "contract": {
+        "assembly_aliases": [
+          "fence.i"
+        ],
         "block_composition": [
-          "none"
+          "ISB executes as one scalar operation in the body of an active SYS block."
         ],
         "canonical_assembly": [
-          "j label"
+          "isb"
         ],
         "defaults": [
-          "The selected assembly form determines which fields are present; every present field carries its encoded value and no encoded zero means omission."
+          "The instruction has no operand or mask field."
         ],
-        "encoded_fields": [
-          {
-            "assigned_ranges": [
-              [
-                0,
-                4194303
-              ]
-            ],
-            "field": "simm22",
-            "form_id": "j_32_a303cf05af42",
-            "other_owner_values": [],
-            "rejection": "none",
-            "reserved_ranges": [],
-            "role": "22-bit signed immediate or displacement",
-            "signedness": "signed",
-            "width": 22,
-            "zero_meaning": "Encoded zero supplies numeric zero for the 22-bit signed immediate or displacement."
-          }
-        ],
+        "encoded_fields": [],
         "encoding_class": "standalone-encoded",
         "examples": [
-          "j label"
+          "isb"
         ],
         "exceptions": [
-          "Reserved field encodings raise Fault_IllegalInstruction before effects; handler-specific arithmetic, memory, control-flow, system-register, and privilege faults follow the embedded normative ASL operation."
+          "Invalid block placement raises Illegal Block Exception before encoded-field legality or effects.",
+          "A reserved encoding or rejected access raises Illegal Instruction before destination, queue, system-state, or TPC effects."
         ],
         "field_domains": [],
         "legality": [
-          "Every value in each unconstrained encoded field is assigned; constrained complements are reserved and reject before effects."
+          "Every fixed bit and explicit field constraint is checked before operation semantics."
         ],
         "memory_effects": [
           "none"
         ],
-        "operands": [
-          {
-            "field": "simm22",
-            "role": "22-bit signed immediate or displacement"
-          }
-        ],
+        "operands": [],
         "ordering": [
-          "none"
+          "Check block placement and encoded legality before architectural effects.",
+          "Invalidate the local reservation and advance the instruction-cache epoch exactly once; ISB emits no data-memory event."
         ],
         "standalone_opcode": true,
         "state_effects": [
-          "J - Jump to the PC-relative target.",
-          "After decode and legality checks, execute the normative JumpRelative ASL handler; no other architectural state is modified."
+          "Invalidate the local reservation, advance the instruction-cache epoch exactly once, and advance TPC."
         ]
       },
-      "documentation": "docs/scalar/bru/J.md",
+      "documentation": "docs/scalar/sys/ISB.md",
       "engine": null,
-      "mnemonic": "J",
-      "ndf_clause": "PTO-INST-SCALAR-J",
-      "source": "asl/scalar/bru/J.asl",
-      "summary": "J - Jump to the PC-relative target.",
-      "surface": "scalar"
-    },
-    {
-      "alias_engine": null,
-      "alias_of": null,
-      "catalog_records": [
-        {
-          "asm": "jr SrcL, label",
-          "constraints": [],
-          "encoding": [
-            {
-              "index": 0,
-              "mask": "0x0000707f",
-              "match": "0x00006027",
-              "width_bits": 32
-            }
-          ],
-          "encoding_kind": "L32",
-          "fields": [
-            {
-              "name": "SrcL",
-              "pieces": [
-                {
-                  "instruction_lsb": 15,
-                  "value_lsb": 0,
-                  "width": 5
-                }
-              ],
-              "signedness": "encoding-defined",
-              "width": 5
-            },
-            {
-              "name": "SrcZero",
-              "pieces": [
-                {
-                  "instruction_lsb": 20,
-                  "value_lsb": 0,
-                  "width": 5
-                }
-              ],
-              "signedness": "encoding-defined",
-              "width": 5
-            },
-            {
-              "name": "simm12",
-              "pieces": [
-                {
-                  "instruction_lsb": 25,
-                  "value_lsb": 0,
-                  "width": 7
-                },
-                {
-                  "instruction_lsb": 7,
-                  "value_lsb": 7,
-                  "width": 5
-                }
-              ],
-              "signedness": "signed",
-              "width": 12
-            }
-          ],
-          "form_id": "jr_32_c4128e843b05",
-          "length_bits": 32,
-          "mnemonic": "JR",
-          "semantic_family": "BRU",
-          "semantic_group": "BRU",
-          "semantic_handler": "JumpRegister",
-          "semantic_summary": "JR - Jump to the scalar-register target.",
-          "status": "accepted"
-        }
-      ],
-      "classification": [
-        "bru"
-      ],
-      "contract": {
-        "block_composition": [
-          "none"
-        ],
-        "canonical_assembly": [
-          "jr SrcL, label"
-        ],
-        "defaults": [
-          "The selected assembly form determines which fields are present; every present field carries its encoded value and no encoded zero means omission."
-        ],
-        "encoded_fields": [
-          {
-            "assigned_ranges": [
-              [
-                0,
-                31
-              ]
-            ],
-            "field": "SrcL",
-            "form_id": "jr_32_c4128e843b05",
-            "other_owner_values": [],
-            "rejection": "none",
-            "reserved_ranges": [],
-            "role": "left absolute GPR source",
-            "signedness": "encoding-defined",
-            "width": 5,
-            "zero_meaning": "Encoded zero names the architectural zero GPR."
-          },
-          {
-            "assigned_ranges": [
-              [
-                0,
-                31
-              ]
-            ],
-            "field": "SrcZero",
-            "form_id": "jr_32_c4128e843b05",
-            "other_owner_values": [],
-            "rejection": "none",
-            "reserved_ranges": [],
-            "role": "explicit zero-valued source selector",
-            "signedness": "encoding-defined",
-            "width": 5,
-            "zero_meaning": "Encoded zero selects value zero of the explicit zero-valued source selector."
-          },
-          {
-            "assigned_ranges": [
-              [
-                0,
-                4095
-              ]
-            ],
-            "field": "simm12",
-            "form_id": "jr_32_c4128e843b05",
-            "other_owner_values": [],
-            "rejection": "none",
-            "reserved_ranges": [],
-            "role": "12-bit signed immediate or displacement",
-            "signedness": "signed",
-            "width": 12,
-            "zero_meaning": "Encoded zero supplies numeric zero for the 12-bit signed immediate or displacement."
-          }
-        ],
-        "encoding_class": "standalone-encoded",
-        "examples": [
-          "jr SrcL, label"
-        ],
-        "exceptions": [
-          "Reserved field encodings raise Fault_IllegalInstruction before effects; handler-specific arithmetic, memory, control-flow, system-register, and privilege faults follow the embedded normative ASL operation."
-        ],
-        "field_domains": [],
-        "legality": [
-          "Every value in each unconstrained encoded field is assigned; constrained complements are reserved and reject before effects."
-        ],
-        "memory_effects": [
-          "none"
-        ],
-        "operands": [
-          {
-            "field": "SrcL",
-            "role": "left absolute GPR source"
-          },
-          {
-            "field": "SrcZero",
-            "role": "explicit zero-valued source selector"
-          },
-          {
-            "field": "simm12",
-            "role": "12-bit signed immediate or displacement"
-          }
-        ],
-        "ordering": [
-          "none"
-        ],
-        "standalone_opcode": true,
-        "state_effects": [
-          "JR - Jump to the scalar-register target.",
-          "After decode and legality checks, execute the normative JumpRegister ASL handler; no other architectural state is modified."
-        ]
-      },
-      "documentation": "docs/scalar/bru/JR.md",
-      "engine": null,
-      "mnemonic": "JR",
-      "ndf_clause": "PTO-INST-SCALAR-JR",
-      "source": "asl/scalar/bru/JR.asl",
-      "summary": "JR - Jump to the scalar-register target.",
+      "mnemonic": "ISB",
+      "ndf_clause": "PTO-INST-SCALAR-ISB",
+      "source": "asl/scalar/sys/ISB.asl",
+      "summary": "ISB establishes instruction visibility, invalidates the reservation, and advances the instruction-cache epoch.",
       "surface": "scalar"
     },
     {
@@ -95843,6 +95548,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -96072,6 +95778,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -96243,6 +95950,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -96470,6 +96178,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -96699,6 +96408,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -96870,6 +96580,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -97097,6 +96808,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -97365,6 +97077,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -97660,6 +97373,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -97955,6 +97669,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -98211,6 +97926,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -98409,6 +98125,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -98704,6 +98421,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -98999,6 +98717,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -99294,6 +99013,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -99589,6 +99309,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -99857,6 +99578,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -100050,6 +99772,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -100277,6 +100000,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -100506,6 +100230,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -100677,6 +100402,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -100870,6 +100596,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -101097,6 +100824,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -101326,6 +101054,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -101497,6 +101226,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -101690,6 +101420,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -101910,6 +101641,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -102206,6 +101938,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -102502,6 +102235,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -102798,6 +102532,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -103046,6 +102781,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "LSRGET is legal in any active block body for which the selected BARG word exists."
         ],
@@ -103192,6 +102928,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -103394,6 +103131,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -103662,6 +103400,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -103957,6 +103696,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -104252,6 +103992,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -104508,6 +104249,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -104706,6 +104448,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -105001,6 +104744,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -105296,6 +105040,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -105591,6 +105336,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -105886,6 +105632,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -106154,6 +105901,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -106347,6 +106095,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -106574,6 +106323,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -106803,6 +106553,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -106974,6 +106725,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -107167,6 +106919,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -107363,6 +107116,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -107577,6 +107331,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -107779,6 +107534,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -107962,6 +107718,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -108145,6 +107902,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -108328,6 +108086,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -108511,6 +108270,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -108692,6 +108452,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -108873,6 +108634,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -109054,6 +108816,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -109259,6 +109022,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -109487,6 +109251,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -109670,6 +109435,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -109877,6 +109643,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -110148,6 +109915,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -110385,6 +110153,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -110565,6 +110334,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -110748,6 +110518,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -110931,6 +110702,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -111114,6 +110886,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -111309,6 +111082,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -111545,6 +111319,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -111755,6 +111530,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -111942,6 +111718,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -112104,6 +111881,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -112303,6 +112081,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -112522,6 +112301,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -112818,6 +112598,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -113114,6 +112895,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -113410,6 +113192,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -113693,6 +113476,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -113937,6 +113721,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -114147,6 +113932,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -114332,6 +114118,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -114517,6 +114304,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -114704,6 +114492,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -114866,6 +114655,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -115051,6 +114841,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -115236,6 +115027,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -115452,6 +115244,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -115662,6 +115455,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -115847,6 +115641,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -116032,6 +115827,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -116231,6 +116027,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -116428,6 +116225,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -116611,6 +116409,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -116789,6 +116588,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -116967,6 +116767,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -117145,6 +116946,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -117323,6 +117125,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -117501,6 +117304,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -117679,6 +117483,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -117857,6 +117662,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -118035,6 +117841,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -118213,6 +118020,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -118391,6 +118199,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -118569,6 +118378,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -118747,6 +118557,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -118925,6 +118736,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -119103,6 +118915,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -119281,6 +119094,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Applicable only in the body of an active block whose BARG.TYPE is Conditional. Across the entire SETC condition-setting family, at most one occurrence may complete successfully in that block."
         ],
@@ -119435,6 +119249,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "SETC.TGT is legal in the body of an active Standard or Floating block and is not a SYS-block instruction."
         ],
@@ -119544,6 +119359,7 @@
         "bru"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -119708,6 +119524,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -119918,6 +119735,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -120105,6 +119923,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -120267,6 +120086,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -120483,6 +120303,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -120707,6 +120528,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -120904,6 +120726,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -121087,6 +120910,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -121270,6 +121094,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -121453,6 +121278,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -121636,6 +121462,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -121819,6 +121646,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -122002,6 +121830,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -122185,6 +122014,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -122368,6 +122198,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -122551,6 +122382,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -122734,6 +122566,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -122917,6 +122750,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -123100,6 +122934,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -123271,6 +123106,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "SSRGET executes as one scalar operation in the body of an active SYS block."
         ],
@@ -123418,6 +123254,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "SSRSET executes as one scalar operation in the body of an active SYS block."
         ],
@@ -123577,6 +123414,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "SSRSWAP executes as one scalar operation in the body of an active SYS block."
         ],
@@ -123780,6 +123618,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -124008,6 +123847,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -124191,6 +124031,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -124398,6 +124239,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -124657,6 +124499,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -124867,6 +124710,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -125052,6 +124896,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -125237,6 +125082,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -125424,6 +125270,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -125586,6 +125433,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -125771,6 +125619,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -125956,6 +125805,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -126172,6 +126022,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -126382,6 +126233,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -126567,6 +126419,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -126752,6 +126605,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -126973,6 +126827,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -127268,6 +127123,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -127563,6 +127419,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -127858,6 +127715,7 @@
         "amo"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -128131,6 +127989,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -128328,6 +128187,7 @@
         "agu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -128474,6 +128334,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "The only canonical body is BSTART.SYS FALL, sync.core, BSTOP."
         ],
@@ -128559,6 +128420,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "TLB.IA executes as one scalar operation in the body of an active SYS block."
         ],
@@ -128659,6 +128521,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "TLB.IALL executes as one scalar operation in the body of an active SYS block."
         ],
@@ -128748,6 +128611,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "TLB.IAV executes as one scalar operation in the body of an active SYS block."
         ],
@@ -128861,6 +128725,7 @@
         "sys"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "TLB.IV executes as one scalar operation in the body of an active SYS block."
         ],
@@ -129021,6 +128886,7 @@
         "fsu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -129258,6 +129124,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -129486,6 +129353,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -129669,6 +129537,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -129876,6 +129745,7 @@
         "alu"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "none"
         ],
@@ -130097,6 +129967,7 @@
         "pe-movement"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.GMOV DataType",
           "B.DATR Layout (optional)",
@@ -130230,6 +130101,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -130500,6 +130372,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.ADD DataType",
           "B.DIM LB0=ValidCol",
@@ -130650,6 +130523,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.AND DataType",
           "B.DIM LB0=ValidCol",
@@ -130809,6 +130683,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.CAS DataType",
           "B.DIM LB0=ValidCol",
@@ -131088,6 +130963,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.DEC DataType",
           "B.DIM LB0=ValidCol",
@@ -131238,6 +131114,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.EXCH DataType",
           "B.DIM LB0=ValidCol",
@@ -131388,6 +131265,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.INC DataType",
           "B.DIM LB0=ValidCol",
@@ -131534,6 +131412,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.MASK DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -131810,6 +131689,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.MAX DataType",
           "B.DIM LB0=ValidCol",
@@ -131960,6 +131840,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.MIN DataType",
           "B.DIM LB0=ValidCol",
@@ -132110,6 +131991,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.OR DataType",
           "B.DIM LB0=ValidCol",
@@ -132260,6 +132142,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MGATHER.XOR DataType",
           "B.DIM LB0=ValidCol",
@@ -132393,6 +132276,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER DataType",
           "B.DATR Layout (optional)",
@@ -132655,6 +132539,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.ADD DataType",
           "B.DIM LB0=ValidCol",
@@ -132793,6 +132678,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.AND DataType",
           "B.DIM LB0=ValidCol",
@@ -132931,6 +132817,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.DEC DataType",
           "B.DIM LB0=ValidCol",
@@ -133069,6 +132956,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.INC DataType",
           "B.DIM LB0=ValidCol",
@@ -133206,6 +133094,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.MASK DataType",
           "B.DATR Layout (optional)",
@@ -133475,6 +133364,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.MAX DataType",
           "B.DIM LB0=ValidCol",
@@ -133613,6 +133503,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.MIN DataType",
           "B.DIM LB0=ValidCol",
@@ -133751,6 +133642,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.OR DataType",
           "B.DIM LB0=ValidCol",
@@ -133878,6 +133770,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.POPC DataType",
           "B.DIM LB0=ValidCol",
@@ -134013,6 +133906,7 @@
         "irregular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.MSCATTER.XOR DataType",
           "B.DIM LB0=ValidCol",
@@ -134139,6 +134033,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TABS, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -134274,6 +134169,7 @@
         "arithmetic"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TADD, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -134411,6 +134307,7 @@
         "arithmetic"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TADDS, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -134697,6 +134594,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TAND, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -134837,6 +134735,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TANDS, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -135121,6 +135020,7 @@
         "initialization"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TCI, S64|S32|S16|U64|U32|U16",
           "B.DATR RowMajor all-zero (optional), or explicit CUBE_M32/CUBE_M16 tuple",
@@ -135276,6 +135176,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TCMP, DataType",
           "B.DATR CMode, PadValue, SatMode (U8 GPR form only)",
@@ -135427,6 +135328,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TCMPS, DataType",
           "B.DATR CMode, PadValue, SatMode (U8 GPR form only)",
@@ -135751,6 +135653,7 @@
         "column-reduction"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TCOLARGMAX, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -135915,6 +135818,7 @@
         "column-reduction"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TCOLARGMIN, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -136082,6 +135986,7 @@
         "column-expansion"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TCOLEXPAND, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -136257,6 +136162,7 @@
         "column-expansion"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TCOLEXPANDADD, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -136436,6 +136342,7 @@
         "column-expansion"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TCOLEXPANDDIV, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -136618,6 +136525,7 @@
         "column-expansion"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TCOLEXPANDEXPDIF, DataType",
           "B.DATR Layout, DataType, PadValue (optional)",
@@ -136922,6 +136830,7 @@
         "column-expansion"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TCOLEXPANDMAX, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -137101,6 +137010,7 @@
         "column-expansion"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TCOLEXPANDMIN, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -137280,6 +137190,7 @@
         "column-expansion"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TCOLEXPANDMUL, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -137459,6 +137370,7 @@
         "column-expansion"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TCOLEXPANDSUB, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -137630,6 +137542,7 @@
         "column-reduction"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TCOLMAX, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -137794,6 +137707,7 @@
         "column-reduction"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TCOLMIN, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -137958,6 +137872,7 @@
         "column-reduction"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TCOLPROD, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -138122,6 +138037,7 @@
         "column-reduction"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TCOLSUM, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -138292,6 +138208,7 @@
         "format-conversion"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TCVT, SrcDataType",
           "B.DATR DstDataType, RMode, Sat, Canonicalize, Layout, PadValue (optional)",
@@ -138697,6 +138614,7 @@
         "transcendental"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TDIV, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -138834,6 +138752,7 @@
         "arithmetic"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TDIVS, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -139114,6 +139033,7 @@
         "transcendental"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TEXP, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -139267,6 +139187,7 @@
         "initialization"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TEXPANDS, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -139547,6 +139468,7 @@
         "transcendental"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TEXPDIF, SrcOperationType",
           "B.DATR Layout, DataType, PadValue (optional)",
@@ -139850,6 +139772,7 @@
         "arithmetic"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TFMA, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -139993,6 +139916,7 @@
         "layout"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TGATHER, ValueDataType",
           "B.DATR Layout (optional)",
@@ -140129,6 +140053,7 @@
         "matrix-vector"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TGEMV AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -140283,6 +140208,7 @@
         "matrix-vector"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TGEMV.ACC AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -140444,6 +140370,7 @@
         "matrix-vector"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TGEMV.BIAS AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -140610,6 +140537,7 @@
         "matrix-vector"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TGEMVMX AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -140788,6 +140716,7 @@
         "matrix-vector"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TGEMVMX.ACC AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -140973,6 +140902,7 @@
         "matrix-vector"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TGEMVMX.BIAS AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -141146,6 +141076,7 @@
         "layout"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TGPR2T, U8",
           "B.DATR PadValueOrByteId, RMode (optional)",
@@ -141287,6 +141218,7 @@
         "arithmetic"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TLEA, SrcDataType",
           "B.DATR PadValue, Layout (optional)",
@@ -141540,6 +141472,7 @@
         "regular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "Local: BSTART.TLOAD DataType; optional B.DATR Layout; B.DIM defines ValidCol, ValidRow, and physical Col; optional B.IOR defines the per-PE GM base and byte row stride; one terminating destination B.IOT allocates the result; BSTOP commits.",
           "Shared: replace B.IOT with one destination B.IOS carrying absolute S0..S63, SizeCode, and PE_MASK. One issuer loads the complete parent; multiple issuers require B.ASSEMBLE with explicit writer ranges.",
@@ -141681,6 +141614,7 @@
         "transcendental"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TLOG, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -141842,6 +141776,7 @@
         "matrix-matrix"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TMATMUL AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -142000,6 +141935,7 @@
         "matrix-matrix"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TMATMUL.ACC AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -142165,6 +142101,7 @@
         "matrix-matrix"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TMATMUL.BIAS AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -142335,6 +142272,7 @@
         "matrix-matrix"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TMATMULMX AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -142518,6 +142456,7 @@
         "matrix-matrix"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TMATMULMX.ACC AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -142708,6 +142647,7 @@
         "matrix-matrix"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TMATMULMX.BIAS AType",
           "B.DATR BType, PadValueOrByteId/CCTRL, RMode, Sat (optional; BType defaults to AType)",
@@ -142873,6 +142813,7 @@
         "arithmetic"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TMAX, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -143013,6 +142954,7 @@
         "arithmetic"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TMAXS, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -143299,6 +143241,7 @@
         "arithmetic"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TMIN, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -143439,6 +143382,7 @@
         "arithmetic"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TMINS, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -143711,6 +143655,7 @@
         "layout"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TLSU TMOV, DataType",
           "B.DIM LB0",
@@ -143842,6 +143787,7 @@
         "arithmetic"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TMUL, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -143977,6 +143923,7 @@
         "arithmetic"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TMULS, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -144255,6 +144202,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TNEG, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -144382,6 +144330,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TNOT, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -144516,6 +144465,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TOR, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -144656,6 +144606,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TORS, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -144946,6 +144897,7 @@
         "layout"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TPACK, U8/U16/U32/U64",
           "B.DATR Layout (optional)",
@@ -145083,6 +145035,7 @@
         "layout"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TPERMUTE, DataType",
           "B.DATR Layout (optional)",
@@ -145228,6 +145181,7 @@
         "regular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.TPREFETCH DataType",
           "B.DATR Layout (optional)",
@@ -145364,6 +145318,7 @@
         "transcendental"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TRECIP, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -145519,6 +145474,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TRELU, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -145654,6 +145610,7 @@
         "transcendental"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TREM, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -145791,6 +145748,7 @@
         "arithmetic"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TREMS, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -146073,6 +146031,7 @@
         "row-reduction"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TROWARGMAX, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -146237,6 +146196,7 @@
         "row-reduction"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TROWARGMIN, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -146417,6 +146377,7 @@
         "row-expansion"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TROWEXPAND, DataType",
           "B.DATR Layout, RMode=BroadcastByteOffset for CUBE_M16/M32, PadValue (optional)",
@@ -146609,6 +146570,7 @@
         "row-expansion"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TROWEXPANDADD, DataType",
           "B.DATR Layout, RMode=BroadcastByteOffset for CUBE_M16/M32, PadValue (optional)",
@@ -146805,6 +146767,7 @@
         "row-expansion"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TROWEXPANDDIV, DataType",
           "B.DATR Layout, RMode=BroadcastByteOffset for CUBE_M16/M32, PadValue (optional)",
@@ -147004,6 +146967,7 @@
         "row-expansion"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TROWEXPANDEXPDIF, DataType",
           "B.DATR Layout, DataType, RMode=BroadcastByteOffset, PadValue (optional)",
@@ -147325,6 +147289,7 @@
         "row-expansion"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TROWEXPANDMAX, DataType",
           "B.DATR Layout, RMode=BroadcastByteOffset for CUBE_M16/M32, PadValue (optional)",
@@ -147521,6 +147486,7 @@
         "row-expansion"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TROWEXPANDMIN, DataType",
           "B.DATR Layout, RMode=BroadcastByteOffset for CUBE_M16/M32, PadValue (optional)",
@@ -147717,6 +147683,7 @@
         "row-expansion"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TROWEXPANDMUL, DataType",
           "B.DATR Layout, RMode=BroadcastByteOffset for CUBE_M16/M32, PadValue (optional)",
@@ -147913,6 +147880,7 @@
         "row-expansion"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TROWEXPANDSUB, DataType",
           "B.DATR Layout, RMode=BroadcastByteOffset for CUBE_M16/M32, PadValue (optional)",
@@ -148088,6 +148056,7 @@
         "row-reduction"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TROWMAX, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -148252,6 +148221,7 @@
         "row-reduction"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TROWMIN, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -148416,6 +148386,7 @@
         "row-reduction"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TROWPROD, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -148580,6 +148551,7 @@
         "row-reduction"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TROWSUM, DataType",
           "B.DATR Layout, PadValue (optional)",
@@ -148742,6 +148714,7 @@
         "transcendental"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TRSQRT, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -148902,6 +148875,7 @@
         "layout"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TSCATTER, ValueDataType",
           "B.DATR Layout (optional)",
@@ -149045,6 +149019,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TSEL, DataType",
           "B.DATR PadValue (optional)",
@@ -149195,6 +149170,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TSELS, DataType",
           "B.DATR PadValue (optional)",
@@ -149485,6 +149461,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TSHL, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -149623,6 +149600,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TSHLS, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -149909,6 +149887,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TSHR, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -150047,6 +150026,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TSHRS, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -150337,6 +150317,7 @@
         "layout"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TSHUF, DataType",
           "B.DATR Layout (optional)",
@@ -150464,6 +150445,7 @@
         "transcendental"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TSQRT, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -150625,6 +150607,7 @@
         "regular"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "The Local form uses TLSU Function 1, exactly one terminating source B.IOT, at most one B.IOR, and no B.IOS.",
           "The Shared form uses canonical TLSU Function 1, exactly one source B.IOS, at most one B.IOR, no B.IOT, and any nonzero consumer PE_MASK; optional B.SUBVIEW supplies the only partial-source range.",
@@ -150889,6 +150872,7 @@
         "arithmetic"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TSUB, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -151024,6 +151008,7 @@
         "arithmetic"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TSUBS, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -151305,6 +151290,7 @@
         "initialization"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TTRI, FP64|FP32|FP16|S64|S32|S16|U64|U32|U16",
           "B.DATR all-zero (optional)",
@@ -151909,6 +151895,7 @@
         "layout"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.SFU TUNPACK, U8/U16/U32/U64",
           "B.DATR Layout (optional)",
@@ -152038,6 +152025,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TXOR, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -152178,6 +152166,7 @@
         "logical"
       ],
       "contract": {
+        "assembly_aliases": [],
         "block_composition": [
           "BSTART.VEC TXORS, DataType",
           "B.DATR PadValue, Layout (optional)",
@@ -152400,8 +152389,8 @@
   ],
   "schema": "pto.instruction-contract-closure.v1",
   "summary": {
-    "encoded_form_count": 579,
-    "mnemonic_count": 671,
+    "encoded_form_count": 574,
+    "mnemonic_count": 666,
     "placeholder_count": 0,
     "selector_operation_count": 119,
     "status": "closed",

@@ -68,6 +68,7 @@ def _contract(record: object) -> dict[str, object]:
         "encoding_class": contract.encoding_class,
         "standalone_opcode": contract.standalone_opcode,
         "canonical_assembly": list(contract.canonical_assembly),
+        "assembly_aliases": list(contract.assembly_aliases),
         "field_domains": [
             _field_domain(field_name, domain)
             for field_name, domain in contract.field_domains

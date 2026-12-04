@@ -190,7 +190,7 @@ def generate() -> dict[str, Any]:
     applicability = load(APPLICABILITY_CONTRACT)
 
     require(inventory["summary"]["numeric_hook_count"] == 24, "hook count drift")
-    require(inventory["summary"]["decoded_operation_count"] == 96, "operation count drift")
+    require(inventory["summary"]["decoded_operation_count"] == 95, "operation count drift")
     require(len(inventory["contract_domains"]) == 14, "domain count drift")
     require(identities["summary"]["accepted_identity_count"] == 2, "identity drift")
     require(
@@ -385,7 +385,7 @@ def generate() -> dict[str, Any]:
 
     require(len(variation_points) == 69, "variation-point count drift")
     require(len({row["id"] for row in variation_points}) == 69, "duplicate variation point")
-    require(len(operation_rows) == 96, "operation ownership coverage drift")
+    require(len(operation_rows) == 95, "operation ownership coverage drift")
     require(len(hook_rows) == 24, "hook ownership coverage drift")
     require(
         Counter(row["domain"] for row in operation_rows)
@@ -393,7 +393,7 @@ def generate() -> dict[str, Any]:
         "operation domain mapping drift",
     )
     require(
-        sum(len(row["primary_hooks"]) for row in operations.values()) == 142
+        sum(len(row["primary_hooks"]) for row in operations.values()) == 141
         and sum(len(row["reference_helpers"]) for row in operations.values()) == 6,
         "operation-to-hook edge count drift",
     )

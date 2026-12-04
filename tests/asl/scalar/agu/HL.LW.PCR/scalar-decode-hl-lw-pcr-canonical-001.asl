@@ -2,17 +2,17 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-HL-LW-PCR-DECODE-001","source":"asl/scalar/agu/HL.LW.PCR.asl","requirements":["PTO-INST-SCALAR-HL-LW-PCR"],"kind":"decode-positive","summary":"canonical HL.LW.PCR catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000100000001110010000000000001110', 48) == 196;
-    assert ScalarOperationOfForm(196) == ScalarOperation_HL_LW_PCR;
-    assert ScalarHandlerOfForm(196) == ScalarHandler_ExecuteScalarLoad;
-    assert ScalarAGUActionOfForm(196) == ScalarAGU_Load;
-    assert ScalarAGUAddressKindOfForm(196) == ScalarAGU_PCRelative;
-    assert ScalarAGUSizeOfForm(196) == 4;
-    assert ScalarAGUOffsetScaleOfForm(196) == 2;
-    assert ScalarAGUUpdateModeOfForm(196) == AddressUpdate_None;
-    assert ScalarAGUSignedLoadOfForm(196) == TRUE;
-    assert ScalarAGUPrefetchReturnsAddress(196) == FALSE;
-    assert DecodeScalarOperandRaw('000000000000000000100000001110010000000000001110', 196, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000100000001110010000000000001110', 196, ScalarField_simm) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000100000001110010000000000001110', 48) == 193;
+    assert ScalarOperationOfForm(193) == ScalarOperation_HL_LW_PCR;
+    assert ScalarHandlerOfForm(193) == ScalarHandler_ExecuteScalarLoad;
+    assert ScalarAGUActionOfForm(193) == ScalarAGU_Load;
+    assert ScalarAGUAddressKindOfForm(193) == ScalarAGU_PCRelative;
+    assert ScalarAGUSizeOfForm(193) == 4;
+    assert ScalarAGUOffsetScaleOfForm(193) == 2;
+    assert ScalarAGUUpdateModeOfForm(193) == AddressUpdate_None;
+    assert ScalarAGUSignedLoadOfForm(193) == TRUE;
+    assert ScalarAGUPrefetchReturnsAddress(193) == FALSE;
+    assert DecodeScalarOperandRaw('000000000000000000100000001110010000000000001110', 193, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000100000001110010000000000001110', 193, ScalarField_simm) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

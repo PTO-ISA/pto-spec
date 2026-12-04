@@ -2,9 +2,9 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-C-SLLI-DECODE-001","source":"asl/scalar/alu/C.SLLI.asl","requirements":["PTO-INST-SCALAR-C-SLLI"],"kind":"decode-positive","summary":"canonical C.SLLI catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000001000000101100', 16) == 42;
-    assert ScalarOperationOfForm(42) == ScalarOperation_C_SLLI;
-    assert ScalarHandlerOfForm(42) == ScalarHandler_ScalarBinary;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000000101100', 42, ScalarField_uimm5) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000001000000101100', 16) == 40;
+    assert ScalarOperationOfForm(40) == ScalarOperation_C_SLLI;
+    assert ScalarHandlerOfForm(40) == ScalarHandler_ScalarBinary;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000000101100', 40, ScalarField_uimm5) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

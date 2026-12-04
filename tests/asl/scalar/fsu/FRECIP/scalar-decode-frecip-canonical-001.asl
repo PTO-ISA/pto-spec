@@ -2,11 +2,11 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-FRECIP-DECODE-001","source":"asl/scalar/fsu/FRECIP.asl","requirements":["PTO-INST-SCALAR-FRECIP"],"kind":"decode-positive","summary":"canonical FRECIP catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000010000001111011', 32) == 114;
-    assert ScalarOperationOfForm(114) == ScalarOperation_FRECIP;
-    assert ScalarHandlerOfForm(114) == ScalarHandler_FloatingUnary;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000010000001111011', 114, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000010000001111011', 114, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000010000001111011', 114, ScalarField_SrcType) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000010000001111011', 32) == 111;
+    assert ScalarOperationOfForm(111) == ScalarOperation_FRECIP;
+    assert ScalarHandlerOfForm(111) == ScalarHandler_FloatingUnary;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000010000001111011', 111, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000010000001111011', 111, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000010000001111011', 111, ScalarField_SrcType) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

@@ -58,7 +58,7 @@ Design point: the snapshot happens before the first destination write, so overla
 
 `PTO_RESERVATION_GRANULE_BYTES` is 64. With a valid reservation, SC success depends only on the line; the SC width and exact byte address need not match the LR.
 
-Plain stores in [scalar memory](../agu/memory.md) also clear the reservation when the stored range overlaps its 64-byte granule. `FENCE.D` and `FENCE.I` clear it unconditionally.
+Plain stores in [scalar memory](../agu/memory.md) also clear the reservation when the stored range overlaps its 64-byte granule. `DSB` and `ISB` clear it unconditionally.
 
 `CompareAndSwap` stores the desired operand through `StoreTranslated`, which writes only `size_bytes` bytes. The atomic event records the desired value normalized to the width.
 

@@ -434,15 +434,15 @@
   "sources": [
     {
       "path": "spec/evidence/numeric-contract-decision-inputs.json",
-      "sha256": "3a2cdf03d2dda04b77cae761ac2b0098664a5ce63354e2970a2e875e4e44fcf9"
+      "sha256": "e58e120abf3d457de4d3d928a2ad3e615759f4600d60ceaa081a18ab81922610"
     },
     {
       "path": "spec/evidence/numeric-format-namespace-contract.json",
-      "sha256": "422626f8f591cc06e928b98741753de54669c316d3bf9b90b72553a1b74cb61e"
+      "sha256": "e12cc05bafa8c334de4e65a8876d824186e981180e3d419903ec9e2f8efeaa42"
     },
     {
       "path": "spec/evidence/executable-model-comparison.json",
-      "sha256": "05ee56b8b1b82669226eae91e6ecd81fbb1d2df738fe705cbee025438d7b6ce3"
+      "sha256": "a691a3370855e940c1588abd6846cb5e35c4809608e9e7e461402aa9a5cdb9fe"
     },
     {
       "path": "docs/status/decisions/ADR-NUM-0006-public-numeric-type-identity-and-availability.md",

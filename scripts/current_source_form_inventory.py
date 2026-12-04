@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 
-EXPECTED_SCALAR_FORM_COUNT = 473
+EXPECTED_SCALAR_FORM_COUNT = 468
 EXPECTED_SCOPED_SCALAR_FORM_COUNT = 705
 EXPECTED_COMMAND_FORM_COUNT = 106
 EXPECTED_CURRENT_FORM_COUNT = (
@@ -29,7 +29,7 @@ RELEASE_PROJECTION_KEYS = (
     "constraints",
 )
 EXPECTED_RELEASE_FINGERPRINT = (
-    "b63dfd4b0ddacefa1e56f764c789514401146fb8f230f3ca8d493274bfbca605"
+    "ccd9aa6a17049e6fc3bde617fd72a3e93085f1b7a35207c358019dd3f07f0a93"
 )
 
 # The current-source identity binds each scoped form to its base handler,
@@ -52,7 +52,7 @@ CURRENT_SOURCE_PROJECTION_KEYS = (
     "semantic_family",
 )
 EXPECTED_CURRENT_SOURCE_FINGERPRINT = (
-    "7f8b56215107ced5c7fed1fb44ebe2f15721e6b673b77ddd348519fabfab863b"
+    "a71405ea28ba6c64b97f229a573ea97d43823334166aa33f17a5b05605b85b16"
 )
 
 

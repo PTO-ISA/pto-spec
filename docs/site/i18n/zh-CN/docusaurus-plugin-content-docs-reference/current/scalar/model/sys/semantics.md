@@ -43,7 +43,7 @@ This page is a generated reference view of the normative ASL unit.
 当 System 块终止请求处于挂起状态时，`ScalarOperationApplicable` 对每个运算都返回 FALSE。否则：
 
 - `SETC.*` 设置指令需要活动的条件指令束体，且其条件尚未设置。
-- `ACRC` 以及 System 块运算（例如 `SSRGET`、`FENCE.D` 和 `DC.CVA`）需要活动的 System 指令束体。
+- `ACRC` 以及 System 块运算（例如 `SSRGET`、`DSB` 和 `DC.CVA`）需要活动的 System 指令束体。
 - `SETC.TGT` 需要活动的 Standard 或 Floating 指令束；`C.SETC.TGT` 还需要目标尚未设置。
 - `LSRGET` 需要任意活动的指令束体。
 - 其他所有运算总是适用。
@@ -76,7 +76,7 @@ This page is a generated reference view of the normative ASL unit.
 | --- | --- | --- |
 | `DC.CVA` | 0x1234 | 数据缓存纪元推进；记录运算和操作数 |
 | `TLB.IV` | 0x1234 | `Fault_IllegalInstruction`，因为 ACR1 不是 ACR0 |
-| `FENCE.D` | 掩码 0x8 和 0x1 | 清除保留；指令缓存纪元推进 |
+| `DSB` | 掩码 0x8 和 0x1 | 清除保留；指令缓存纪元推进 |
 | `ASSERT` | 0 | 在当前 TPC 引发 `Fault_Assert` |
 
 每次尝试也会把周期计数加一，包括发生故障的两次。
@@ -379,7 +379,6 @@ begin
     case operation of
         when ScalarOperation_ACRC, ScalarOperation_ACRE,
              ScalarOperation_ASSERT,
-             ScalarOperation_BC_IALL, ScalarOperation_BC_IVA,
              ScalarOperation_BSE, ScalarOperation_BWE,
              ScalarOperation_BWI, ScalarOperation_BWT,
              ScalarOperation_C_EBREAK, ScalarOperation_C_SSRGET,
@@ -388,7 +387,7 @@ begin
              ScalarOperation_DC_IALL, ScalarOperation_DC_ISW,
              ScalarOperation_DC_IVA, ScalarOperation_DC_ZVA,
              ScalarOperation_EBREAK,
-             ScalarOperation_FENCE_D, ScalarOperation_FENCE_I,
+             ScalarOperation_DSB, ScalarOperation_ISB,
              ScalarOperation_SYNC_CORE,
              ScalarOperation_HL_SSRGET, ScalarOperation_HL_SSRSET,
              ScalarOperation_IC_IALL, ScalarOperation_IC_IVA,

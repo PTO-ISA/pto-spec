@@ -2,8 +2,8 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-DC-IALL-DECODE-001","source":"asl/scalar/sys/DC.IALL.asl","requirements":["PTO-INST-SCALAR-DC-IALL"],"kind":"decode-positive","summary":"canonical DC.IALL catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000100000110000000101011', 32) == 77;
-    assert ScalarOperationOfForm(77) == ScalarOperation_DC_IALL;
-    assert ScalarHandlerOfForm(77) == ScalarHandler_ExecuteMaintenance;
+    assert DecodeScalarForm('000000000000000000000000000100000110000000101011', 32) == 75;
+    assert ScalarOperationOfForm(75) == ScalarOperation_DC_IALL;
+    assert ScalarHandlerOfForm(75) == ScalarHandler_ExecuteMaintenance;
     return 0;
 end;

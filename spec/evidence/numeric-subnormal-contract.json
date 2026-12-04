@@ -259,9 +259,8 @@
     {
       "domain": "scalar-unary",
       "lane": "N1",
-      "operation_count": 3,
+      "operation_count": 2,
       "operation_keys": [
-        "scalar:fexp_32_592ef5288c7d",
         "scalar:frecip_32_3d51f4f727ea",
         "scalar:fsqrt_32_84b3495cc6c7"
       ],
@@ -870,28 +869,6 @@
     {
       "operation_key": "scalar:fnmsub_32_6542d56665b3",
       "domain": "scalar-fused",
-      "lane": "N1",
-      "subnormal_type_names": [
-        "FP64",
-        "FP32",
-        "TF32",
-        "HF32",
-        "FP16",
-        "BF16",
-        "HiF8",
-        "E4M3",
-        "E5M2",
-        "E3M2",
-        "E2M3"
-      ],
-      "source_rule": "preserve-if-an-otherwise-supported-source-uses-this-type",
-      "destination_rule": "gradual-underflow-if-an-otherwise-supported-destination-uses-this-type",
-      "tininess_detection": "after-rounding-for-an-applicable-destination",
-      "support_status": "conditional-not-created-by-adr0049"
-    },
-    {
-      "operation_key": "scalar:fexp_32_592ef5288c7d",
-      "domain": "scalar-unary",
       "lane": "N1",
       "subnormal_type_names": [
         "FP64",
@@ -2368,15 +2345,15 @@
     },
     {
       "path": "spec/evidence/numeric-contract-decision-inputs.json",
-      "sha256": "fcd4635a1a100991fee465bb5d2bf333f626809c93586bdaf7dd07c00ed97506"
+      "sha256": "e58e120abf3d457de4d3d928a2ad3e615759f4600d60ceaa081a18ab81922610"
     },
     {
       "path": "spec/evidence/numeric-contracts.json",
-      "sha256": "d3794039ae1b04e4b318116c68ed9962de1522d067c6b546498acb526b04c19f"
+      "sha256": "084fb15fb98a07e87a10bf2ec214e831aebd00e7553a65b92f069f1a88fc3926"
     },
     {
       "path": "spec/evidence/numeric-format-namespace-contract.json",
-      "sha256": "422626f8f591cc06e928b98741753de54669c316d3bf9b90b72553a1b74cb61e"
+      "sha256": "e12cc05bafa8c334de4e65a8876d824186e981180e3d419903ec9e2f8efeaa42"
     },
     {
       "path": "spec/evidence/executable-model-comparison.json",
@@ -2428,7 +2405,7 @@
     },
     {
       "path": "asl/arch/data-types/system-registers.asl",
-      "sha256": "21da90f559fa9de5475ab48ed38985bb3210197c12ce2e03919c85bd62390695"
+      "sha256": "05a29bdd847ac88520f201b74b6c3c5214522097c5e1c18c7b4d876014835abc"
     },
     {
       "path": "asl/arch/data-types/tile-data-types.asl",
@@ -2457,9 +2434,9 @@
     "configuration_vector_count": 8,
     "non_applicable_type_count": 14,
     "affected_domain_count": 11,
-    "affected_operation_count": 87,
-    "operation_applicability_row_count": 87,
-    "conditional_operation_type_tuple_count": 957,
+    "affected_operation_count": 86,
+    "operation_applicability_row_count": 86,
+    "conditional_operation_type_tuple_count": 946,
     "affected_hook_count": 19,
     "accepted_decision_count": 1,
     "accepted_complete_domain_rule_count": 0,

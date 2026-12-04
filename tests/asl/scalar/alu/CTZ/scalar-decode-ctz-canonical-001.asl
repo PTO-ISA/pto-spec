@@ -2,12 +2,12 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-CTZ-DECODE-001","source":"asl/scalar/alu/CTZ.asl","requirements":["PTO-INST-SCALAR-CTZ"],"kind":"decode-positive","summary":"canonical CTZ catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000100000001100111', 32) == 72;
-    assert ScalarOperationOfForm(72) == ScalarOperation_CTZ;
-    assert ScalarHandlerOfForm(72) == ScalarHandler_CountBitfield;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001100111', 72, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001100111', 72, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001100111', 72, ScalarField_imml) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001100111', 72, ScalarField_imms) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000100000001100111', 32) == 70;
+    assert ScalarOperationOfForm(70) == ScalarOperation_CTZ;
+    assert ScalarHandlerOfForm(70) == ScalarHandler_CountBitfield;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001100111', 70, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001100111', 70, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001100111', 70, ScalarField_imml) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000100000001100111', 70, ScalarField_imms) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

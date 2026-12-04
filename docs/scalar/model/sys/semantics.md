@@ -43,7 +43,7 @@ Applicability is the rule that decides whether an operation may execute in the c
 `ScalarOperationApplicable` returns FALSE for every operation while a System-block terminal request is pending. Otherwise:
 
 - `SETC.*` setters need an active conditional bundle body whose condition is not yet set.
-- `ACRC` and the System-block operations, such as `SSRGET`, `FENCE.D`, and `DC.CVA`, need an active System bundle body.
+- `ACRC` and the System-block operations, such as `SSRGET`, `DSB`, and `DC.CVA`, need an active System bundle body.
 - `SETC.TGT` needs an active Standard or Floating bundle; `C.SETC.TGT` also needs the target unset.
 - `LSRGET` needs any active bundle body.
 - All other operations are always applicable.
@@ -76,7 +76,7 @@ Assume the current ring is ACR1 inside a System bundle body.
 | --- | --- | --- |
 | `DC.CVA` | 0x1234 | data-cache epoch advances; operation and operand recorded |
 | `TLB.IV` | 0x1234 | `Fault_IllegalInstruction`, since ACR1 is not ACR0 |
-| `FENCE.D` | masks 0x8 and 0x1 | reservation cleared; instruction-cache epoch advances |
+| `DSB` | masks 0x8 and 0x1 | reservation cleared; instruction-cache epoch advances |
 | `ASSERT` | 0 | `Fault_Assert` at the current TPC |
 
 Each attempt also adds one to the cycle count, including the two that fault.
@@ -379,7 +379,6 @@ begin
     case operation of
         when ScalarOperation_ACRC, ScalarOperation_ACRE,
              ScalarOperation_ASSERT,
-             ScalarOperation_BC_IALL, ScalarOperation_BC_IVA,
              ScalarOperation_BSE, ScalarOperation_BWE,
              ScalarOperation_BWI, ScalarOperation_BWT,
              ScalarOperation_C_EBREAK, ScalarOperation_C_SSRGET,
@@ -388,7 +387,7 @@ begin
              ScalarOperation_DC_IALL, ScalarOperation_DC_ISW,
              ScalarOperation_DC_IVA, ScalarOperation_DC_ZVA,
              ScalarOperation_EBREAK,
-             ScalarOperation_FENCE_D, ScalarOperation_FENCE_I,
+             ScalarOperation_DSB, ScalarOperation_ISB,
              ScalarOperation_SYNC_CORE,
              ScalarOperation_HL_SSRGET, ScalarOperation_HL_SSRSET,
              ScalarOperation_IC_IALL, ScalarOperation_IC_IVA,

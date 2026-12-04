@@ -2,8 +2,8 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-SYNC-CORE-DECODE-001","source":"asl/scalar/sys/SYNC.CORE.asl","requirements":["PTO-INST-SCALAR-SYNC-CORE"],"kind":"decode-positive","summary":"canonical SYNC.CORE catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000011001100001010000000101011', 32) == 466;
-    assert ScalarOperationOfForm(466) == ScalarOperation_SYNC_CORE;
-    assert ScalarHandlerOfForm(466) == ScalarHandler_SyncCore;
+    assert DecodeScalarForm('000000000000000000000011001100001010000000101011', 32) == 467;
+    assert ScalarOperationOfForm(467) == ScalarOperation_SYNC_CORE;
+    assert ScalarHandlerOfForm(467) == ScalarHandler_SyncCore;
     return 0;
 end;

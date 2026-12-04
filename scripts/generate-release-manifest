@@ -37,7 +37,7 @@ NUMERIC_PROFILE_ID = "pto-hardware-numeric-0.59.1-ieee-v1"
 NUMERIC_PROFILE_RELEASE = "0.59.1"
 
 FAMILY_COUNTS = {'TEPL': 79, 'TLSU': 28, 'CUBE': 12}
-FORM_COUNTS = {'scalar_forms': 473, 'scoped_scalar_forms': 705, 'command_forms': 106}
+FORM_COUNTS = {'scalar_forms': 468, 'scoped_scalar_forms': 705, 'command_forms': 106}
 COMMAND_FAMILY_COUNTS = {'CMD': 102, 'BBD': 4}
 EXTENSION_ENCODING_RESERVATION_COUNT = 50
 VALID_DATATYPES = tuple(range(0, 15)) + tuple(range(16, 21)) + tuple(range(24, 29))
@@ -391,11 +391,17 @@ def validate_tile_catalog() -> tuple[dict, dict[str, list[dict]]]:
 
 
 def encoding_projection(tile_catalog: dict, *, form_counts: dict | None = None,
-                        command_family_counts: dict | None = None) -> dict:
+                        command_family_counts: dict | None = None,
+                        extension_reservation_count: int | None = None) -> dict:
     # Defaults remain the frozen publication contract. Development callers
     # supply separately validated current-source inventory counts.
     form_counts = FORM_COUNTS if form_counts is None else form_counts
     command_family_counts = COMMAND_FAMILY_COUNTS if command_family_counts is None else command_family_counts
+    extension_reservation_count = (
+        EXTENSION_ENCODING_RESERVATION_COUNT
+        if extension_reservation_count is None
+        else extension_reservation_count
+    )
     scalar_catalog = load_json("spec/catalog/scalar-forms.json")
     command_catalog = load_json("spec/catalog/command-forms.json")
     forms: list[dict] = []
@@ -466,10 +472,10 @@ def encoding_projection(tile_catalog: dict, *, form_counts: dict | None = None,
     extension_reservation_projection = load_json(
         "spec/catalog/extension-encoding-reservations.json"
     )["reservations"]
-    if len(extension_reservation_projection) != EXTENSION_ENCODING_RESERVATION_COUNT:
+    if len(extension_reservation_projection) != extension_reservation_count:
         raise SystemExit(
             "extension encoding reservation closure must remain exactly "
-            f"{EXTENSION_ENCODING_RESERVATION_COUNT}"
+            f"{extension_reservation_count}"
         )
     return {
         "encoding_abi": ENCODING_ABI,

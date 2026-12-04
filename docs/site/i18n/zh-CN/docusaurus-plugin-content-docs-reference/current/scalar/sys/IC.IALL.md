@@ -42,7 +42,7 @@ The current instruction contract is owned by the ASL source linked above.
 
 成功的尝试把指令缓存纪元递增一，并把 `Maintenance_IC_IALL` 与零操作数存入维护记录（`asl/scalar/model/sys/semantics.asl:159`）。随后 `TPC` 前进 4 字节，即该 32 位形式的长度（`asl/scalar/model/dispatch/top-level.asl:56`）。
 
-设计要点：指令缓存纪元同时也是 `fence.i` 与 `FENCE.D` 可以推进的可见性点。把纪元与已记录的操作令牌配对，使记录的读者能够把所有条目的请求与按地址限定范围的请求区分开，即使两者移动的是同一个计数器。
+设计要点：指令缓存纪元同时也是 `ISB` 与 `DSB` 可以推进的可见性点。把纪元与已记录的操作令牌配对，使记录的读者能够把所有条目的请求与按地址限定范围的请求区分开，即使两者移动的是同一个计数器。
 
 数据内存、寄存器或队列状态都不改变。
 

@@ -62,7 +62,6 @@ class ScalarBruValidationShardTest(unittest.TestCase):
         self.assertNotIn("ValidateScalarBRUExecute_B_Z", names)
         self.assertNotIn("ValidateScalarBRUExecute_B_NZ", names)
         self.assertNotIn("ValidateScalarBRUAlias_B_Z", names)
-        self.assertIn("Zeros{PTO_XLEN} + 0x104", functions["ValidateScalarBRUAlias_JR"])
 
     def test_one_owner_projects_two_short_mnemonic_named_points(self) -> None:
         unit = next(

@@ -2,10 +2,10 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-C-SETC-EQ-DECODE-001","source":"asl/scalar/bru/C.SETC.EQ.asl","requirements":["PTO-INST-SCALAR-C-SETC-EQ"],"kind":"decode-positive","summary":"canonical C.SETC.EQ catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000000000000100110', 16) == 35;
-    assert ScalarOperationOfForm(35) == ScalarOperation_C_SETC_EQ;
-    assert ScalarHandlerOfForm(35) == ScalarHandler_ExecuteSetCommit;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000000000000100110', 35, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000000000000100110', 35, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000000000000100110', 16) == 33;
+    assert ScalarOperationOfForm(33) == ScalarOperation_C_SETC_EQ;
+    assert ScalarHandlerOfForm(33) == ScalarHandler_ExecuteSetCommit;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000000000000100110', 33, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000000000000100110', 33, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

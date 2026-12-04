@@ -58,7 +58,7 @@ This page is a generated reference view of the normative ASL unit.
 
 `PTO_RESERVATION_GRANULE_BYTES` 为 64。在保留有效时，SC 是否成功只取决于所在行；SC 的宽度和确切字节地址不必与 LR 相同。
 
-[标量内存](../agu/memory.md)中的普通存储在所存范围与保留的 64 字节粒度重叠时，也会清除保留。`FENCE.D` 和 `FENCE.I` 无条件清除保留。
+[标量内存](../agu/memory.md)中的普通存储在所存范围与保留的 64 字节粒度重叠时，也会清除保留。`DSB` 和 `ISB` 无条件清除保留。
 
 `CompareAndSwap` 通过 `StoreTranslated` 存储期望写入值操作数，只写入 `size_bytes` 个字节。原子事件记录按宽度规范化后的期望写入值。
 

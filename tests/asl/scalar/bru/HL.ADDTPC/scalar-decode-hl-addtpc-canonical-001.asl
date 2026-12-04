@@ -2,10 +2,10 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-HL-ADDTPC-DECODE-001","source":"asl/scalar/bru/HL.ADDTPC.asl","requirements":["PTO-INST-SCALAR-HL-ADDTPC"],"kind":"decode-positive","summary":"canonical HL.ADDTPC catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000001110000000000001110', 48) == 119;
-    assert ScalarOperationOfForm(119) == ScalarOperation_HL_ADDTPC;
-    assert ScalarHandlerOfForm(119) == ScalarHandler_AddToPC;
-    assert DecodeScalarOperandRaw('000000000000000000000000000001110000000000001110', 119, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000001110000000000001110', 119, ScalarField_imm32) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000001110000000000001110', 48) == 116;
+    assert ScalarOperationOfForm(116) == ScalarOperation_HL_ADDTPC;
+    assert ScalarHandlerOfForm(116) == ScalarHandler_AddToPC;
+    assert DecodeScalarOperandRaw('000000000000000000000000000001110000000000001110', 116, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000001110000000000001110', 116, ScalarField_imm32) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

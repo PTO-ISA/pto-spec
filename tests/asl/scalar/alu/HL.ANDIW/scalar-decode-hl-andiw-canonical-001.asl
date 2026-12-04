@@ -2,11 +2,11 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-HL-ANDIW-DECODE-001","source":"asl/scalar/alu/HL.ANDIW.asl","requirements":["PTO-INST-SCALAR-HL-ANDIW"],"kind":"decode-positive","summary":"canonical HL.ANDIW catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000100000001101010000000000001110', 48) == 121;
-    assert ScalarOperationOfForm(121) == ScalarOperation_HL_ANDIW;
-    assert ScalarHandlerOfForm(121) == ScalarHandler_ScalarBinaryW;
-    assert DecodeScalarOperandRaw('000000000000000000100000001101010000000000001110', 121, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000100000001101010000000000001110', 121, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000100000001101010000000000001110', 121, ScalarField_simm24) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000100000001101010000000000001110', 48) == 118;
+    assert ScalarOperationOfForm(118) == ScalarOperation_HL_ANDIW;
+    assert ScalarHandlerOfForm(118) == ScalarHandler_ScalarBinaryW;
+    assert DecodeScalarOperandRaw('000000000000000000100000001101010000000000001110', 118, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000100000001101010000000000001110', 118, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000100000001101010000000000001110', 118, ScalarField_simm24) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

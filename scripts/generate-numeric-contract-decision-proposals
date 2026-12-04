@@ -73,9 +73,9 @@ def generate() -> dict[str, Any]:
             "configuration_vector_count": 8,
             "non_applicable_type_count": 14,
             "affected_domain_count": 11,
-            "affected_operation_count": 87,
-            "operation_applicability_row_count": 87,
-            "conditional_operation_type_tuple_count": 957,
+            "affected_operation_count": 86,
+            "operation_applicability_row_count": 86,
+            "conditional_operation_type_tuple_count": 946,
             "affected_hook_count": 19,
             "accepted_decision_count": 1,
             "accepted_complete_domain_rule_count": 0,
@@ -130,10 +130,10 @@ def generate() -> dict[str, Any]:
         and scalar_flag_contract["decision_id"] == "ADR-NUM-0016"
         and scalar_flag_contract["status"]
         == "state-owner-matrix-closed-profile-production-open"
-        and scalar_flag_contract["summary"]["producer_owner_closed_form_count"] == 30
+        and scalar_flag_contract["summary"]["producer_owner_closed_form_count"] == 29
         and scalar_flag_contract["summary"]["architecture_condition_closed_form_count"]
         == 11
-        and scalar_flag_contract["summary"]["profile_condition_open_form_count"] == 19
+        and scalar_flag_contract["summary"]["profile_condition_open_form_count"] == 18
         and scalar_flag_contract["summary"]["adr0089_complete"] is False,
         "scalar numeric flag contract drift",
     )
@@ -149,7 +149,7 @@ def generate() -> dict[str, Any]:
             "bundle_rmode_selector_count": 8,
             "external_selector_class_count": 4,
             "affected_domain_count": 13,
-            "affected_operation_count": 94,
+            "affected_operation_count": 93,
             "affected_hook_count": 21,
             "accepted_domain_rounding_rule_count": 13,
             "adr0047_complete": True,
@@ -342,7 +342,7 @@ def generate() -> dict[str, Any]:
         {hook for lane in readiness["lanes"] for hook in lane["hooks"]}
     )
     require(len(domain_proposals) == 14, "numeric domain count drift")
-    require(operation_count == 96, "numeric operation count drift")
+    require(operation_count == 95, "numeric operation count drift")
     require(len(profile_hooks) == 24, "numeric hook count drift")
     require(
         readiness["summary"]["operation_count"] == operation_count,
@@ -370,9 +370,9 @@ def generate() -> dict[str, Any]:
             "sha256": hashlib.sha256(SCALAR_FLAG_CONTRACT.read_bytes()).hexdigest(),
             "status": scalar_flag_contract["status"],
             "acceptance_record": scalar_flag_contract["acceptance_record"],
-            "producer_owner_closed_form_count": 30,
+            "producer_owner_closed_form_count": 29,
             "architecture_condition_closed_form_count": 11,
-            "profile_condition_open_form_count": 19,
+            "profile_condition_open_form_count": 18,
             "adr0089_complete": False,
         },
         "rounding_selector_contract": {

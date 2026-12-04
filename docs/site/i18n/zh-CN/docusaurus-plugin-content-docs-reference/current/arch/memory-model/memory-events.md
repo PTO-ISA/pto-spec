@@ -227,7 +227,7 @@ end;
 
 pure func MemoryEventClass(event: MemoryEvent) => bits(4)
 begin
-    // FENCE.D mask bits are: data read, data write, device, and instruction.
+    // DSB mask bits are: data read, data write, device, and instruction.
     // The current candidate model contains data events; atomic events are both
     // reads and writes. Instruction and device classes remain explicit masks.
     case event.kind of

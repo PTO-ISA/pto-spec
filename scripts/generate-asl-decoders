@@ -347,7 +347,7 @@ SCALAR_AMO_TEMP_SOURCE_SELECTORS = tuple(range(24, 32))
 SCALAR_AMO_SPECIAL_DESTINATION_SELECTORS = (0, 24, 25, 26, 27, 28, 29, 30, 31)
 SCALAR_FSU_EFFECT_CLASS_COUNTS = {
     "scalar-fp-absolute": 1,
-    "scalar-fp-unary-profile": 3,
+    "scalar-fp-unary-profile": 2,
     "scalar-fp-binary-profile": 4,
     "scalar-fp-minmax": 2,
     "scalar-fp-compare-quiet": 4,
@@ -362,7 +362,7 @@ SCALAR_SYS_EFFECT_CLASS_COUNTS = {
     "scalar-local-state-register-read": 1,
     "scalar-system-register-write": 2,
     "scalar-system-register-swap": 1,
-    "scalar-cache-maintenance": 12,
+    "scalar-cache-maintenance": 10,
     "scalar-tlb-maintenance": 4,
     "scalar-execution-control-request": 4,
     "scalar-software-breakpoint": 2,
@@ -1541,9 +1541,6 @@ SCALAR_BRU_ALIAS_FAULT_CASE_IDS = (
     "addtpc-push-t",
     "addtpc-push-u",
     "setret-overwrites-r10-and-return",
-    "jr-srczero-zero-max-alias",
-    "jr-odd-fault-outside",
-    "jr-odd-fault-inside-bundle",
 )
 SCALAR_BRU_ALIAS_CASES_BY_MNEMONIC = {
     "CMP.EQ": SCALAR_BRU_ALIAS_FAULT_CASE_IDS[0:13],
@@ -1551,7 +1548,6 @@ SCALAR_BRU_ALIAS_CASES_BY_MNEMONIC = {
     "C.SETC.EQ": SCALAR_BRU_ALIAS_FAULT_CASE_IDS[14:15],
     "ADDTPC": SCALAR_BRU_ALIAS_FAULT_CASE_IDS[15:18],
     "SETRET": SCALAR_BRU_ALIAS_FAULT_CASE_IDS[18:19],
-    "JR": SCALAR_BRU_ALIAS_FAULT_CASE_IDS[19:22],
 }
 
 
@@ -1969,7 +1965,6 @@ def _emit_all_scalar_bru_alias_and_faults(
         "C.SETC.EQ",
         "ADDTPC",
         "SETRET",
-        "JR",
     }
     missing = required - by_mnemonic.keys()
     if missing:
@@ -2187,109 +2182,6 @@ def _emit_all_scalar_bru_alias_and_faults(
     print("    assert ReadGPR(10) == Zeros{PTO_XLEN} + 0x102;")
     print("    assert _ReturnAddress == Zeros{PTO_XLEN} + 0x102;")
     print("    assert ReadTPC() == Zeros{PTO_XLEN} + 0x104;")
-
-    jr = by_mnemonic["JR"]
-    jr_zero = scalar_bru_alias_witness(
-        jr, family_constraints, {"SrcL": 1, "SrcZero": 0, "simm12": 0}
-    )
-    jr_max = scalar_bru_alias_witness(
-        jr, family_constraints, {"SrcL": 1, "SrcZero": 31, "simm12": 0}
-    )
-    index = begin("jr-srczero-zero-max-alias")
-    print("    WriteGPR(1, Zeros{PTO_XLEN} + 0x200);")
-    print(
-        f"    let scalar_bru_alias_fault_status_{index}_zero = "
-        f"ExecuteScalarInstruction({bit_literal(jr_zero, 48)}, {jr['length_bits']});"
-    )
-    print(
-        f"    assert scalar_bru_alias_fault_status_{index}_zero == ScalarExecution_Executed;"
-    )
-    print("    assert _LastFault == Fault_None;")
-    print("    assert _FaultAddress == Zeros{PTO_XLEN};")
-    print("    assert ReadTPC() == Zeros{PTO_XLEN} + 0x200;")
-    print("    ClearFault();")
-    print("    _SystemRegisters.cycle = Zeros{PTO_XLEN};")
-    print("    WriteTPC(Zeros{PTO_XLEN} + 0x100);")
-    print(
-        f"    let scalar_bru_alias_fault_status_{index}_max = "
-        f"ExecuteScalarInstruction({bit_literal(jr_max, 48)}, {jr['length_bits']});"
-    )
-    print(
-        f"    assert scalar_bru_alias_fault_status_{index}_max == ScalarExecution_Executed;"
-    )
-    print("    assert _LastFault == Fault_None;")
-    print("    assert _FaultAddress == Zeros{PTO_XLEN};")
-    print("    assert ReadTPC() == Zeros{PTO_XLEN} + 0x200;")
-    print("    assert ReadGPR(1) == Zeros{PTO_XLEN} + 0x200;")
-    print("    assert _SystemRegisters.cycle == Zeros{PTO_XLEN} + 1;")
-
-    jr_odd = scalar_bru_alias_witness(
-        jr, family_constraints, {"SrcL": 1, "SrcZero": 0, "simm12": 0}
-    )
-    index = begin("jr-odd-fault-outside")
-    print("    WriteGPR(1, Zeros{PTO_XLEN} + 0x201);")
-    print(f"    WriteGPR(3, {bit_literal(destination_sentinel, 64)});")
-    print(f"    WriteGPR(10, {bit_literal(control_sentinel, 64)});")
-    print(f"    _CommitArgument = {bit_literal(control_sentinel, 64)};")
-    print(f"    _ReturnAddress = {bit_literal(control_sentinel, 64)};")
-    execute(index, jr_odd, jr, rejected=True)
-    print("    assert _FaultAddress == Zeros{PTO_XLEN} + 0x201;")
-    print("    assert _TrapContexts[[0]].valid;")
-    print("    assert _TrapContexts[[0]].tpc == Zeros{PTO_XLEN} + 0x100;")
-    print("    assert !_TrapContexts[[0]].bundle_active;")
-    print("    assert !_TrapContexts[[0]].bundle_body_active;")
-    print("    assert ReadGPR(1) == Zeros{PTO_XLEN} + 0x201;")
-    print(f"    assert ReadGPR(3) == {bit_literal(destination_sentinel, 64)};")
-    print(f"    assert _CommitArgument == {bit_literal(control_sentinel, 64)};")
-    print(f"    assert _ReturnAddress == {bit_literal(control_sentinel, 64)};")
-    print(f"    assert ReadGPR(10) == {bit_literal(control_sentinel, 64)};")
-
-    index = begin("jr-odd-fault-inside-bundle")
-    print("    WriteGPR(1, Zeros{PTO_XLEN} + 0x201);")
-    print(f"    WriteGPR(3, {bit_literal(destination_sentinel, 64)});")
-    print(f"    WriteGPR(10, {bit_literal(control_sentinel, 64)});")
-    print(f"    _CommitArgument = {bit_literal(control_sentinel, 64)};")
-    print(f"    _ReturnAddress = {bit_literal(control_sentinel, 64)};")
-    print("    PushTemporaryQueue(TRUE, Zeros{PTO_XLEN} + 0x11);")
-    print("    PushTemporaryQueue(FALSE, Zeros{PTO_XLEN} + 0x22);")
-    print(
-        "    BeginBundle(BundleKind_Standard, BundleTransfer_Direct, "
-        "Zeros{PTO_XLEN} + 0x100, Zeros{PTO_XLEN} + 0x104, "
-        "Zeros{PTO_XLEN} + 0x108, TRUE);"
-    )
-    print("    EnterBundleBody();")
-    execute(index, jr_odd, jr, rejected=True)
-    print("    assert _FaultAddress == Zeros{PTO_XLEN} + 0x201;")
-    print("    assert _TrapContexts[[0]].valid;")
-    print("    assert _TrapContexts[[0]].tpc == Zeros{PTO_XLEN} + 0x104;")
-    print("    assert _TrapContexts[[0]].bpc == Zeros{PTO_XLEN} + 0x100;")
-    print("    assert _TrapContexts[[0]].bundle_active;")
-    print("    assert _TrapContexts[[0]].bundle_body_active;")
-    print(
-        "    assert _TrapContexts[[0]].barg.block_type == BundleKind_Standard;"
-    )
-    print(
-        "    assert _TrapContexts[[0]].barg.transfer_type == BundleTransfer_Direct;"
-    )
-    print("    assert _TrapContexts[[0]].barg.bpcn == Zeros{PTO_XLEN} + 0x100;")
-    print("    assert _TrapContexts[[0]].barg.taken;")
-    print(
-        "    assert _TrapContexts[[0]].bundle_sequential_pc == "
-        "Zeros{PTO_XLEN} + 0x104;"
-    )
-    print(
-        "    assert _TrapContexts[[0]].frame_stack_return_target == "
-        "Zeros{PTO_XLEN} + 0x108;"
-    )
-    print(
-        f"    assert _TrapContexts[[0]].commit_argument == {bit_literal(control_sentinel, 64)};"
-    )
-    print("    assert _TrapContexts[[0]].t_queue[[0]] == Zeros{PTO_XLEN} + 0x11;")
-    print("    assert _TrapContexts[[0]].u_queue[[0]] == Zeros{PTO_XLEN} + 0x22;")
-    print("    assert ReadGPR(1) == Zeros{PTO_XLEN} + 0x201;")
-    print(f"    assert ReadGPR(3) == {bit_literal(destination_sentinel, 64)};")
-    print(f"    assert _ReturnAddress == {bit_literal(control_sentinel, 64)};")
-    print(f"    assert ReadGPR(10) == {bit_literal(control_sentinel, 64)};")
 
     if tuple(emitted_ids) != SCALAR_BRU_ALIAS_FAULT_CASE_IDS:
         raise ValueError("scalar BRU alias/fault case inventory drift during emission")
@@ -8533,7 +8425,7 @@ def _emit_monolithic() -> None:
     expected_bru_effect_classes = {
         "scalar-commit-value": 26,
         "scalar-compare-value": 26,
-        "scalar-jump-control": 2,
+        "scalar-jump-control": 0,
         "scalar-pc-relative-value": 2,
         "scalar-return-address": 2,
     }
@@ -8711,7 +8603,7 @@ def _emit_monolithic() -> None:
         + scalar_fsu_alias_case_count
         + scalar_fsu_sticky_case_count
     )
-    expected_fsu_counts = (500, 248, 500, 152, 920, 210, 2282)
+    expected_fsu_counts = (496, 246, 492, 144, 898, 203, 2233)
     actual_fsu_counts = (
         scalar_fsu_type_case_count,
         scalar_fsu_type_fault_case_count,
@@ -8823,10 +8715,10 @@ def _emit_monolithic() -> None:
     scalar_sys_assert_selector_case_count = 32 + 31
     scalar_sys_control_selector_case_count = 4 * 32
     scalar_sys_commit_selector_case_count = 32
-    scalar_sys_maintenance_selector_case_count = 12 * 32
+    scalar_sys_maintenance_selector_case_count = 11 * 32
     scalar_sys_tlb_privilege_case_count = 4 * 15
     scalar_sys_tlb_operand_case_count = 13
-    scalar_sys_cache_operand_case_count = 9 * 2
+    scalar_sys_cache_operand_case_count = 8 * 2
     scalar_sys_control_totality_case_count = sum(
         (
             scalar_sys_fence_mask_case_count,
@@ -8842,7 +8734,7 @@ def _emit_monolithic() -> None:
             scalar_sys_cache_operand_case_count,
         )
     )
-    if scalar_sys_control_totality_case_count != 1280:
+    if scalar_sys_control_totality_case_count != 1246:
         raise ValueError("reviewed SYS control/maintenance totality inventory drift")
     scalar_sys_stage4_case_count = (
         len(scalar_sys_register_transfer_cases)
@@ -8850,7 +8742,7 @@ def _emit_monolithic() -> None:
         + scalar_sys_control_totality_case_count
     )
     expected_scalar_sys_stage4_case_count = (
-        4381 + msgb_register_count * msgb_addressable_transfer_rows
+        4347 + msgb_register_count * msgb_addressable_transfer_rows
     )
     if scalar_sys_stage4_case_count != expected_scalar_sys_stage4_case_count:
         raise ValueError(
@@ -10742,15 +10634,15 @@ def _emit_monolithic() -> None:
                 )
             )
     expected_fsu_shard_counts = {
-        "execute": 30,
-        "types_legal": 252,
-        "types_reserved": 248,
-        "bounds": 500,
-        "rounding": 152,
-        "flags": 210,
-        "alias_destination": 270,
-        "alias_sources": 572,
-        "alias_snapshot": 78,
+        "execute": 29,
+        "types_legal": 250,
+        "types_reserved": 246,
+        "bounds": 492,
+        "rounding": 144,
+        "flags": 203,
+        "alias_destination": 261,
+        "alias_sources": 561,
+        "alias_snapshot": 76,
     }
     if fsu_shard_counts != expected_fsu_shard_counts:
         raise ValueError(
@@ -12001,7 +11893,7 @@ def _emit_monolithic() -> None:
     print("begin")
     control_case_index = 0
 
-    fence_row = scalar_sys_by_mnemonic["FENCE.D"]
+    fence_row = scalar_sys_by_mnemonic["DSB"]
     for predecessor in range(16):
         for successor in range(16):
             witness = scalar_sys_witness(
@@ -12289,7 +12181,7 @@ def _emit_monolithic() -> None:
         if row["semantic_handler"] == "ExecuteMaintenance"
         and field_by_name(row, "SrcL") is not None
     ]
-    if len(operand_maintenance_rows) != 12:
+    if len(operand_maintenance_rows) != 11:
         raise ValueError("operand-bearing maintenance inventory drift")
     for row in operand_maintenance_rows:
         operation = asl_identifier(row["mnemonic"])
@@ -12400,7 +12292,7 @@ def _emit_monolithic() -> None:
         for row in operand_maintenance_rows
         if scalar_sys_effect_class(row) == "scalar-cache-maintenance"
     ]
-    if len(cache_operand_rows) != 9:
+    if len(cache_operand_rows) != 8:
         raise ValueError("operand-bearing cache-maintenance inventory drift")
     for row in cache_operand_rows:
         witness = scalar_sys_witness(row, family_constraints, {"SrcL": 5})

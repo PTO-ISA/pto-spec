@@ -115,9 +115,7 @@ type ScalarExecutionStatus of enumeration {
 
 pure func ScalarHandlerWritesTPC(handler: ScalarSemanticHandler) => boolean
 begin
-    return handler == ScalarHandler_JumpRelative ||
-           handler == ScalarHandler_JumpRegister ||
-           handler == ScalarHandler_ArchitectureEnterRequest;
+    return handler == ScalarHandler_ArchitectureEnterRequest;
 end;
 
 pure func DecodeReg5(instruction: bits(48),

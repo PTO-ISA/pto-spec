@@ -144,6 +144,7 @@ class EncodedFieldDisposition:
 class ResolvedInstructionContract:
     encoding_class: str
     canonical_assembly: tuple[str, ...]
+    assembly_aliases: tuple[str, ...]
     field_domains: tuple[tuple[str, FieldDomainContract], ...]
     encoded_fields: tuple[EncodedFieldDisposition, ...]
     operands: tuple[dict[str, object], ...]
@@ -573,13 +574,31 @@ def resolve_instruction_contract(
         raise ValueError(
             f"{unit.source_path}: field_zero_meanings must be a string-to-string object"
         )
+    canonical_assembly = _string_tuple(
+        raw_contract.get("canonical_assembly"),
+        label="contract canonical_assembly",
+        source=unit.source_path,
+    )
+    raw_assembly_aliases = raw_contract.get("assembly_aliases", [])
+    if not isinstance(raw_assembly_aliases, list) or any(
+        not isinstance(alias, str) or not alias.strip()
+        for alias in raw_assembly_aliases
+    ):
+        raise ValueError(
+            f"{unit.source_path}: contract assembly_aliases must be an array of non-empty strings"
+        )
+    assembly_aliases = tuple(alias.strip() for alias in raw_assembly_aliases)
+    if len(set(assembly_aliases)) != len(assembly_aliases):
+        raise ValueError(f"{unit.source_path}: contract assembly_aliases contains duplicates")
+    overlap = sorted(set(canonical_assembly).intersection(assembly_aliases))
+    if overlap:
+        raise ValueError(
+            f"{unit.source_path}: assembly aliases repeat canonical spellings: {overlap}"
+        )
     contract = ResolvedInstructionContract(
         encoding_class=encoding_class,
-        canonical_assembly=_string_tuple(
-            raw_contract.get("canonical_assembly"),
-            label="contract canonical_assembly",
-            source=unit.source_path,
-        ),
+        canonical_assembly=canonical_assembly,
+        assembly_aliases=assembly_aliases,
         field_domains=tuple(field_domains),
         encoded_fields=derive_encoded_field_dispositions(
             unit,

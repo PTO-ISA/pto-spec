@@ -112,8 +112,8 @@ begin
     jump_register[19:15] = Zeros{5} + 2;
     jump_register[31:25] = Zeros{7} + 2;
     let jump_register_status = ExecuteScalarInstruction(jump_register, 32);
-    assert jump_register_status == ScalarExecution_Executed;
-    assert ReadPC() == Zeros{PTO_XLEN} + 204;
+    assert jump_register_status == ScalarExecution_Rejected;
+    assert _LastFault == Fault_IllegalInstruction;
 
     ClearFault();
     let reserved_status = ExecuteScalarInstruction(Zeros{48}, 32);

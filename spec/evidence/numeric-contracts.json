@@ -325,7 +325,6 @@
       "requirement": "PTO-REQ-SCALAR-FP-001",
       "profile_owner": "PTO numeric architecture maintainers",
       "operation_keys": [
-        "scalar:fexp_32_592ef5288c7d",
         "scalar:frecip_32_3d51f4f727ea",
         "scalar:fsqrt_32_84b3495cc6c7"
       ]
@@ -738,22 +737,6 @@
       "profile_owner": "PTO numeric architecture maintainers",
       "primary_hooks": [
         "ScalarFPBinaryProfile"
-      ],
-      "reference_helpers": [],
-      "requirement": "PTO-REQ-SCALAR-FP-001",
-      "stage4_target": "S4-T5",
-      "disposition": "pto-v0-reference-defined-target-numeric-conformance-open:S5-T2"
-    },
-    {
-      "key": "scalar:fexp_32_592ef5288c7d",
-      "surface": "scalar-form",
-      "family": "FSU",
-      "name": "FEXP",
-      "catalog_identity": "fexp_32_592ef5288c7d",
-      "numeric_contract": "scalar-unary",
-      "profile_owner": "PTO numeric architecture maintainers",
-      "primary_hooks": [
-        "ScalarFPUnaryProfile"
       ],
       "reference_helpers": [],
       "requirement": "PTO-REQ-SCALAR-FP-001",
@@ -2212,8 +2195,8 @@
   ],
   "summary": {
     "numeric_hook_count": 24,
-    "decoded_operation_count": 96,
-    "scalar_form_count": 19,
+    "decoded_operation_count": 95,
+    "scalar_form_count": 18,
     "direct_tile_operation_count": 77,
     "primary_profile_boundary_hook_count": 18,
     "reference_helper_hook_count": 4,

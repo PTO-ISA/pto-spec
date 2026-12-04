@@ -2,9 +2,9 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-DC-CISW-DECODE-001","source":"asl/scalar/sys/DC.CISW.asl","requirements":["PTO-INST-SCALAR-DC-CISW"],"kind":"decode-positive","summary":"canonical DC.CISW catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000011000000110000000101011', 32) == 73;
-    assert ScalarOperationOfForm(73) == ScalarOperation_DC_CISW;
-    assert ScalarHandlerOfForm(73) == ScalarHandler_ExecuteMaintenance;
-    assert DecodeScalarOperandRaw('000000000000000000000000011000000110000000101011', 73, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000011000000110000000101011', 32) == 71;
+    assert ScalarOperationOfForm(71) == ScalarOperation_DC_CISW;
+    assert ScalarHandlerOfForm(71) == ScalarHandler_ExecuteMaintenance;
+    assert DecodeScalarOperandRaw('000000000000000000000000011000000110000000101011', 71, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

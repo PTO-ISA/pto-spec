@@ -310,9 +310,8 @@
     {
       "domain": "scalar-unary",
       "lane": "N1",
-      "operation_count": 3,
+      "operation_count": 2,
       "operation_keys": [
-        "scalar:fexp_32_592ef5288c7d",
         "scalar:frecip_32_3d51f4f727ea",
         "scalar:fsqrt_32_84b3495cc6c7"
       ],

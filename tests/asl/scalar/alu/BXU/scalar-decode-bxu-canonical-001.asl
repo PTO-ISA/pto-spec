@@ -2,12 +2,12 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-BXU-DECODE-001","source":"asl/scalar/alu/BXU.asl","requirements":["PTO-INST-SCALAR-BXU"],"kind":"decode-positive","summary":"canonical BXU catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000001000001100111', 32) == 22;
-    assert ScalarOperationOfForm(22) == ScalarOperation_BXU;
-    assert ScalarHandlerOfForm(22) == ScalarHandler_ExtractBitfield;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001100111', 22, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001100111', 22, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001100111', 22, ScalarField_imml) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001100111', 22, ScalarField_imms) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000001000001100111', 32) == 20;
+    assert ScalarOperationOfForm(20) == ScalarOperation_BXU;
+    assert ScalarHandlerOfForm(20) == ScalarHandler_ExtractBitfield;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001100111', 20, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001100111', 20, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001100111', 20, ScalarField_imml) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000001100111', 20, ScalarField_imms) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

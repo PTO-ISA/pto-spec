@@ -446,11 +446,11 @@ def validate_frozen_scalar_mappings(evidence_root: pathlib.Path, traceability: p
         "multiple_page_units": sum(len(page_ids) > 1 for page_ids in inventory_mappings.values()),
     }
     if inventory["archive_sha256"] == EXPECTED_ARCHIVE_SHA256 and summary != {
-        "mapped_pages": 518,
+        "mapped_pages": 514,
         "non_mnemonic": 2,
-        "omit_old": 31,
-        "mapped_units": 402,
-        "multiple_page_units": 115,
+        "omit_old": 35,
+        "mapped_units": 399,
+        "multiple_page_units": 114,
     }:
         raise SystemExit("frozen Scalar mapping baseline counts changed")
     return summary

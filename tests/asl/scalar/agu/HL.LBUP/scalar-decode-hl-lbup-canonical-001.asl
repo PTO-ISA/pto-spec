@@ -2,21 +2,21 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-HL-LBUP-DECODE-001","source":"asl/scalar/agu/HL.LBUP.asl","requirements":["PTO-INST-SCALAR-HL-LBUP"],"kind":"decode-positive","summary":"canonical HL.LBUP catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000001000000000010010000000000011110', 48) == 156;
-    assert ScalarOperationOfForm(156) == ScalarOperation_HL_LBUP;
-    assert ScalarHandlerOfForm(156) == ScalarHandler_ExecuteScalarLoadPair;
-    assert ScalarAGUActionOfForm(156) == ScalarAGU_LoadPair;
-    assert ScalarAGUAddressKindOfForm(156) == ScalarAGU_Register;
-    assert ScalarAGUSizeOfForm(156) == 1;
-    assert ScalarAGUOffsetScaleOfForm(156) == 0;
-    assert ScalarAGUUpdateModeOfForm(156) == AddressUpdate_None;
-    assert ScalarAGUSignedLoadOfForm(156) == FALSE;
-    assert ScalarAGUPrefetchReturnsAddress(156) == FALSE;
-    assert DecodeScalarOperandRaw('000000000000000001000000000010010000000000011110', 156, ScalarField_RegDst0) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000001000000000010010000000000011110', 156, ScalarField_RegDst1) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000001000000000010010000000000011110', 156, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000001000000000010010000000000011110', 156, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000001000000000010010000000000011110', 156, ScalarField_SrcRType) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000001000000000010010000000000011110', 156, ScalarField_shamt) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000001000000000010010000000000011110', 48) == 153;
+    assert ScalarOperationOfForm(153) == ScalarOperation_HL_LBUP;
+    assert ScalarHandlerOfForm(153) == ScalarHandler_ExecuteScalarLoadPair;
+    assert ScalarAGUActionOfForm(153) == ScalarAGU_LoadPair;
+    assert ScalarAGUAddressKindOfForm(153) == ScalarAGU_Register;
+    assert ScalarAGUSizeOfForm(153) == 1;
+    assert ScalarAGUOffsetScaleOfForm(153) == 0;
+    assert ScalarAGUUpdateModeOfForm(153) == AddressUpdate_None;
+    assert ScalarAGUSignedLoadOfForm(153) == FALSE;
+    assert ScalarAGUPrefetchReturnsAddress(153) == FALSE;
+    assert DecodeScalarOperandRaw('000000000000000001000000000010010000000000011110', 153, ScalarField_RegDst0) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000001000000000010010000000000011110', 153, ScalarField_RegDst1) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000001000000000010010000000000011110', 153, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000001000000000010010000000000011110', 153, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000001000000000010010000000000011110', 153, ScalarField_SrcRType) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000001000000000010010000000000011110', 153, ScalarField_shamt) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

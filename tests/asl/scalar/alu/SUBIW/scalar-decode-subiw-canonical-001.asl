@@ -2,11 +2,11 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-SUBIW-DECODE-001","source":"asl/scalar/alu/SUBIW.asl","requirements":["PTO-INST-SCALAR-SUBIW"],"kind":"decode-positive","summary":"canonical SUBIW catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000001000000110101', 32) == 438;
-    assert ScalarOperationOfForm(438) == ScalarOperation_SUBIW;
-    assert ScalarHandlerOfForm(438) == ScalarHandler_ScalarBinaryW;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000000110101', 438, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000000110101', 438, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000000110101', 438, ScalarField_uimm12) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000001000000110101', 32) == 433;
+    assert ScalarOperationOfForm(433) == ScalarOperation_SUBIW;
+    assert ScalarHandlerOfForm(433) == ScalarHandler_ScalarBinaryW;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000000110101', 433, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000000110101', 433, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000001000000110101', 433, ScalarField_uimm12) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

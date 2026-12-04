@@ -42,7 +42,7 @@ The recorded operand is zero. Nothing is written to a register, a temporary queu
 
 A successful attempt advances the instruction-cache epoch by one and stores `Maintenance_IC_IALL` with operand zero in the maintenance record (`asl/scalar/model/sys/semantics.asl:159`). `TPC` then advances by 4 bytes for this 32-bit form (`asl/scalar/model/dispatch/top-level.asl:56`).
 
-Design point: the instruction-cache epoch is also the visibility point that `fence.i` and `FENCE.D` can advance. Pairing an epoch with a recorded operation token lets a reader of the record tell an all-entry request apart from an address-scoped one, even though both move the same counter.
+Design point: the instruction-cache epoch is also the visibility point that `ISB` and `DSB` can advance. Pairing an epoch with a recorded operation token lets a reader of the record tell an all-entry request apart from an address-scoped one, even though both move the same counter.
 
 No data memory, register, or queue state changes.
 

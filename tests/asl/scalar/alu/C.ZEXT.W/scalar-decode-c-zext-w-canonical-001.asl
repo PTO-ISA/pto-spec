@@ -2,9 +2,9 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-C-ZEXT-W-DECODE-001","source":"asl/scalar/alu/C.ZEXT.W.asl","requirements":["PTO-INST-SCALAR-C-ZEXT-W"],"kind":"decode-positive","summary":"canonical C.ZEXT.W catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000110100000011100', 16) == 49;
-    assert ScalarOperationOfForm(49) == ScalarOperation_C_ZEXT_W;
-    assert ScalarHandlerOfForm(49) == ScalarHandler_ExtendScalarValue;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000110100000011100', 49, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000110100000011100', 16) == 47;
+    assert ScalarOperationOfForm(47) == ScalarOperation_C_ZEXT_W;
+    assert ScalarHandlerOfForm(47) == ScalarHandler_ExtendScalarValue;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000110100000011100', 47, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

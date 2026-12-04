@@ -2,9 +2,9 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-C-EBREAK-DECODE-001","source":"asl/scalar/sys/C.EBREAK.asl","requirements":["PTO-INST-SCALAR-C-EBREAK"],"kind":"decode-positive","summary":"canonical C.EBREAK catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000001100000000101100', 16) == 28;
-    assert ScalarOperationOfForm(28) == ScalarOperation_C_EBREAK;
-    assert ScalarHandlerOfForm(28) == ScalarHandler_SoftwareBreakpoint;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000001100000000101100', 28, ScalarField_imm5) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000001100000000101100', 16) == 26;
+    assert ScalarOperationOfForm(26) == ScalarOperation_C_EBREAK;
+    assert ScalarHandlerOfForm(26) == ScalarHandler_SoftwareBreakpoint;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000001100000000101100', 26, ScalarField_imm5) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

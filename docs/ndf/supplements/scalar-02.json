@@ -5,30 +5,6 @@
   "chunk": 2,
   "entries": [
     {
-      "id": "PTO-J-DECISION-BINDING-001",
-      "source_path": "asl/scalar/bru/J.asl",
-      "title": {
-        "en": "J executable decision binding",
-        "zh-CN": "J 可执行决策绑定"
-      },
-      "summary": {
-        "en": "This clause anchors the accepted decisions for J to its mnemonic-local assembly, encoding legality, defaults, effects, ordering, fault boundaries, and executable operation region.",
-        "zh-CN": "本条目将 J 的已接受决策绑定到该助记符本地定义的汇编形式、编码合法性、默认值、状态与内存影响、顺序、故障边界及可执行操作区域，便于实现者定位完整依据。"
-      }
-    },
-    {
-      "id": "PTO-JR-DECISION-BINDING-001",
-      "source_path": "asl/scalar/bru/JR.asl",
-      "title": {
-        "en": "JR executable decision binding",
-        "zh-CN": "JR 可执行决策绑定"
-      },
-      "summary": {
-        "en": "This clause anchors the accepted decisions for JR to its mnemonic-local assembly, encoding legality, defaults, effects, ordering, fault boundaries, and executable operation region.",
-        "zh-CN": "本条目将 JR 的已接受决策绑定到该助记符本地定义的汇编形式、编码合法性、默认值、状态与内存影响、顺序、故障边界及可执行操作区域，便于实现者定位完整依据。"
-      }
-    },
-    {
       "id": "PTO-LSRGET-BARG-001",
       "source_path": "asl/scalar/sys/LSRGET.asl",
       "title": {

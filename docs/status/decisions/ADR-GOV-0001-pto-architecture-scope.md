@@ -163,8 +163,8 @@ projection to 466 Scalar forms, 105 active Block forms, 117 direct Tile
 operations, and 46 occupied extension reservations while preserving the
 earlier inventory lines.
 
-The current development projection contains 473 Scalar forms, 106 active Block
-forms, 119 direct Tile operations, and 50 occupied extension reservations. The
+The current development projection contains 468 Scalar forms, 106 active Block
+forms, 119 direct Tile operations, and 55 occupied extension reservations. The
 published release manifest remains an immutable historical release record.
 
 ## Consequences

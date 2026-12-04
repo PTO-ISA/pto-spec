@@ -1579,7 +1579,6 @@
       "dimension_id": "rounding",
       "label": "rounding",
       "operation_keys": [
-        "scalar:fexp_32_592ef5288c7d",
         "scalar:frecip_32_3d51f4f727ea",
         "scalar:fsqrt_32_84b3495cc6c7"
       ],
@@ -1641,7 +1640,6 @@
       "dimension_id": "domain-errors",
       "label": "domain errors",
       "operation_keys": [
-        "scalar:fexp_32_592ef5288c7d",
         "scalar:frecip_32_3d51f4f727ea",
         "scalar:fsqrt_32_84b3495cc6c7"
       ],
@@ -1684,7 +1682,6 @@
       "dimension_id": "nan-and-infinity",
       "label": "NaN and infinity",
       "operation_keys": [
-        "scalar:fexp_32_592ef5288c7d",
         "scalar:frecip_32_3d51f4f727ea",
         "scalar:fsqrt_32_84b3495cc6c7"
       ],
@@ -1727,7 +1724,6 @@
       "dimension_id": "signed-zero",
       "label": "signed zero",
       "operation_keys": [
-        "scalar:fexp_32_592ef5288c7d",
         "scalar:frecip_32_3d51f4f727ea",
         "scalar:fsqrt_32_84b3495cc6c7"
       ],
@@ -1770,7 +1766,6 @@
       "dimension_id": "nv-dz-of-uf-nx-flags",
       "label": "NV/DZ/OF/UF/NX flags",
       "operation_keys": [
-        "scalar:fexp_32_592ef5288c7d",
         "scalar:frecip_32_3d51f4f727ea",
         "scalar:fsqrt_32_84b3495cc6c7"
       ],
@@ -3923,25 +3918,6 @@
       "status": "rounding-rule-accepted-other-result-rules-open"
     },
     {
-      "operation_key": "scalar:fexp_32_592ef5288c7d",
-      "domain": "scalar-unary",
-      "hooks": [
-        "ScalarFPUnaryProfile"
-      ],
-      "variation_point_ids": [
-        "numeric-vp/scalar-unary/domain-errors",
-        "numeric-vp/scalar-unary/nan-and-infinity",
-        "numeric-vp/scalar-unary/nv-dz-of-uf-nx-flags",
-        "numeric-vp/scalar-unary/rounding",
-        "numeric-vp/scalar-unary/signed-zero"
-      ],
-      "decision_owner_kind": "portable-architecture",
-      "decision_owner_id": "pto-numeric-v1",
-      "accepted_unsupported_profiles": [],
-      "accepted_result_rule_count": 1,
-      "status": "rounding-rule-accepted-other-result-rules-open"
-    },
-    {
       "operation_key": "scalar:fmadd_32_c616a17bcb12",
       "domain": "scalar-fused",
       "hooks": [
@@ -5659,6 +5635,35 @@
   ],
   "hooks": [
     {
+      "hook": "FPMulAdd",
+      "role": "portable-profile-boundary",
+      "requirement": "PTO-REQ-SCALAR-FP-001",
+      "domains": [
+        "scalar-fused"
+      ],
+      "operation_keys": [
+        "scalar:fmadd_32_c616a17bcb12",
+        "scalar:fmsub_32_b83012b83148",
+        "scalar:fnmadd_32_7f45e606d299",
+        "scalar:fnmsub_32_6542d56665b3"
+      ],
+      "variation_point_ids": [
+        "numeric-vp/scalar-fused/nan-and-infinity",
+        "numeric-vp/scalar-fused/nv-dz-of-uf-nx-flags",
+        "numeric-vp/scalar-fused/overflow-and-underflow",
+        "numeric-vp/scalar-fused/signed-zero",
+        "numeric-vp/scalar-fused/single-rounding-behavior"
+      ],
+      "decision_owner_kind": "portable-architecture",
+      "decision_owner_id": "pto-numeric-v1",
+      "selected_route": {
+        "kind": "portable-rule",
+        "contract_id": "pto-numeric-v1"
+      },
+      "result_rule_id": "adr0047-rounding-hook/FPMulAdd",
+      "status": "rounding-rule-accepted-other-result-rules-open"
+    },
+    {
       "hook": "FloatingExponential",
       "role": "numeric-library-helper-no-decoded-operation",
       "requirement": "PTO-REQ-SCALAR-FP-001",
@@ -5740,35 +5745,6 @@
       "status": "rounding-rule-accepted-other-result-rules-open"
     },
     {
-      "hook": "FPMulAdd",
-      "role": "portable-profile-boundary",
-      "requirement": "PTO-REQ-SCALAR-FP-001",
-      "domains": [
-        "scalar-fused"
-      ],
-      "operation_keys": [
-        "scalar:fmadd_32_c616a17bcb12",
-        "scalar:fmsub_32_b83012b83148",
-        "scalar:fnmadd_32_7f45e606d299",
-        "scalar:fnmsub_32_6542d56665b3"
-      ],
-      "variation_point_ids": [
-        "numeric-vp/scalar-fused/nan-and-infinity",
-        "numeric-vp/scalar-fused/nv-dz-of-uf-nx-flags",
-        "numeric-vp/scalar-fused/overflow-and-underflow",
-        "numeric-vp/scalar-fused/signed-zero",
-        "numeric-vp/scalar-fused/single-rounding-behavior"
-      ],
-      "decision_owner_kind": "portable-architecture",
-      "decision_owner_id": "pto-numeric-v1",
-      "selected_route": {
-        "kind": "portable-rule",
-        "contract_id": "pto-numeric-v1"
-      },
-      "result_rule_id": "adr0047-rounding-hook/FPMulAdd",
-      "status": "rounding-rule-accepted-other-result-rules-open"
-    },
-    {
       "hook": "ScalarFPToIntegerProfile",
       "role": "portable-profile-boundary",
       "requirement": "PTO-REQ-SCALAR-FP-001",
@@ -5806,7 +5782,6 @@
         "scalar-unary"
       ],
       "operation_keys": [
-        "scalar:fexp_32_592ef5288c7d",
         "scalar:frecip_32_3d51f4f727ea",
         "scalar:fsqrt_32_84b3495cc6c7"
       ],
@@ -6406,11 +6381,11 @@
   "sources": [
     {
       "path": "spec/evidence/numeric-contracts.json",
-      "sha256": "b0e6276a922998c90039d6da4744d2c254f7de172d5c369453e6ae518d8a3edf"
+      "sha256": "084fb15fb98a07e87a10bf2ec214e831aebd00e7553a65b92f069f1a88fc3926"
     },
     {
       "path": "spec/evidence/numeric-contract-decision-inputs.json",
-      "sha256": "3a2cdf03d2dda04b77cae761ac2b0098664a5ce63354e2970a2e875e4e44fcf9"
+      "sha256": "e58e120abf3d457de4d3d928a2ad3e615759f4600d60ceaa081a18ab81922610"
     },
     {
       "path": "spec/catalog/numeric-contract-identities.json",
@@ -6418,19 +6393,19 @@
     },
     {
       "path": "spec/evidence/numeric-rounding-selector-contract.json",
-      "sha256": "208da5d2e83e50e571b53fa14e488cdfb9cb17642e186091e39361fa0f9eb778"
+      "sha256": "7c1fa03edfdee21c2fc3d19ffa97d659843aa946ef2f9473bd0b82bd933871b5"
     },
     {
       "path": "spec/evidence/numeric-format-namespace-contract.json",
-      "sha256": "422626f8f591cc06e928b98741753de54669c316d3bf9b90b72553a1b74cb61e"
+      "sha256": "e12cc05bafa8c334de4e65a8876d824186e981180e3d419903ec9e2f8efeaa42"
     },
     {
       "path": "spec/evidence/public-numeric-type-baseline.json",
-      "sha256": "64b4bee6fa4863f571005b6dd771d176638c26fe2ead2939e2a077a01b30f7fe"
+      "sha256": "f560db1fc9041cac8d662d11687737e5ff10e77be93cf352723bc00252d28bf8"
     },
     {
       "path": "spec/evidence/public-integer-conversion-contract.json",
-      "sha256": "4752335121b65967e3fd43a770e2be0acc5281ea35a57066cb00bce50cad93a3"
+      "sha256": "df85bc8bf34d79feddd0dbac6c8b510ba9fc934a18321817e4f033ae93123faa"
     },
     {
       "path": "spec/evidence/numeric-contract-applicability-closure.json",

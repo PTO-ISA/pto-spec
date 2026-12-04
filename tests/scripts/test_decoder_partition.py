@@ -34,7 +34,7 @@ class DecoderPartitionTest(unittest.TestCase):
         cls.decoder = completed.stdout
 
     def test_decoder_only_output_preserves_complete_identity_counts(self) -> None:
-        self.assertIn("constant PTO_SCALAR_FORM_COUNT = 473;", self.decoder)
+        self.assertIn("constant PTO_SCALAR_FORM_COUNT = 468;", self.decoder)
         self.assertIn("constant PTO_COMMAND_FORM_COUNT = 106;", self.decoder)
         self.assertIn("constant PTO_TILE_OPERATION_COUNT = 119;", self.decoder)
         self.assertIn("pure func DecodeScalarForm", self.decoder)
@@ -133,40 +133,6 @@ end;
             )
             with self.subTest(function=function):
                 self.assertNotIn(rejected, completed.stdout)
-
-    def test_scalar_bru_validation_uses_current_barg_state(self) -> None:
-        shards = {}
-        for entrypoint in ("ValidateScalarBRUAlias_JR",):
-            completed = subprocess.run(
-                [
-                    str(GENERATOR),
-                    "--kind",
-                    "validation-shard",
-                    "--entrypoint",
-                    entrypoint,
-                ],
-                cwd=ROOT,
-                text=True,
-                capture_output=True,
-                check=False,
-            )
-            self.assertEqual(completed.returncode, 0, completed.stderr[-4000:])
-            shards[entrypoint] = completed.stdout
-
-        combined = "\n".join(shards.values())
-        for retired in (
-            "_BundleTarget",
-            "_BundleFallthrough",
-            "_BundleReturnTarget",
-            ".bundle_target",
-            ".bundle_fallthrough",
-            ".bundle_return_target",
-        ):
-            self.assertNotIn(retired, combined)
-        self.assertIn(
-            "_TrapContexts[[0]].barg.bpcn",
-            shards["ValidateScalarBRUAlias_JR"],
-        )
 
     def test_timg2col_is_a_command_only_tlsu_descriptor(self) -> None:
         self.assertIn(

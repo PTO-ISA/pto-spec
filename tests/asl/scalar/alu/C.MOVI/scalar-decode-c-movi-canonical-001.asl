@@ -2,10 +2,10 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-C-MOVI-DECODE-001","source":"asl/scalar/alu/C.MOVI.asl","requirements":["PTO-INST-SCALAR-C-MOVI"],"kind":"decode-positive","summary":"canonical C.MOVI catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000000000000000000000000000010110', 16) == 31;
-    assert ScalarOperationOfForm(31) == ScalarOperation_C_MOVI;
-    assert ScalarHandlerOfForm(31) == ScalarHandler_MoveScalarValue;
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000000000000010110', 31, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000000000000000000000000000010110', 31, ScalarField_simm5) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000000000000000000000000000010110', 16) == 29;
+    assert ScalarOperationOfForm(29) == ScalarOperation_C_MOVI;
+    assert ScalarHandlerOfForm(29) == ScalarHandler_MoveScalarValue;
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000000000000010110', 29, ScalarField_RegDst) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000000000000000000000000000010110', 29, ScalarField_simm5) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;

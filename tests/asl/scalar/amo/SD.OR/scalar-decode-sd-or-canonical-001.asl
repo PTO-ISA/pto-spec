@@ -2,11 +2,11 @@
 // PTO-TEST: {"id":"PTO-AVS-SCALAR-SD-OR-DECODE-001","source":"asl/scalar/amo/SD.OR.asl","requirements":["PTO-INST-SCALAR-SD-OR"],"kind":"decode-positive","summary":"canonical SD.OR catalog and ASL contract remain aligned","pass_condition":"all canonical decode and contract assertions hold","related_sources":[]}
 func main() => integer
 begin
-    assert DecodeScalarForm('000000000000000000010000000000000101000000001011', 32) == 388;
-    assert ScalarOperationOfForm(388) == ScalarOperation_SD_OR;
-    assert ScalarHandlerOfForm(388) == ScalarHandler_AtomicReadModifyWrite;
-    assert DecodeScalarOperandRaw('000000000000000000010000000000000101000000001011', 388, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000010000000000000101000000001011', 388, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
-    assert DecodeScalarOperandRaw('000000000000000000010000000000000101000000001011', 388, ScalarField_rl) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarForm('000000000000000000010000000000000101000000001011', 32) == 383;
+    assert ScalarOperationOfForm(383) == ScalarOperation_SD_OR;
+    assert ScalarHandlerOfForm(383) == ScalarHandler_AtomicReadModifyWrite;
+    assert DecodeScalarOperandRaw('000000000000000000010000000000000101000000001011', 383, ScalarField_SrcL) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000010000000000000101000000001011', 383, ScalarField_SrcR) == '000000000000000000000000000000000000000000000000';
+    assert DecodeScalarOperandRaw('000000000000000000010000000000000101000000001011', 383, ScalarField_rl) == '000000000000000000000000000000000000000000000000';
     return 0;
 end;
