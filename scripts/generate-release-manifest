@@ -37,8 +37,8 @@ NUMERIC_PROFILE_ID = "pto-hardware-numeric-0.59.1-ieee-v1"
 NUMERIC_PROFILE_RELEASE = "0.59.1"
 
 FAMILY_COUNTS = {'TEPL': 79, 'TLSU': 28, 'CUBE': 12}
-FORM_COUNTS = {'scalar_forms': 473, 'scoped_scalar_forms': 705, 'command_forms': 105}
-COMMAND_FAMILY_COUNTS = {'CMD': 101, 'BBD': 4}
+FORM_COUNTS = {'scalar_forms': 473, 'scoped_scalar_forms': 705, 'command_forms': 106}
+COMMAND_FAMILY_COUNTS = {'CMD': 102, 'BBD': 4}
 EXTENSION_ENCODING_RESERVATION_COUNT = 50
 VALID_DATATYPES = tuple(range(0, 15)) + tuple(range(16, 21)) + tuple(range(24, 29))
 RESERVED_DATATYPES = (15, 21, 22, 23, 29, 30)

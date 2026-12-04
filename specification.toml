@@ -17,8 +17,8 @@ formal_model_issue = "https://github.com/PTO-ISA/pto-spec/issues/18"
 [architecture]
 xlen = 64
 scalar_forms = 473
-command_forms = 105
-system_register_definitions = 100
+command_forms = 106
+system_register_definitions = 103
 trap_numbers = 13
 tile_model = "one-level"
 tile_registers = 64

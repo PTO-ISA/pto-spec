@@ -1,5 +1,5 @@
 {
-  "form_count": 105,
+  "form_count": 106,
   "form_constraint_count": 125,
   "forms": [
     {
@@ -8027,11 +8027,58 @@
       "semantic_handler": "BindBundleSharedIO",
       "semantic_summary": "Binds one absolute Core-wide Shared source as its last payload use while retaining its Sx identity and descriptor.",
       "status": "accepted"
+    },
+    {
+      "asm": "B.HINT BR.LIKELY <simm16>",
+      "constraints": [],
+      "encoding": [
+        {
+          "index": 0,
+          "mask": "0x00007fff",
+          "match": "0x00002033",
+          "width_bits": 32
+        }
+      ],
+      "encoding_kind": "L32",
+      "fields": [
+        {
+          "name": "simm16",
+          "pieces": [
+            {
+              "instruction_lsb": 16,
+              "value_lsb": 0,
+              "width": 16
+            }
+          ],
+          "signedness": "signed",
+          "width": 16
+        },
+        {
+          "name": "V",
+          "pieces": [
+            {
+              "instruction_lsb": 15,
+              "value_lsb": 0,
+              "width": 1
+            }
+          ],
+          "signedness": "encoding-defined",
+          "width": 1
+        }
+      ],
+      "form_id": "b_hint_32_br_likely",
+      "length_bits": 32,
+      "mnemonic": "B.HINT",
+      "semantic_family": "CMD",
+      "semantic_group": "Bundle Hint",
+      "semantic_handler": "SetBundleHint",
+      "semantic_summary": "Predicts the indirect block target relative to the block BPC without changing the functional target.",
+      "status": "accepted"
     }
   ],
   "isa": "PTO Instruction Set Architecture",
-  "operand_field_count": 81,
-  "operand_piece_count": 234,
+  "operand_field_count": 82,
+  "operand_piece_count": 236,
   "reviewed_encoding_overlaps": [
     {
       "broad_form_id": "b_iot_32_10db6db84f5d",

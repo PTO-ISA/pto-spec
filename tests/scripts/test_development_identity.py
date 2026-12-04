@@ -22,7 +22,7 @@ class DevelopmentIdentityTests(unittest.TestCase):
         )
         self.assertEqual(current["catalog_counts"], {
             "scalar_forms": 473, "scoped_scalar_forms": 705,
-            "command_forms": 105,
+            "command_forms": 106,
             "tile_operations": 119, "reservations": 50,
         })
 
@@ -59,7 +59,7 @@ class DevelopmentIdentityTests(unittest.TestCase):
         module = generator(ROOT)
         tiles = module.load_json("spec/catalog/tile-operations.json")
         projection = module.encoding_projection(tiles)
-        self.assertEqual(len(projection["scalar_and_command_forms"]), 1283)
+        self.assertEqual(len(projection["scalar_and_command_forms"]), 1284)
         self.assertEqual(len(projection["extension_encoding_reservations"]), 50)
         self.assertEqual(len(projection["tile_operations"]), 119)
 
@@ -68,7 +68,7 @@ class DevelopmentIdentityTests(unittest.TestCase):
         tiles = module.load_json("spec/catalog/tile-operations.json")
         scalar = module.load_json("spec/catalog/scalar-forms.json")
         commands = module.load_json("spec/catalog/command-forms.json")
-        arguments = dict(form_counts={"scalar_forms": 473, "scoped_scalar_forms": 705, "command_forms": 105},
+        arguments = dict(form_counts={"scalar_forms": 473, "scoped_scalar_forms": 705, "command_forms": 106},
                          command_family_counts=dict(Counter(x["semantic_family"] for x in commands["forms"])))
         before = digest(module.encoding_projection(tiles, **arguments))
         modified = copy.deepcopy(scalar)

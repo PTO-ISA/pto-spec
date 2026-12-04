@@ -12,5 +12,10 @@ begin
     assert CommandHandlerOfForm(6) == CommandHandler_SetBundleHint;
     assert BHINTEncodingMatches(CommandOperationOfForm(6));
     assert BHINTHandler() == CommandHandler_SetBundleHint;
+    assert DecodeCommandForm('0000000000000000000000000000000000000000000000000010000000110011', 32) == 105;
+    assert CommandOperationOfForm(105) == CommandOperation_b_hint_32_br_likely;
+    assert CommandHandlerOfForm(105) == CommandHandler_SetBundleHint;
+    assert BHINTEncodingMatches(CommandOperationOfForm(105));
+    assert BHINTHandler() == CommandHandler_SetBundleHint;
     return 0;
 end;

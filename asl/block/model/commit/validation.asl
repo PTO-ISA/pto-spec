@@ -153,6 +153,8 @@ begin
     _BundleHint.branch_likely = FALSE;
     _BundleHint.temperature = Zeros{2};
     _BundleHint.prefetch_size = Zeros{12};
+    _BundleHint.target_valid = FALSE;
+    _BundleHint.target_offset = Zeros{16};
     BundleTransformHint();
     return CommandExecution_Executed;
 end;

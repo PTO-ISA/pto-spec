@@ -25,7 +25,7 @@ class MessageBufferGeneratorTest(unittest.TestCase):
         cls.generated = completed.stdout
 
     def test_catalog_expansion_has_complete_transfer_tail(self) -> None:
-        tail = "func ValidateCanonicalScalarSYSRegisterTransfers1792To2021()"
+        tail = "func ValidateCanonicalScalarSYSRegisterTransfers2048To2056()"
         self.assertTrue(tail in self.generated, f"missing transfer tail {tail}")
         self.assertIn("/MSGBCR/0x000830", self.generated)
         self.assertIn("/MSGBDOMAIN/0x00084b", self.generated)
