@@ -831,7 +831,7 @@ def build(snapshot_root: Path) -> dict[str, Any]:
         )
     if summary["classification_counts"] != {
         "comparable-match": 518,
-        "divergence": 123,
+        "divergence": 133,
         "non-comparable": 38,
     }:
         raise SystemExit(
@@ -850,11 +850,12 @@ def build(snapshot_root: Path) -> dict[str, Any]:
 
 
 def prune_existing_to_catalog() -> dict[str, Any]:
-    """Prune a frozen comparison when canonical forms are removed.
+    """Reconcile frozen command rows with the current canonical catalog.
 
     This preserves the content-addressed independent snapshot and its archived
-    gates while removing only rows that no longer exist in the canonical
-    command catalog. It deliberately cannot add or rewrite comparison rows.
+    gates while removing only reviewed retired rows and adding only explicit
+    missing/divergence rows for newly accepted PTO commands. It never fabricates
+    independent decode or execution evidence.
     """
     if not OUTPUT.exists():
         raise SystemExit(f"missing existing evidence to prune: {OUTPUT}")
@@ -979,7 +980,11 @@ def main() -> int:
     parser.add_argument(
         "--prune-existing-to-catalog",
         action="store_true",
-        help="Remove only retired canonical command rows from existing frozen evidence.",
+        help=(
+            "Reconcile frozen command rows with the current catalog by removing "
+            "reviewed retired rows and adding explicit missing/divergence rows; "
+            "never fabricate independent evidence."
+        ),
     )
     args = parser.parse_args()
 

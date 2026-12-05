@@ -119,11 +119,12 @@ class ExecutableModelComparisonTest(unittest.TestCase):
                 "docs/status/decisions/ADR-SCALAR-0005-addtpc-page-scaled-immediate.md",
                 row["evidence"],
             )
-        # Frozen comparison classes plus nine last-use command forms absent
-        # from that snapshot. New forms are divergences, never invented passes.
+        # Frozen comparison classes plus nine last-use command forms and the
+        # new BR.LIKELY command absent from that snapshot. New forms are
+        # divergences, never invented passes.
         self.assertEqual(
             evidence["summary"]["classification_counts"],
-            {"comparable-match": 518, "divergence": 132, "non-comparable": 38},
+            {"comparable-match": 518, "divergence": 133, "non-comparable": 38},
         )
 
     def test_last_use_commands_do_not_invent_independent_execution(self) -> None:
@@ -159,6 +160,24 @@ class ExecutableModelComparisonTest(unittest.TestCase):
         self.assertEqual(row["classification"], "divergence")
         self.assertEqual(row["independent_status"], "missing")
         self.assertEqual(row["stable_id"], form["form_id"])
+        self.assertIn("no independent comparison row", row["pto_disposition"])
+
+    def test_published_br_likely_is_missing_without_fake_coverage(self) -> None:
+        evidence = json.loads(
+            (ROOT / "spec/evidence/executable-model-comparison.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        row = next(
+            row
+            for row in evidence["rows"]
+            if row["stable_id"] == "b_hint_32_br_likely"
+        )
+
+        self.assertEqual(row["classification"], "divergence")
+        self.assertEqual(row["independent_status"], "missing")
+        self.assertFalse(row["encoding_match"])
+        self.assertIsNone(row["abi_change_acceptance"])
         self.assertIn("no independent comparison row", row["pto_disposition"])
 
     def test_published_snapshot_has_fetchable_public_provenance(self) -> None:

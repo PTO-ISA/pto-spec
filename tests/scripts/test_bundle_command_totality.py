@@ -105,6 +105,17 @@ class BundleCommandTotalityTest(unittest.TestCase):
             rows["TTRI"]["gpr_input_slots"], {"diagonal": "RegSrc0", "flag0": "RegSrc1"}
         )
 
+    def test_published_command_totals_include_missing_br_likely(self) -> None:
+        evidence = GENERATOR["load_json"](GENERATOR["DEFAULT_OUTPUT"])
+        comparison = evidence["independent_comparison"]
+
+        self.assertEqual(evidence["accepted_form_count"], 106)
+        self.assertEqual(len(evidence["form_matrix"]), 106)
+        self.assertEqual(comparison["matched_form_ids"], 106)
+        self.assertEqual(comparison["executable_subset"], 54)
+        self.assertEqual(comparison["decode_only"], 16)
+        self.assertEqual(comparison["missing"], 36)
+
 
 if __name__ == "__main__":
     unittest.main()

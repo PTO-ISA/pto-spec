@@ -11885,6 +11885,27 @@
     },
     {
       "abi_change_acceptance": null,
+      "classification": "divergence",
+      "encoding_match": false,
+      "evidence": [
+        "spec/catalog/command-forms.json"
+      ],
+      "independent_status": "missing",
+      "index": 105,
+      "mnemonic": "B.HINT",
+      "pto_command_disposition": "accepted PTO command absent from the independent snapshot",
+      "pto_disposition": "PTO command catalog has no independent comparison row; the missing comparison remains an explicit divergence.",
+      "requirements": [
+        "PTO-REQ-BUNDLE-DISPATCH-001",
+        "PTO-REQ-BUNDLE-OPERATION-001",
+        "PTO-REQ-BUNDLE-STATE-001"
+      ],
+      "semantic_handler": "SetBundleHint",
+      "stable_id": "b_hint_32_br_likely",
+      "surface": "command"
+    },
+    {
+      "abi_change_acceptance": null,
       "bundle_bridge_representable": true,
       "classification": "comparable-match",
       "evidence": [
@@ -14906,7 +14927,7 @@
   ],
   "schema": "pto.executable-model-comparison.v1",
   "scope": {
-    "command_forms": 105,
+    "command_forms": 106,
     "direct_tile_breakdown": {
       "CUBE": 12,
       "TEPL": 77,
@@ -14914,7 +14935,7 @@
     },
     "direct_tile_operations": 117,
     "scalar_forms": 466,
-    "total_rows": 688
+    "total_rows": 689
   },
   "snapshot": {
     "content_hashes": {
@@ -15034,19 +15055,19 @@
   "summary": {
     "classification_counts": {
       "comparable-match": 518,
-      "divergence": 132,
+      "divergence": 133,
       "non-comparable": 38
     },
     "independent_status_counts": {
       "decode-only": 17,
       "executable-subset": 519,
       "header-manifest": 21,
-      "missing": 60,
+      "missing": 61,
       "selector-manifest": 71
     },
-    "row_count": 688,
+    "row_count": 689,
     "surface_counts": {
-      "command": 105,
+      "command": 106,
       "direct-tile": 117,
       "scalar": 466
     },
