@@ -123,8 +123,8 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/memory-and-data-movement/irregular/MGATHER_INC.asl -->
 ```asl
-    let observed = old;
-    let operand = value;
+    let observed = ZeroExtend{PTO_XLEN}(old[31:0]);
+    let operand = ZeroExtend{PTO_XLEN}(value[31:0]);
 ```
 <!-- GENERATED-ASL-END: decode -->
 

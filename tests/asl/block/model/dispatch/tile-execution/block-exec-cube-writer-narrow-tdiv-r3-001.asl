@@ -1,4 +1,4 @@
-// PTO-TEST: {"id":"PTO-AVS-BLOCK-CUBE-WRITER-NARROW-TDIV-R3-001","source":"asl/block/model/dispatch/tile-execution.asl","requirements":["PTO-TDIV-CONTRACT-001","PTO-TILE-NARROW-ARITHMETIC-001","PTO-B-ASSEMBLE-CUBE-PARENT-GEOMETRY-001","PTO-INST-BLOCK-B-IOT","PTO-INST-BLOCK-B-ASSEMBLE"],"kind":"execution","summary":"Encoded E4M3 TDIV publishes narrow arithmetic through the prepared CUBE writer value.","pass_condition":"Encoded BSTART, Local B.IOT, and INIT_LAST B.ASSEMBLE route E4M3 one divided by negative zero to 0x7f in a 128-byte writer merged into a 256-byte CUBE_M32 parent, add NV to existing sticky flags, and preserve both source carriers.","related_sources":["asl/tile/elementwise-tile-tile/transcendental/TDIV.asl","asl/block/model/operands/local-generation-cube-writer-effects.asl"]}
+// PTO-TEST: {"id":"PTO-AVS-BLOCK-CUBE-WRITER-NARROW-TDIV-R3-001","source":"asl/block/model/dispatch/tile-execution.asl","requirements":["PTO-TDIV-CONTRACT-001","PTO-TILE-NARROW-ARITHMETIC-001","PTO-B-ASSEMBLE-CUBE-PARENT-GEOMETRY-001","PTO-INST-BLOCK-B-IOT","PTO-INST-BLOCK-B-ASSEMBLE"],"kind":"execution","summary":"Encoded E4M3 TDIV publishes narrow arithmetic through the prepared CUBE writer value.","pass_condition":"Encoded BSTART, Local B.IOT, and INIT_LAST B.ASSEMBLE route E4M3 one divided by negative zero to 0x7f in a 128-byte writer merged into a 256-byte CUBE_M32 parent, add DZ to existing sticky overflow status, and preserve both source carriers.","related_sources":["asl/tile/elementwise-tile-tile/transcendental/TDIV.asl","asl/block/model/operands/local-generation-cube-writer-effects.asl"]}
 
 pure func NarrowWriterOperationStart() => bits(64)
 begin
@@ -66,6 +66,10 @@ begin
     let assembled = ExecuteCommandInstruction(NarrowWriterAssemble(), 32);
     assert bound == CommandExecution_Executed &&
            assembled == CommandExecution_Executed;
+    assert _BundleTileBindings[[0]].destination_assemble.valid &&
+           _BundleTileBindings[[0]].destination_assemble.init &&
+           _BundleTileBindings[[0]].destination_assemble.last &&
+           _BundleTileBindings[[0]].destination_assemble.size_code == 1;
     let operation = DecodeTileOperation(
         TileDecode_TEPL, Zeros{12} + 3)
         as integer {0..PTO_TILE_OPERATION_COUNT-1};

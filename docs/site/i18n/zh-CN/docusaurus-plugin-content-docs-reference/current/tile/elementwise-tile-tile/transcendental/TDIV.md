@@ -59,7 +59,7 @@ The current instruction contract is owned by the ASL source linked above.
 <!-- PTO-READER-BLOCK: tile-tdiv-constraints role=constraints -->
 ## 类型、布局与故障边界
 
-可接受的数据类型集合与 `TADD` 相同：`FP64`、`FP32`、`TF32`、`HF32`、`FP16`、`BF16`、`E4M3`、`E5M2`、`S64`、`S32`、`S16`、`S8`、`U64`、`U32`、`U16` 与 `U8`。打包四位格式不在其中。`TDIV` 所调用的浮点元素运算 `ScalarFPBinaryProfile` 只为 `FP64`、`FP32`、`FP16` 与 `BF16` 定义，因此 ASL 对 `TF32`、`HF32`、`E4M3` 或 `E5M2` 不给出元素结果。
+可接受的数据类型集合与 `TADD` 相同：`FP64`、`FP32`、`TF32`、`HF32`、`FP16`、`BF16`、`E4M3`、`E5M2`、`S64`、`S32`、`S16`、`S8`、`U64`、`U32`、`U16` 与 `U8`。打包四位格式不在其中。对 `TF32`、`HF32`、`E4M3` 与 `E5M2`，当前 owner 先应用浮点除法特殊值规则，再计算有限商，并把结果一次舍入到所选格式。`TDIV` 发布该值，同时把返回的标志按位 OR 到 sticky 数值状态中。
 
 默认布局为 `RowMajor`。显式 `Layout` 可以选择 `CUBE_M16` 或 `CUBE_M32`，所有操作数必须使用同一布局。`CUBE_N8`、Shared Tile 以及混合布局均非法。`TDIV` 拒绝非默认的 `RMode`、`Sat` 与 `CMode`。 在 CUBE 布局中，64 位操作类型只在 `CUBE_M32` 中合法；`CUBE_M16` 会拒绝。
 
@@ -121,7 +121,6 @@ This operation has no standalone opcode.
     let data_type = destination.data_type;
     let rows = left.valid_rows;
     let columns = left.valid_columns;
-    let rounding = DefaultNumericExecutionControl().rounding_mode;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -142,6 +141,7 @@ BSTOP
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/elementwise-tile-tile/transcendental/TDIV.asl -->
 ```asl
     var result = destination;
+    var flags = Zeros{5};
     for row = 0 to rows - 1 looplimit 65536 do
         for column = 0 to columns - 1 looplimit 65536 do
             let r = row as integer {0..65535};
@@ -153,15 +153,10 @@ BSTOP
             if BundleExecutionMaskActiveAt(left.layout, r, c) then
                 let left_value = TileReadLogicalElement(left, left_element);
                 let right_value = TileReadLogicalElement(right, right_element);
-                if TileDataTypeIsInteger(data_type) then
-                    value = TileIntegerDivRemValue(
-                        TileBinary_DIV, data_type, left_value, right_value);
-                else
-                    let (rounded, -) = ScalarFPBinaryProfile(
-                        FloatingBinary_DIV, rounding, TileDataTypeToEncoding(data_type),
-                        left_value, right_value);
-                    value = rounded;
-                end;
+                let (active_value, step_flags) = TileProfileBinaryWithFlags(
+                    TileBinary_DIV, data_type, left_value, right_value);
+                value = active_value;
+                flags = flags OR step_flags;
             else
                 value = BundleExecutionMaskDestinationValue(left.layout, r, c, Zeros{PTO_XLEN});
             end;
@@ -170,8 +165,10 @@ BSTOP
     end;
     result = TileWithValidRegionDefined(result);
     let pad = CurrentBundlePadValue();
-    return if result.storage_kind == TileStorage_PredicateCell then
+    result = if result.storage_kind == TileStorage_PredicateCell then
         PredicateCellWithPadding(result, pad) else TileWithPadding(result, pad);
+    RecordNumericStatusFlags(flags);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

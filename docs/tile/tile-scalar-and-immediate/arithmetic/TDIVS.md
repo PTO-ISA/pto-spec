@@ -63,7 +63,7 @@ Omitting `B.IOR` makes the scalar zero. For an integer `DataType` that is an ill
 <!-- PTO-READER-BLOCK: tile-tdivs-constraints role=constraints -->
 ## Type, layout, and fault boundary
 
-`TDIVS` accepts exactly `FP64`, `FP32`, `TF32`, `HF32`, `FP16`, `BF16`, `E4M3`, `E5M2`, `S64`, `S32`, `S16`, `S8`, `U64`, `U32`, `U16`, and `U8`. Floating execution is defined for `FP64`, `FP32`, `FP16`, and `BF16`; the pre-existing `TF32`, `HF32`, `E4M3`, and `E5M2` finite-result gap remains, while every admitted integer type is executable.
+`TDIVS` accepts the current A7 set owned by its ASL contract: `FP64`, `FP32`, `FP16`, `BF16`, `S64`, `S32`, `S16`, `U64`, `U32`, and `U16`. Each admitted type has executable division semantics, with floating results and sticky numeric flags supplied by the selected profile. Decision 085 in historical ADR-TILE-0009 records the earlier sixteen-type enumeration at that decision point; the current owner and accepted `PTO-TDIVS-CONTRACT-001` apply the A7 set.
 
 The layout is `RowMajor` by default. An explicit `B.DATR` `Layout` may select `CUBE_M16` or `CUBE_M32`; the source and destination must use the same layout, and `CUBE_N8` and Shared Tiles are illegal; among CUBE layouts, a 64-bit operation type is legal only in `CUBE_M32`; `CUBE_M16` rejects it. `B.DATR` accepts only `PadValueOrByteId` and `Layout`, so nondefault `RMode`, `Sat`, `CMode`, `Canonicalize`, or a secondary `DataType` is rejected.
 
@@ -245,7 +245,7 @@ BSTOP
 
 - TDIVS is selected only by the TEPL raw carrier Mode 1 Function 3; canonical execution-engine assembly is BSTART.SFU TDIVS, DataType.
 - Exactly one terminating Local B.IOT supplies one persistent Local numeric source and one newly allocated Local destination. B.IOS and additional Tile bindings are illegal.
-- The selected DataType is exactly FP64, FP32, TF32, HF32, FP16, BF16, E4M3, E5M2, S64, S32, S16, S8, U64, U32, U16, or U8.
+- The selected DataType is exactly FP64, FP32, FP16, BF16, S64, S32, S16, U64, U32, or U16.
 - B.IOR is optional and, when present, only RegSrc0 may be nonzero. B.DATR permits PadValueOrByteId and Layout; omitted Layout selects RowMajor, while an explicit Layout selects the operation Local layout; explicit nondefault CMode, Sat, Canonicalize, secondary DataType, RMode, is illegal.
 - Source and destination use one PE_MASK. PE_MASK=0000 is a strict no-op before GPR reads, descriptor reads, allocation, faults, numeric status, or payload effects.
 - The selected DataType is the operation interpretation and the newly allocated destination backing DataType. Each ordinary source backing DataType may differ only when it is a non-packed type with the same element width; numeric source encodings are validated under the selected DataType, while raw logical and shift operations consume carrier bits.

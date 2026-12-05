@@ -59,7 +59,7 @@ The current instruction contract is owned by the ASL source linked above.
 <!-- PTO-READER-BLOCK: tile-tadd-constraints role=constraints -->
 ## 类型、布局与故障边界
 
-可接受的数据类型集合为 `FP64`、`FP32`、`TF32`、`HF32`、`FP16`、`BF16`、`E4M3`、`E5M2`、`S64`、`S32`、`S16`、`S8`、`U64`、`U32`、`U16`、`U8`。打包四位格式不在其中。`TADD` 所调用的浮点元素运算 `ScalarFPBinaryProfile` 只为 `FP64`、`FP32`、`FP16` 与 `BF16` 定义，因此 ASL 对 `TF32`、`HF32`、`E4M3` 或 `E5M2` 不给出元素结果。
+可接受的数据类型集合为 `FP64`、`FP32`、`TF32`、`HF32`、`FP16`、`BF16`、`E4M3`、`E5M2`、`S64`、`S32`、`S16`、`S8`、`U64`、`U32`、`U16`、`U8`。打包四位格式不在其中。对 `TF32`、`HF32`、`E4M3` 与 `E5M2`，当前 owner 计算有限和，并把它一次舍入到所选格式。每条浮点路径都会返回数值标志；`TADD` 发布所选格式的结果时，将这些标志按位 OR 到 sticky 数值状态中。
 
 默认布局为 `RowMajor`。显式 `Layout` 可以选择 `CUBE_M16` 或 `CUBE_M32`，使 `TADD` 能直接处理已按 CUBE 引擎排布的 Tile，而无需布局转换。所有操作数必须使用同一布局；`CUBE_N8`、Shared Tile 以及混合布局均非法。 在 CUBE 布局中，64 位操作类型只在 `CUBE_M32` 中合法；`CUBE_M16` 会拒绝。
 
@@ -119,7 +119,6 @@ This operation has no standalone opcode.
     let data_type = destination.data_type;
     let rows = left.valid_rows;
     let columns = left.valid_columns;
-    let rounding = DefaultNumericExecutionControl().rounding_mode;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -140,6 +139,7 @@ BSTOP
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/elementwise-tile-tile/arithmetic/TADD.asl -->
 ```asl
     var result = destination;
+    var flags = Zeros{5};
     for row = 0 to rows - 1 looplimit 65536 do
         for column = 0 to columns - 1 looplimit 65536 do
             let r = row as integer {0..65535};
@@ -151,17 +151,10 @@ BSTOP
             if BundleExecutionMaskActiveAt(left.layout, r, c) then
                 let left_value = TileReadLogicalElement(left, left_element);
                 let right_value = TileReadLogicalElement(right, right_element);
-                if TileDataTypeIsInteger(data_type) then
-                    let x = TileIntegerOperandValue(left_value, data_type);
-                    let y = TileIntegerOperandValue(right_value, data_type);
-                    value = NormalizeTileInteger(x + y, data_type);
-                else
-                    // This binary execution path publishes the rounded value.
-                    let (rounded, -) = ScalarFPBinaryProfile(
-                        FloatingBinary_ADD, rounding, TileDataTypeToEncoding(data_type),
-                        left_value, right_value);
-                    value = rounded;
-                end;
+                let (active_value, step_flags) = TileProfileBinaryWithFlags(
+                    TileBinary_ADD, data_type, left_value, right_value);
+                value = active_value;
+                flags = flags OR step_flags;
             else
                 value = BundleExecutionMaskDestinationValue(left.layout, r, c, Zeros{PTO_XLEN});
             end;
@@ -170,8 +163,10 @@ BSTOP
     end;
     result = TileWithValidRegionDefined(result);
     let pad = CurrentBundlePadValue();
-    return if result.storage_kind == TileStorage_PredicateCell then
+    result = if result.storage_kind == TileStorage_PredicateCell then
         PredicateCellWithPadding(result, pad) else TileWithPadding(result, pad);
+    RecordNumericStatusFlags(flags);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 

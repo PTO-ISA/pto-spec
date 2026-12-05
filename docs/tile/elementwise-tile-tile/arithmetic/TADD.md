@@ -59,7 +59,7 @@ Design point: omitting `B.DATR` selects `Null`, while an explicit code `00` sele
 <!-- PTO-READER-BLOCK: tile-tadd-constraints role=constraints -->
 ## Type, layout, and fault boundary
 
-The accepted data-type set is `FP64`, `FP32`, `TF32`, `HF32`, `FP16`, `BF16`, `E4M3`, `E5M2`, `S64`, `S32`, `S16`, `S8`, `U64`, `U32`, `U16`, `U8`. Packed four-bit formats are excluded. The floating element arithmetic that `TADD` reaches, `ScalarFPBinaryProfile`, is defined only for `FP64`, `FP32`, `FP16`, and `BF16`, so the ASL gives no element result for `TF32`, `HF32`, `E4M3`, or `E5M2`.
+The accepted data-type set is `FP64`, `FP32`, `TF32`, `HF32`, `FP16`, `BF16`, `E4M3`, `E5M2`, `S64`, `S32`, `S16`, `S8`, `U64`, `U32`, `U16`, `U8`. Packed four-bit formats are excluded. For `TF32`, `HF32`, `E4M3`, and `E5M2`, the current owner computes the finite sum and rounds it once into the selected format. Every floating path returns its numeric flags, and `TADD` ORs those flags into the sticky numeric status when it publishes the selected-format value.
 
 The layout is `RowMajor` by default. An explicit `Layout` may select `CUBE_M16` or `CUBE_M32` so that `TADD` can operate directly on Tiles already arranged for the CUBE engine, without a layout conversion. All operands must use the same layout; `CUBE_N8`, Shared Tiles, and mixed layouts are illegal; among CUBE layouts, a 64-bit operation type is legal only in `CUBE_M32`; `CUBE_M16` rejects it.
 
@@ -119,7 +119,6 @@ This operation has no standalone opcode.
     let data_type = destination.data_type;
     let rows = left.valid_rows;
     let columns = left.valid_columns;
-    let rounding = DefaultNumericExecutionControl().rounding_mode;
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -140,6 +139,7 @@ BSTOP
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/elementwise-tile-tile/arithmetic/TADD.asl -->
 ```asl
     var result = destination;
+    var flags = Zeros{5};
     for row = 0 to rows - 1 looplimit 65536 do
         for column = 0 to columns - 1 looplimit 65536 do
             let r = row as integer {0..65535};
@@ -151,17 +151,10 @@ BSTOP
             if BundleExecutionMaskActiveAt(left.layout, r, c) then
                 let left_value = TileReadLogicalElement(left, left_element);
                 let right_value = TileReadLogicalElement(right, right_element);
-                if TileDataTypeIsInteger(data_type) then
-                    let x = TileIntegerOperandValue(left_value, data_type);
-                    let y = TileIntegerOperandValue(right_value, data_type);
-                    value = NormalizeTileInteger(x + y, data_type);
-                else
-                    // This binary execution path publishes the rounded value.
-                    let (rounded, -) = ScalarFPBinaryProfile(
-                        FloatingBinary_ADD, rounding, TileDataTypeToEncoding(data_type),
-                        left_value, right_value);
-                    value = rounded;
-                end;
+                let (active_value, step_flags) = TileProfileBinaryWithFlags(
+                    TileBinary_ADD, data_type, left_value, right_value);
+                value = active_value;
+                flags = flags OR step_flags;
             else
                 value = BundleExecutionMaskDestinationValue(left.layout, r, c, Zeros{PTO_XLEN});
             end;
@@ -170,8 +163,10 @@ BSTOP
     end;
     result = TileWithValidRegionDefined(result);
     let pad = CurrentBundlePadValue();
-    return if result.storage_kind == TileStorage_PredicateCell then
+    result = if result.storage_kind == TileStorage_PredicateCell then
         PredicateCellWithPadding(result, pad) else TileWithPadding(result, pad);
+    RecordNumericStatusFlags(flags);
+    return result;
 ```
 <!-- GENERATED-ASL-END: operation -->
 
