@@ -1385,6 +1385,7 @@
         "PTO-AVS-BLOCK-ASSEMBLE-CUBE-M32-B64-PAIRS-001",
         "PTO-AVS-BLOCK-ASSEMBLE-CUBE-M32-U8-PREFIX-001",
         "PTO-AVS-BLOCK-ASSEMBLE-CUBE-PARENT-GEOMETRY-001",
+        "PTO-AVS-BLOCK-CUBE-WRITER-NARROW-TDIV-R3-001",
         "PTO-AVS-BLOCK-CUBE-WRITER-OPERATION-ROUTES-R3-001",
         "PTO-AVS-BLOCK-CUBE-WRITER-REARRANGEMENT-R3-001",
         "PTO-AVS-BLOCK-LOCAL-CUBE-REDUCTION-SHAPES-001",
@@ -6114,6 +6115,7 @@
         "PTO-AVS-BLOCK-B-ASSEMBLE-DECODE-001",
         "PTO-AVS-BLOCK-B-ASSEMBLE-ENCODING-001",
         "PTO-AVS-BLOCK-B-IOT-LAST-USE-PARENT-REF-006",
+        "PTO-AVS-BLOCK-CUBE-WRITER-NARROW-TDIV-R3-001",
         "PTO-AVS-BLOCK-RANGE-GROUP-ORDER-001",
         "PTO-AVS-BLOCK-RANGE-PEMODE-ZERO-001",
         "PTO-AVS-BLOCK-SHARED-TLSU-GM-EXEC-001",
@@ -6354,6 +6356,7 @@
         "PTO-AVS-BLOCK-B-IOT-SOURCE-PERSIST-001",
         "PTO-AVS-BLOCK-B-IOT-ZERO-MASK-001",
         "PTO-AVS-BLOCK-B-SUBVIEW-ENCODING-001",
+        "PTO-AVS-BLOCK-CUBE-WRITER-NARROW-TDIV-R3-001",
         "PTO-AVS-BLOCK-RANGE-GROUP-ORDER-001",
         "PTO-AVS-BLOCK-RANGE-PEMODE-ZERO-001",
         "PTO-AVS-BLOCK-SUBVIEW-CUBE-DESCRIPTOR-001",
@@ -18770,6 +18773,7 @@
       "tests": [
         "PTO-AVS-ARCH-NUMERIC-STATUS-001",
         "PTO-AVS-ARCH-STATE-NUMERIC-STATUS-STATIC-001",
+        "PTO-AVS-TILE-DECODED-NARROW-BINARY-001",
         "PTO-AVS-TILE-TCVT-INTEGRAL-BOUNDARIES-001"
       ]
     },
@@ -20111,6 +20115,7 @@
         "PTO-AVS-BLOCK-EXECUTION-MASK-LAST-USE-EXCLUDED-008",
         "PTO-AVS-BLOCK-EXECUTION-MASK-MERGE-HAND-OUTPUT-002",
         "PTO-AVS-BLOCK-EXECUTION-MASK-PREDICATETILE-BINARY-001",
+        "PTO-AVS-TILE-DECODED-NARROW-BINARY-001",
         "PTO-AVS-TILE-NARROW-ARITHMETIC-001",
         "PTO-AVS-TILE-TADD-REINTERPRET-ENCODING-002",
         "PTO-AVS-TILE-TADD-SIGNED-ZERO-002"
@@ -20715,6 +20720,8 @@
         "ADR-TILE-0008"
       ],
       "tests": [
+        "PTO-AVS-BLOCK-CUBE-WRITER-NARROW-TDIV-R3-001",
+        "PTO-AVS-TILE-DECODED-NARROW-BINARY-001",
         "PTO-AVS-TILE-NARROW-ARITHMETIC-001"
       ]
     },
@@ -21312,6 +21319,8 @@
         "ADR-TILE-0008"
       ],
       "tests": [
+        "PTO-AVS-BLOCK-CUBE-WRITER-NARROW-TDIV-R3-001",
+        "PTO-AVS-TILE-DECODED-NARROW-BINARY-001",
         "PTO-AVS-TILE-MODEL-NUMERIC-REFERENCE-CONVERSION-STATIC-001",
         "PTO-AVS-TILE-NARROW-ARITHMETIC-001"
       ]
@@ -23699,7 +23708,7 @@
     "asl/scalar/model/types/operands.asl": "35be255474735d4b0d94424822d5b6cd293acf97a1083e9ee3aa3cbc5cdf015b",
     "asl/scalar/model/types/operations.asl": "ace26d2dd88298716d8dafaacb18b3858639c87dc2caa0326327e703b3adcf88",
     "asl/scalar/sys/ACRC.asl": "da529041d184064800a0d8babdf8faa05f71ba9f728a0f59711d3def6e02858f",
-    "asl/scalar/sys/ACRE.asl": "34bf3a6dba7675ee4bfbefc7e7d255749374bc3a278cf53df9ea30e0b4b33914",
+    "asl/scalar/sys/ACRE.asl": "e76722cd110f3b2f95622eac8090a8a9b9fcda0da5e49d512646ea13b3529dc6",
     "asl/scalar/sys/ASSERT.asl": "e381f239a11836c9aeaa59680828be12d04c9a28c6fb686b75ffa651ab537a24",
     "asl/scalar/sys/BSE.asl": "a8bb48e3a77ac20373cc0d02b301085f0a5056811c44da1e97fbf2dc67787a2e",
     "asl/scalar/sys/BWE.asl": "3ccedb656f868e1403b532c6950532b7656b2f0e70c368b624ab1d1aa4a32830",
@@ -23732,7 +23741,7 @@
     "asl/scalar/sys/TLB.IALL.asl": "7b6b3f8b661495f4713f99ef8c5261fdf7d0e0e17f5c254b3e16485f0b9cc90a",
     "asl/scalar/sys/TLB.IAV.asl": "84c498f0d77cff8ff316c90125811283574838d4e8daefe1e3835c32704275cb",
     "asl/scalar/sys/TLB.IV.asl": "92aae03eae046b369993ef7f125d8ca3ff479c53fe36aaf43ce2a93f3f0b5a36",
-    "asl/tile/elementwise-tile-tile/arithmetic/TADD.asl": "2fcd1af4b5ef34b40d03ae37799551141f58e763bacf72c58f9e737f90009c0d",
+    "asl/tile/elementwise-tile-tile/arithmetic/TADD.asl": "508b0ae65fedfafbe96e31580406b04162d2d7fc62a1ff0cf65204e960232c31",
     "asl/tile/elementwise-tile-tile/arithmetic/TFMA.asl": "df2c1b33e55d614d55bd295ab38885293b489d2b390af9fd7eb2ad75a1345c5e",
     "asl/tile/elementwise-tile-tile/arithmetic/TMAX.asl": "3c95ecb168c016525610d0dde7d4fbc8e9875ff9092f686295c0dba28426fbc8",
     "asl/tile/elementwise-tile-tile/arithmetic/TMIN.asl": "1e0906507b17c470e925ad6fe074374d9ce9b3f1e6329b8d1cfcbc8cad80e991",
@@ -23750,7 +23759,7 @@
     "asl/tile/elementwise-tile-tile/logical/TSHL.asl": "340811d7909c70a7111accea3b25d7cc82b1ed86aef46bf4bff2b4fdd9e1a7e2",
     "asl/tile/elementwise-tile-tile/logical/TSHR.asl": "5edce58c3ef74e9d42a0ec5f89d5a22a38be5f0d97f91f1c79ae80b1736a6208",
     "asl/tile/elementwise-tile-tile/logical/TXOR.asl": "9e08be7633461c718cd6769b59a71f77bcff60ef30c8cd94c12160d4b9521fa3",
-    "asl/tile/elementwise-tile-tile/transcendental/TDIV.asl": "22075876b09a797758b4eef8929daa5588e925e9ab1c112b0e85b2eca4f40887",
+    "asl/tile/elementwise-tile-tile/transcendental/TDIV.asl": "9983db1d268b3817344eee24633237665f7fb5ffbd4ae636cac3e169e511f0e9",
     "asl/tile/elementwise-tile-tile/transcendental/TEXP.asl": "698fdeb4187e7724330e5ecf77a2cd9547756327259bf84e3a1dbb7a0210b7bc",
     "asl/tile/elementwise-tile-tile/transcendental/TEXPDIF.asl": "e878a4b728e93bcaae91bb2fb04ad78a535f2ad7f954492dc552e86690ee75c2",
     "asl/tile/elementwise-tile-tile/transcendental/TLOG.asl": "d80387c94132381904a3e9bfef71ecdaf183a7bfca2c6b15910ffd42ca20002f",
@@ -23784,12 +23793,12 @@
     "asl/tile/memory-and-data-movement/irregular/MGATHER_ADD.asl": "7a15426026c2aabeebb29ca53954cc12c9fd29a04fd08c58c1481ef7e32cd123",
     "asl/tile/memory-and-data-movement/irregular/MGATHER_AND.asl": "030ce022d49463c717949d106bcf42e0d2b861afd4cd23c48c4413e0baa43eba",
     "asl/tile/memory-and-data-movement/irregular/MGATHER_CAS.asl": "9b071822c5dd6d1913847b71a65ae48facbb197b45078778c86d093ce3c5dfa6",
-    "asl/tile/memory-and-data-movement/irregular/MGATHER_DEC.asl": "b5abcd74ea60ea26e172d6ce134aa2172a6ba21b38359b59bcd5936eb1a85527",
+    "asl/tile/memory-and-data-movement/irregular/MGATHER_DEC.asl": "f47be09f1c243d8349e6cb7f983fcf910099cbb9dba8bb06be0a13d0c4f473bc",
     "asl/tile/memory-and-data-movement/irregular/MGATHER_EXCH.asl": "301370bbb1d2e2adc0f890ae1fe6aa503f2a40d11efc3de3b3ade3e5257b59b2",
-    "asl/tile/memory-and-data-movement/irregular/MGATHER_INC.asl": "9511b1ec00ff0b2d0257652528c90ac1d25d29fcf469997c002824627b279083",
+    "asl/tile/memory-and-data-movement/irregular/MGATHER_INC.asl": "10791232f4a968f5cc5e175f96675f084626bc993c7dab4b63ffb5aa3e6e37c1",
     "asl/tile/memory-and-data-movement/irregular/MGATHER_MASK.asl": "c53e53c59d6651422073056e00ce569489d2371275aeec7afe887ed3e597ce78",
-    "asl/tile/memory-and-data-movement/irregular/MGATHER_MAX.asl": "3f76ccf4b6d90d127d7b5fa33e5fa3cba366d9d3937ab5bb6a80a7d6011eae37",
-    "asl/tile/memory-and-data-movement/irregular/MGATHER_MIN.asl": "add45dcec728b5f0d958180a9cfe1ab9c513c048168361ecc87d987a4f3866fd",
+    "asl/tile/memory-and-data-movement/irregular/MGATHER_MAX.asl": "3063592f890c5c2398d4baba0e7b9f44debc08de1daa57dbd64762d4bc831288",
+    "asl/tile/memory-and-data-movement/irregular/MGATHER_MIN.asl": "6af5a63b5ca47b297ac4ad1e6b9a4c32741bb3219c7a62385440d14ddcaa50c5",
     "asl/tile/memory-and-data-movement/irregular/MGATHER_OR.asl": "0e3198915865ac9dc15edd35c1d3ec0b708bcc45630f50ace83f61f8906eacb3",
     "asl/tile/memory-and-data-movement/irregular/MGATHER_XOR.asl": "4c74120debe5be280ac2e717099419d30e4b78a4795ea26318339de267868008",
     "asl/tile/memory-and-data-movement/irregular/MSCATTER.asl": "ff4c416cd703d6c77798c3497032d9e8df94bd3c3aa555ba38f6e782da8b5f33",
@@ -23934,7 +23943,7 @@
     "asl/tile/reduce-and-expand/row-reduction/TROWPROD.asl": "bb81401a270fc4e5997a3b8f93540984dd03c2903a9bbfb469c3ad42573617fd",
     "asl/tile/reduce-and-expand/row-reduction/TROWSUM.asl": "60b362fdfc16beb37a76d4c9db751870b7816f505284370c3ab5d7e3bb87473b",
     "asl/tile/tile-scalar-and-immediate/arithmetic/TADDS.asl": "eaeaec789cf0c8da8e06f3280303549432d2a4eab392ef38f76ee167bdd16c50",
-    "asl/tile/tile-scalar-and-immediate/arithmetic/TDIVS.asl": "60b4b37f3841b24dd6d0e8821c293e7f9756b92426eeb02aba0019b8f4b14951",
+    "asl/tile/tile-scalar-and-immediate/arithmetic/TDIVS.asl": "af3a34b4076d69867157b0302b58491e0fb5406ebd8086849df30574a8695fdb",
     "asl/tile/tile-scalar-and-immediate/arithmetic/TLEA.asl": "708d36d5c0f1efd638abdec521c8efe19534e073b4ad3ae3542ca04c50148cb6",
     "asl/tile/tile-scalar-and-immediate/arithmetic/TMAXS.asl": "bdfd92c7cdb70c503917aa1f07de21bbad40ff859e2ca5e9018202320e4ce07a",
     "asl/tile/tile-scalar-and-immediate/arithmetic/TMINS.asl": "24dc0d4e073e54039bc11129983fbd44d4e8a56e204dc26ea526dff3c3dfb588",
@@ -24654,7 +24663,7 @@
     "docs/scalar/model/types/operands.md": "90dfb01d2b28f6ad9bf6e1f891dbed7563af722e01cdb9b5b5cedf9acac14ad0",
     "docs/scalar/model/types/operations.md": "516bdff49135ddcef5334ce363464fb77c3cba592d9229afe53576d98585fa6f",
     "docs/scalar/sys/ACRC.md": "2183ee2809f0991a717c68a1bdf48e3f86c7296ade434f7e83837101548be0e7",
-    "docs/scalar/sys/ACRE.md": "dc72bb055c2a12d406edda1995bf534078050e0695d3b36f64aa99c791df0a52",
+    "docs/scalar/sys/ACRE.md": "385389a046c696a7d285bb6d7baec78c82d930f3cfe5b7c19e7b2e3668ad28d6",
     "docs/scalar/sys/ASSERT.md": "f4f64a1258e9c99c878e1467df0a70522dc1ac3137d788fd326c0e84d795bd42",
     "docs/scalar/sys/BSE.md": "623362f1bcd795d7c1b36e59f8e498f1f789092ec8be483c0fc35b3b1cc696cb",
     "docs/scalar/sys/BWE.md": "0851305357920cd4c58e617c866905cfe8c3a4c6c389da5a57b875785425201b",
@@ -24687,7 +24696,7 @@
     "docs/scalar/sys/TLB.IALL.md": "5672d4385d204253136483976863f31a48ede4031ae95121014dc1430dcba0df",
     "docs/scalar/sys/TLB.IAV.md": "41caaec8df987174680596eb0fe5bb62f8ffa361819f7e47286d360abdf3cd6c",
     "docs/scalar/sys/TLB.IV.md": "56d9741ecc4f13df576acea31acd7bd2980f3d87dab10845d428535159c5cf18",
-    "docs/tile/elementwise-tile-tile/arithmetic/TADD.md": "e4a8da9e5e5983ecb5df0e82b12e30d292d1fabc4bd5ad7a962d8f2d928cd1a0",
+    "docs/tile/elementwise-tile-tile/arithmetic/TADD.md": "1e7c4f04cdf1f38dfbd25497d002d478d91cd25b4a16fc7bd131909f2a21757b",
     "docs/tile/elementwise-tile-tile/arithmetic/TFMA.md": "98f5809b8625b7d0a549c29fc48e543f11369b5a437b56c7327f311ac7432b6e",
     "docs/tile/elementwise-tile-tile/arithmetic/TMAX.md": "6fa5105a47d4d4fbe903f6d4554f829746001497f62dfe6636a17eaa592c65e5",
     "docs/tile/elementwise-tile-tile/arithmetic/TMIN.md": "a62005998dbf852f2514d1e5d7e4339a524e36702b6c2acbc78ebc3be02f89cc",
@@ -24705,7 +24714,7 @@
     "docs/tile/elementwise-tile-tile/logical/TSHL.md": "1dbbc7adef8462aae6859f74b88f2585252e7bd21231b10c3f983a02d71dcff6",
     "docs/tile/elementwise-tile-tile/logical/TSHR.md": "d8eed45fdb356463c2bf376fc5b371469c53468b534e49882bd715193db415b5",
     "docs/tile/elementwise-tile-tile/logical/TXOR.md": "27ebc8e2710ccbfb385c0ebdb6b308ecee6ee90cd544a8a2fbe43600fd4e5cf3",
-    "docs/tile/elementwise-tile-tile/transcendental/TDIV.md": "bf92811f1f9f40cbfabc9d0f1dbd09cd7144485ffbc6d4e16a20fe086eb58042",
+    "docs/tile/elementwise-tile-tile/transcendental/TDIV.md": "4effe8a8617103aa42c4758b04094ae5e310eb112852b595e4f5c5df0d0e9c11",
     "docs/tile/elementwise-tile-tile/transcendental/TEXP.md": "c054ea54f07034779c17121b18fb8e46a9a396b37fc46e2ac19077802c181a25",
     "docs/tile/elementwise-tile-tile/transcendental/TEXPDIF.md": "d6bf1d646a9fc68c5b7859033d95160f9ae877b954728311da15e236ec5d5d5d",
     "docs/tile/elementwise-tile-tile/transcendental/TLOG.md": "ff0c9c8464a48e15449ad9dc34667b576b064adde885d8b52ededd1dfcfe0600",
@@ -24739,12 +24748,12 @@
     "docs/tile/memory-and-data-movement/irregular/MGATHER_ADD.md": "d4b749e616ab13371a02300a459262cadbe7ac8e77a45c86e3b64a46321ea23c",
     "docs/tile/memory-and-data-movement/irregular/MGATHER_AND.md": "f191a7a3a803666da9683add213da64bf32a94997e17eaebe5c8468bab4d6dfa",
     "docs/tile/memory-and-data-movement/irregular/MGATHER_CAS.md": "a6c9fec2a33798675c611bde0c8aadbbb5d52e40525be4ecf0daabe3b449419a",
-    "docs/tile/memory-and-data-movement/irregular/MGATHER_DEC.md": "2a002b801aefbe14bc5b21252cca7e7dfa18f8e7c38f10f82596ff759d030fff",
+    "docs/tile/memory-and-data-movement/irregular/MGATHER_DEC.md": "51a6d46bca017e4621221c6d44e278c97e4bf2262c7ea209fe7fe8c01b4ccceb",
     "docs/tile/memory-and-data-movement/irregular/MGATHER_EXCH.md": "5bd75dcbb0336a84863e761494d43e289991e9cb3657d6a986a5369d525f7247",
-    "docs/tile/memory-and-data-movement/irregular/MGATHER_INC.md": "7ddc33d9bf4f619150494ef6e06df20b7a98e60ac949c5c28d151cd5a0e74ebe",
+    "docs/tile/memory-and-data-movement/irregular/MGATHER_INC.md": "d18f422e49faa38e5ef5ac92cba2bd219d2933ddb0cf0a46b0f71a3b33169437",
     "docs/tile/memory-and-data-movement/irregular/MGATHER_MASK.md": "c4f1f4bb5e8ae533e1d789d73e8af698d9b888071fb462a1e93724925e76dce8",
-    "docs/tile/memory-and-data-movement/irregular/MGATHER_MAX.md": "995b9007d4033bc8db2ac456fec14d846b02ec5abb506dff3eb5f0f9a7a9ed47",
-    "docs/tile/memory-and-data-movement/irregular/MGATHER_MIN.md": "d2c285b570d5a035c76d3c44015b34fc34202178fcd0bf1db6f6a9b1c04651cd",
+    "docs/tile/memory-and-data-movement/irregular/MGATHER_MAX.md": "cf42965d332a530f0a02846f109aa31bfeb3155104124ed8dad0b57b1b193254",
+    "docs/tile/memory-and-data-movement/irregular/MGATHER_MIN.md": "02175dfc7ee6aaf54fedbc0e5fee515711b362585ebbcdaab1c0693938cf63bd",
     "docs/tile/memory-and-data-movement/irregular/MGATHER_OR.md": "d85be28224b0d0613be11faff48029997dc64a3332764efe7fe15ef4a56daa62",
     "docs/tile/memory-and-data-movement/irregular/MGATHER_XOR.md": "28b0cda8482fb8b53756540f97803bdcc75e7f4eb883922df7d940bc9756489e",
     "docs/tile/memory-and-data-movement/irregular/MSCATTER.md": "0cb36a09a858c89bd0a1a7fa37d5d7b23ef537d3a4c9f12920decfbfbb5c14ae",
@@ -24889,7 +24898,7 @@
     "docs/tile/reduce-and-expand/row-reduction/TROWPROD.md": "859a2fba1cbf85c0e28e971570260a9dc56b130d03a66adb6e29a6e0caf7f98e",
     "docs/tile/reduce-and-expand/row-reduction/TROWSUM.md": "80a03e033f2db1e1b3129b76e4d35805ae3e7e19a7bb71fa7dd9ca55dcc59c2b",
     "docs/tile/tile-scalar-and-immediate/arithmetic/TADDS.md": "61237ba4d9776fa9511d5d84d4953505c04bf6befa2ab9d1ccedd1c5dbc257db",
-    "docs/tile/tile-scalar-and-immediate/arithmetic/TDIVS.md": "3516a9b64ad58242b1a0aebc4a1430afecc4406cae0f054e7922c46b468237e6",
+    "docs/tile/tile-scalar-and-immediate/arithmetic/TDIVS.md": "379cd3cb77666a47c1bc6dc99c29adae6264d66453f8c3329975c6b78fabfad6",
     "docs/tile/tile-scalar-and-immediate/arithmetic/TLEA.md": "c9195eb86591d08e02d38c19c3fc2a95a20a6e9da0b51fd3082757751ef18178",
     "docs/tile/tile-scalar-and-immediate/arithmetic/TMAXS.md": "19a2bd7d6606f9d41513888b7f6655d80ac1638589b457e4714e7b4a9a6ded2e",
     "docs/tile/tile-scalar-and-immediate/arithmetic/TMINS.md": "e92674c46de103e7f860cf265ae97c5c07536760a2ab887d1f69293dfcdf5eba",
@@ -25011,9 +25020,9 @@
     "tests/asl/arch/memory-model/fault-precision/arch-static-fault-precision-contract-001.asl": "ff7c2ddfc79034d95a30f0e831ed60d3b2ffb6e7beda4d44919377ec4a8a0495",
     "tests/asl/arch/memory-model/global-memory-access/arch-bound-mask-001.asl": "1949403e8e837eb2aaeaf3edda5e39f66a7f7a3ce07b6c742580579c0743097c",
     "tests/asl/arch/memory-model/global-memory-access/arch-static-global-memory-access-contract-001.asl": "a99f4e240da5f3f18704ac05f623bbd44dd592086fcbf9b58e913a018994799c",
-    "tests/asl/arch/memory-model/gm-obligations/arch-state-gm-obligation-dynamic-acr-004.asl": "9be9b64c5f0993781198da6f8297d026999cbb4ebb60820bbbb3862bed605c13",
-    "tests/asl/arch/memory-model/gm-obligations/arch-state-gm-obligation-dynamic-tstore-002.asl": "b1459b3e7d8c54bb1babc2369cd1a1297cfba144a236b48b711daa989195867b",
-    "tests/asl/arch/memory-model/gm-obligations/arch-state-gm-obligation-first-capture-acr-003.asl": "0df642c3f9e63aad99632f57c35cf5346193d0996889d64e7a90935bf14291d3",
+    "tests/asl/arch/memory-model/gm-obligations/arch-state-gm-obligation-dynamic-acr-004.asl": "00c29b253a60b56dbf2fc62fc5a6744e5de5d80d9d638347e613cefcaefe54b2",
+    "tests/asl/arch/memory-model/gm-obligations/arch-state-gm-obligation-dynamic-tstore-002.asl": "366478dfe1257d7b74eca0330e0e87d7e992f05e5c016de9558ceaf01ae342f4",
+    "tests/asl/arch/memory-model/gm-obligations/arch-state-gm-obligation-first-capture-acr-003.asl": "70ebfdaed1c4929c093ec44bc84d55f6d06cd855e5ba2a74d2ca151cbaaef9ac",
     "tests/asl/arch/memory-model/gm-obligations/arch-state-gm-obligation-scalar-fault-retry-001.asl": "5dabcd85bf021362922e7b9b61ec8926fdb3ef296af9b539608ebbb6ab71414a",
     "tests/asl/arch/memory-model/gm-obligations/arch-state-tstore-atomic-admission-001.asl": "d59d843d35dfbc9d9bfa7854cff58f8d1fd167a9ca169effa901566376f30e30",
     "tests/asl/arch/memory-model/gm-obligations/arch-static-gm-obligations-contract-001.asl": "f516952871f4e457a0f8417f5daa85e3af0bb4288fd2fc152cf35550f97b6aa4",
@@ -25095,7 +25104,7 @@
     "tests/asl/arch/state/hscb-dispatch/arch-state-hscb-wait-event-race-001.asl": "74910c928f038e90d91d9e3b47042aceac44459f67a93acb7793362aa490bdd3",
     "tests/asl/arch/state/hscb-dispatch/arch-state-hscb-wrong-done-id-001.asl": "cd11bd9914a2d3165accb0b1d3374dc47e4ef027c86b94d6db99163a79d94df9",
     "tests/asl/arch/state/hscb-dispatch/arch-static-hscb-dispatch-contract-001.asl": "cea37e4eb9a49f910c27a5d01a71d1d1a27ade36b4f99e01c5a79cef10c7b11e",
-    "tests/asl/arch/state/kernel-lifecycle/arch-state-kernel-lifecycle-delayed-tstore-001.asl": "426c36b433a7bdbba86db992196fb93138cdadd3696aedef7c65e3baf6f09876",
+    "tests/asl/arch/state/kernel-lifecycle/arch-state-kernel-lifecycle-delayed-tstore-001.asl": "5eb727049342c5054e3f93b3f58209d7911eb91b7561af322653e4f4474414c8",
     "tests/asl/arch/state/kernel-lifecycle/arch-state-kernel-lifecycle-fresh-launch-retires-trap-frames-003.asl": "4f05de67468dec76b0c018f574cecaba23e07e02881a6fa536d51b4c87544f7d",
     "tests/asl/arch/state/kernel-lifecycle/arch-state-kernel-lifecycle-tstore-quiescence-002.asl": "39e7364b068a4786adecbb8d71eb80ffc8f412a626bc56214967407a16cb0e24",
     "tests/asl/arch/state/kernel-lifecycle/arch-state-kernel-runtime-startup-abort-005.asl": "ea188f0069907e6a058ed5f9af0189132d0baf91953f47cf01f72aa19bb5c58f",
@@ -25466,7 +25475,7 @@
     "tests/asl/block/execution/BSTART.TSTORE/block-exec-bstart-tstore-atomic-m32-slab-001.asl": "08ffed1c2c48dc020c213745d37db7920c5cb225cd8b63049991f74b5137e89f",
     "tests/asl/block/execution/BSTART.TSTORE/block-exec-bstart-tstore-atomic-modes-001.asl": "51a1922b872fad3fb31411dcb01c36cff886099d0e21af9525efe85dcaf06d27",
     "tests/asl/block/execution/BSTART.TSTORE/block-exec-bstart-tstore-cube-002.asl": "8cc6d9df031b5d25debe75cef14463fc778a52f2dd26d2a37b0ab43649f524d2",
-    "tests/asl/block/execution/BSTART.TSTORE/block-exec-bstart-tstore-local-rectangle-001.asl": "884b3ea5cc174e1485dabe6b18ecc12fee05c9e49b2a68c6f4208aa9a15a747c",
+    "tests/asl/block/execution/BSTART.TSTORE/block-exec-bstart-tstore-local-rectangle-001.asl": "bd71bd8aa0094f9640f05a9060632cc5acf46745126524b93f62b60ceab9e5c1",
     "tests/asl/block/execution/BSTART.TSTORE/block-exec-bstart-tstore-packed-001.asl": "0e5c6748fb8dfb2d67871f4265ca59d88bc671ccbaa86975928cb5e7574fa6a2",
     "tests/asl/block/execution/BSTART.TSTORE/block-exec-bstart-tstore-stride-001.asl": "d3a731df660d2858c25ead6461be9a8e3ef756356753087634e490ab60d1a9a1",
     "tests/asl/block/execution/BSTART.TSTORE/block-fault-bstart-tstore-cube-access-003.asl": "4fac741c1ca3e83efa3e0ec7cd0462155518d6a8486cf2da8110bc7a9a09fea1",
@@ -25612,7 +25621,7 @@
     "tests/asl/block/model/dispatch/cube-tmatmul/block-exec-tmatmul-inactive-local-027.asl": "07aa48e6358fb4f08ecd0ca1dfeeda08865b4d429e0681e1f36681853ef364b2",
     "tests/asl/block/model/dispatch/cube-tmatmul/block-exec-tmatmul-mx-noscale-001.asl": "d1be97dd7fea3cd1ce730760faf35676e1e59cd14a837a1c7dac80bd921a335e",
     "tests/asl/block/model/dispatch/cube-tmatmul/block-exec-tmatmul-mx-rowmax-001.asl": "e1445f7ec9276c958ced7faf7694a2f97c53675ff75ef9cf79c5ec9f7fd5e73a",
-    "tests/asl/block/model/dispatch/cube-tmatmul/block-exec-tmatmul-mx-shared-both-001.asl": "caf87fbbda43b2050af0a1ef1c9e57e7788d9fa96576c796fbe851fcc6b6f66e",
+    "tests/asl/block/model/dispatch/cube-tmatmul/block-exec-tmatmul-mx-shared-both-001.asl": "795e27e0e79a4579f021f31b8dc43bd234e6df26cc038f33fe14deed96d880e5",
     "tests/asl/block/model/dispatch/cube-tmatmul/block-exec-tmatmul-mx-shared-right-001.asl": "1442094198992c5f425b9a1bcf6c1004ee5f2d6bc8b11c896fc25c31e87a59f0",
     "tests/asl/block/model/dispatch/cube-tmatmul/block-exec-tmatmul-shared-bstart-family-036.asl": "81afbac581af20270aa2a6f0a254745822aa0ca940093b1f851357b1fdd5c887",
     "tests/asl/block/model/dispatch/cube-tmatmul/block-exec-tmatmul-shared-bstart-nonpower-038.asl": "2dad64b7e7ed7429e138d6d3d55419f1079aa7667bf0e006f2ebe00531f92e58",
@@ -25735,11 +25744,11 @@
     "tests/asl/block/model/dispatch/scalar-schema/block-bound-scalar-schema-tgpr2t-class-001.asl": "6b7660c4c9a23467ccdfa0c5107c9845f1ece50abdfb9c16579425c987dd5099",
     "tests/asl/block/model/dispatch/scalar-schema/block-exec-timg2col-ior-stream-001.asl": "b1ccbedc3180601336b0ac8ea230be9db49eb53afdf68c1ce8a412f03a305929",
     "tests/asl/block/model/dispatch/scalar-schema/block-static-scalar-schema-contract-001.asl": "f28990dc2cc33bb357001306e45cfc83a9627179de8db41de8c5a7063ec6efb9",
-    "tests/asl/block/model/dispatch/shared-cube-matrix/block-exec-shared-cube-scale-control-zero-004.asl": "065085f52d029cbbee1bcf94269fcca86612f04bd1e4e486c9d5857862e89b1f",
+    "tests/asl/block/model/dispatch/shared-cube-matrix/block-exec-shared-cube-scale-control-zero-004.asl": "47f8fe5ae5465d8e990c82cddd812a911780742c02206e97afb7b7c2959498e4",
     "tests/asl/block/model/dispatch/shared-cube-matrix/block-exec-shared-cube-scale-heterogeneous-003.asl": "30bde5c53df6b9bc87c60c9ac6e5f878dd72390bbb90e3a99d82c0a40b552e48",
     "tests/asl/block/model/dispatch/shared-cube-matrix/block-exec-shared-cube-scale-hif4-transpose-006.asl": "bb0cf26af33ca115e905a3ee395e294f9dd5bad79e43c309fa44f45a0ac36ac0",
     "tests/asl/block/model/dispatch/shared-cube-matrix/block-exec-shared-cube-scale-nonpower-045.asl": "b8a99695d2ea7deac688f7f017f3f5b1ef159d01ea39db8ecd885f5c967ddeae",
-    "tests/asl/block/model/dispatch/shared-cube-matrix/block-exec-shared-cube-scale-transpose-002.asl": "585184370a50bcaa89f088682a618a371628f845fd2a7087756ef789ab2f4952",
+    "tests/asl/block/model/dispatch/shared-cube-matrix/block-exec-shared-cube-scale-transpose-002.asl": "de8f6f4b6fb1b45bb6a7d4548bf64315ce4379986d0fb7e5f59799c3ba8b4e71",
     "tests/asl/block/model/dispatch/shared-cube-matrix/block-fault-shared-cube-scale-transpose-005.asl": "f15100800791dd57c18450e3f25df01b1118df15d11e272a0e1dc8b4221b2fed",
     "tests/asl/block/model/dispatch/shared-cube-matrix/block-static-shared-cube-matrix-contract-001.asl": "9a87138fcf0fe7bba46f6d3447358753f3997f7110d0b9785d0858890355faf7",
     "tests/asl/block/model/dispatch/shared-tlsu-helpers/block-static-shared-tlsu-helpers-contract-001.asl": "86c8c9c5bbe32c43f5cc8f99bab5c0e167b4338360852fdf1ecc25207623fb9d",
@@ -25813,6 +25822,7 @@
     "tests/asl/block/model/dispatch/tcvt-schema/block-exec-tcvt-source-layout-mask-decoded-002.asl": "5b47ce66e7bdb7065f70ae131a4fdc3e890aab132f1d56829eeddc528dbfb57a",
     "tests/asl/block/model/dispatch/tcvt-schema/block-static-tcvt-schema-contract-001.asl": "341a023035dc9c634bcc1a5b51e91d8202aa1f71d777d885442a77b34ad5c35c",
     "tests/asl/block/model/dispatch/tgpr2t-schema/block-static-tgpr2t-schema-contract-001.asl": "8458f9f26a2b057be4e3802a961c705e566d9d6ae12f0b5657dd0edf3561899e",
+    "tests/asl/block/model/dispatch/tile-execution/block-exec-cube-writer-narrow-tdiv-r3-001.asl": "ed9498967c835d9c409da46bf4f45199d0e29588631da3299249dad858458ab8",
     "tests/asl/block/model/dispatch/tile-execution/block-exec-cube-writer-operation-routes-r3-001.asl": "a09160fcd320483798a95a94eb1532fd5d2d417cd05fee160c7014e39666fbd6",
     "tests/asl/block/model/dispatch/tile-execution/block-exec-cube-writer-value-routes-r3-001.asl": "2875110af585f3b13a6349f770181c687ca5f3d5376387f3774f80e7e9b9e625",
     "tests/asl/block/model/dispatch/tile-execution/block-fault-predicatecell-subview-schema-001.asl": "a2cac5e345f2ca6e0246deee63e5a786c12dfe5a1f9e9b8b3072567780f1bf71",
@@ -27172,7 +27182,7 @@
     "tests/asl/scalar/agu/LWUI/scalar-exec-lwui-registers-001.asl": "6795030f67a0b7b93d1256daaa600ceab5bbfaa4205eaf798e8994d37fc21241",
     "tests/asl/scalar/agu/LWUI/scalar-fault-lwui-precise-001.asl": "d75c88b00c8d213a7816a577d6e87deed57e72e6e2963c58513ec83386bbc4d7",
     "tests/asl/scalar/agu/PRF/scalar-bound-prf-address-001.asl": "17078c4fc906a42ae823e812baecf616bb0121ff9fa0b6b1543b730f1a460041",
-    "tests/asl/scalar/agu/PRF/scalar-bound-prf-modifier-001.asl": "09f5a3a032f361ec4b17d94cf73db1999d06f5f796e238a8bb74390e2b02b68e",
+    "tests/asl/scalar/agu/PRF/scalar-bound-prf-modifier-001.asl": "0619df8ca5d365989f4105260868e964d0a4b577217c1843b6743a97f04af5de",
     "tests/asl/scalar/agu/PRF/scalar-decode-prf-canonical-001.asl": "10b83d7b40be31b816a9afde2dbb2d1f66f8b55833f8c372552b28594406aef7",
     "tests/asl/scalar/agu/PRF/scalar-exec-prf-direct-001.asl": "fb5c79d0e7d59afb3c93129091bed6eba1a25d357ef828eca42b17cb0b925b56",
     "tests/asl/scalar/agu/PRF/scalar-exec-prf-registers-001.asl": "60abe032efe08b1e4fd0b5a396413b32be01b0965544569ae4fd6b85e8b205e0",
@@ -28326,7 +28336,7 @@
     "tests/asl/scalar/model/dispatch/amo/scalar-static-amo-contract-001.asl": "e7c5d112f6f2d8279ef596209679acb231e848122564f8830437ba6062b8a64c",
     "tests/asl/scalar/model/dispatch/bru/scalar-static-bru-contract-001.asl": "5960be4542a0a31813171bbada059c9b95ccec5c35941ac73c0abb8ff4257677",
     "tests/asl/scalar/model/dispatch/decode/scalar-decode-sync-core-near-neighbor-001.asl": "060cb25c6e0f8813ec2edb61714c2e5139a735f98174a7be4de0c0ee45941fce",
-    "tests/asl/scalar/model/dispatch/decode/scalar-exec-agu-srcrtype-map-002.asl": "e0ff59d227f794820cf923abf4b3208538b279f8f40c0814e09f775a8bd05556",
+    "tests/asl/scalar/model/dispatch/decode/scalar-exec-agu-srcrtype-map-002.asl": "c87006eacb6311e5097d3c6d7261e438cf79bd38ef01344c3510cbd58e258bba",
     "tests/asl/scalar/model/dispatch/decode/scalar-static-decode-contract-001.asl": "0b756ca6f0e7b70b0afc7c01ea9756c5967989153826e7ef359bc358c286044b",
     "tests/asl/scalar/model/dispatch/fsu/scalar-bound-fp-rounding-001.asl": "1e0f6cdd59d7b3241dcb5fb9bdcb84246e6358b3e82eeb1fdd22ee1d1c0a06bb",
     "tests/asl/scalar/model/dispatch/fsu/scalar-state-fp-flags-001.asl": "5f55bfdfd25ff338cfdbe133858b37b2c8d5f999917d3d3961a9cfc968c09559",
@@ -28761,7 +28771,7 @@
     "tests/asl/tile/elementwise-tile-tile/logical/TCMP/tile-fault-tcmp-carrier-002.asl": "d53277982892429767f9c549948d69528a789aa4e305bb098b0a6a5a74d13f64",
     "tests/asl/tile/elementwise-tile-tile/logical/TCMP/tile-fault-tcmp-schema-001.asl": "b45d61337b9dcafc4bae0c49ef6e482fbaad27368120de0e4873c0f1357b42df",
     "tests/asl/tile/elementwise-tile-tile/logical/TCMP/tile-state-tcmp-padding-001.asl": "cc5964e1ca1bfa73c25b77b5584146be6145089619c19792d6be637132f51940",
-    "tests/asl/tile/elementwise-tile-tile/logical/TCMP/tile-static-tcmp-contract-001.asl": "27d1c2ded5f3151ad9465aa59eaa1d04dbd5fdaef1a23834852883d5acef3263",
+    "tests/asl/tile/elementwise-tile-tile/logical/TCMP/tile-static-tcmp-contract-001.asl": "a699be9df507f9ca3feb12a9847acdbf1fa3aa474a3e1fd06019a397d0e97f33",
     "tests/asl/tile/elementwise-tile-tile/logical/TNEG/tile-bound-tneg-datr-001.asl": "3bdba6b96e4e762584fa4356dc6736c7b64ceb2b6ff237b676e9255e81f4971b",
     "tests/asl/tile/elementwise-tile-tile/logical/TNEG/tile-bound-tneg-defined-001.asl": "e4d44fbd810a8ad9eef8af7420dae0ecb4d0a307f764a63466c87a7738e32bbb",
     "tests/asl/tile/elementwise-tile-tile/logical/TNEG/tile-bound-tneg-encoding-001.asl": "6ccfbb150d9e593b75ae0a2f08122ab50600c55faccd5b64ff060a71ee619b74",
@@ -29064,6 +29074,7 @@
     "tests/asl/tile/model/dispatch/top-level/tile-bound-vec-sfu-reserved-002.asl": "980fae000730fd1b9f4b2c5fa43c3aa0f6218ff8f15c58e85a97f9238e2ad9c9",
     "tests/asl/tile/model/dispatch/top-level/tile-bound-vec-sfu-results-005.asl": "10164cd6bbfa1dcdb6353c77275a15eb3b2df407b1149b4560fb8eae82304404",
     "tests/asl/tile/model/dispatch/top-level/tile-exec-decoded-001.asl": "253a18172f5b55c19604ceedefa39360583f081d421cf50d44b467b8a34bd35f",
+    "tests/asl/tile/model/dispatch/top-level/tile-exec-decoded-narrow-binary-001.asl": "32973da062c59b24a38c2c3ae655a4bda48dc557a29619a4ae332c78f6ca0cf4",
     "tests/asl/tile/model/dispatch/top-level/tile-exec-texpdif-selector-001.asl": "ddebe8fbeee1acb7a135c7cb2c16e0c57b8fa7cdd82628155edc992666618041",
     "tests/asl/tile/model/dispatch/top-level/tile-fault-retired-encodings-001.asl": "ec0dd6e452c08b92820cc2b86c29a766cd83a70a61ab0c38b389c5522e6807ad",
     "tests/asl/tile/model/dispatch/top-level/tile-static-top-level-contract-001.asl": "984000828d18dbee173ee320ebee6c3b70a9499f8ee2ee07ed6949b2d3061b1c",
@@ -29073,7 +29084,7 @@
     "tests/asl/tile/model/execution/comparison/tile-static-comparison-contract-001.asl": "bcfbbfb45ac2a7fe8412387be9f7c5823d9c6b54cb649d8f11e51e2998be47be",
     "tests/asl/tile/model/execution/cube-value/tile-static-cube-value-contract-001.asl": "cdff58347d07de3dd0a9c303fd5bbb31bd41b04e6b860b8acf69b2c0c8fdc54a",
     "tests/asl/tile/model/execution/cube/tile-bound-preflight-002.asl": "d8f7aa781d77057a1397951d143508bff98b55dc1984026111db16d30a8fdc19",
-    "tests/asl/tile/model/execution/cube/tile-bound-totality-001.asl": "6bd78b043cc0aeb23eb2cfe9cd4983f559f41b481d686f5833d3a79d04053c42",
+    "tests/asl/tile/model/execution/cube/tile-bound-totality-001.asl": "7b95f716de6de2f879732d96ece63a56b9422b27e49df9c1425f78f33d3451e7",
     "tests/asl/tile/model/execution/cube/tile-exec-matmul-001.asl": "4f226c0cf3bb2566d36c6f007aa04be100ff57698079e10f908a9effdfcd5c04",
     "tests/asl/tile/model/execution/cube/tile-exec-reference-matrix-015.asl": "d995b45ba0542e8401ed77a120e4417ae49f81437bf3703ef1b906295dfb3de6",
     "tests/asl/tile/model/execution/cube/tile-exec-tmatmul-cube-storage-003.asl": "c4193d81818e49ce9a1da269478aa36a24e4ef46dd0c27205e1c319724e4e331",
@@ -29169,7 +29180,7 @@
     "tests/asl/tile/model/legality/matrix-postprocess/tile-bound-matrix-vquant-001.asl": "76e75573ce6f0fe2966cce74f02ef03e80d61b616f241c762fcfcf4a9f7e3f19",
     "tests/asl/tile/model/legality/matrix-postprocess/tile-static-matrix-postprocess-contract-001.asl": "19fa818fe7a816cb60fa627e9df3c37a3276962f0eb21bb4a62fc2102c46c139",
     "tests/asl/tile/model/legality/matrix-shape/tile-bound-numeric-contract-legality-001.asl": "4e8cbe008d7230c2e6d63c57a1c665beb14723e8e9a94f0f3760edb3d48a4a71",
-    "tests/asl/tile/model/legality/matrix-shape/tile-exec-physical-accumulator-classes-001.asl": "8302beba74a0a189a6f2a8fadca4871c8da724e841738f2270c5fa0212b99565",
+    "tests/asl/tile/model/legality/matrix-shape/tile-exec-physical-accumulator-classes-001.asl": "d0944ec98543b2dc6de837764614e5f86b652223a5ce9816e3b343bae267476e",
     "tests/asl/tile/model/legality/matrix-shape/tile-static-matrix-shape-contract-001.asl": "8b8b0332ed905744f10b06a47279ddf399f49d4c55e6aa29cbae9dced9d3b0de",
     "tests/asl/tile/model/legality/memory-schema/tile-static-memory-schema-contract-001.asl": "73f9b8d2c868e9ff8c7d26e74eccae471bf5db1974e2153711c88c00fe134335",
     "tests/asl/tile/model/legality/operand-schema/tile-exec-mask-inactive-div-rem-decoded-002.asl": "5eb5759a2a481e13058e9ccedb436db3c0c247e2b28b78c536a304e75b055211",
@@ -29221,7 +29232,7 @@
     "tests/asl/tile/model/memory/gm-atom-red/tile-exec-gm-add-fp16-001.asl": "b3c462c71d184a084ee42496a485aa1f5478b05eb04e061d04c474c4d039b270",
     "tests/asl/tile/model/memory/gm-atom-red/tile-exec-gm-add-fp32-001.asl": "5eb01c6dd3e8627d7542054b72a29381bde33da0740aa7c39b87c71cfc25ead2",
     "tests/asl/tile/model/memory/gm-atom-red/tile-exec-gm-add-fp64-001.asl": "90694db025b00d345c25c3ea0dc633728368d87f2c9346b869ef20a3ba0c0ee1",
-    "tests/asl/tile/model/memory/gm-atom-red/tile-exec-gm-atom-width-001.asl": "a8985e1065289fa4a453d0356a8c1cf6c0ffb7314e1eeee18dfca76c4c325a20",
+    "tests/asl/tile/model/memory/gm-atom-red/tile-exec-gm-atom-width-001.asl": "1fdb163fc9c698a8b2366607524c7aaefaa61638267de829a67978efbf1f20d7",
     "tests/asl/tile/model/memory/gm-atom-red/tile-static-gm-atom-red-contract-001.asl": "557efc07bdce3e6668ddf6f3eaa808959b6784f2bbac052a3c8620189e06962d",
     "tests/asl/tile/model/memory/gm-obligation-progress/tile-state-gm-obligation-progress-lifetime-001.asl": "50c8060718be14e1103b446158e7a0e79ea256d485292c150a2559f0d49808a9",
     "tests/asl/tile/model/memory/gm-obligation-progress/tile-static-gm-obligation-progress-contract-001.asl": "70b4caa20dbc422fc92dc30229b62b0fdfb74f61aa9f0ccb99a048e3adc7cf30",
@@ -29237,7 +29248,7 @@
     "tests/asl/tile/model/memory/load-store/tile-exec-tload-cube-m32-exact-capacity-001.asl": "c4f852e60159c4a78119c56c035f6837311aefe167e1bc5c73890ac9a48d8d34",
     "tests/asl/tile/model/memory/load-store/tile-exec-tstore-cube-002.asl": "b7158b364c4bf48b49c74c377183e0e4a169cfc92a64102f4d76587dc75ca38d",
     "tests/asl/tile/model/memory/load-store/tile-fault-exec-mask-memory-no-effect-001.asl": "c3e760e4f96e358d76371e23b4907d79d7de91c68138ec9fa324da96b4f7f4ec",
-    "tests/asl/tile/model/memory/load-store/tile-state-gm-progress-live-handler-context-003.asl": "749b5c8637246e813d1da42357f6b3731c3a13f0303be0cca9222d70f8085c44",
+    "tests/asl/tile/model/memory/load-store/tile-state-gm-progress-live-handler-context-003.asl": "81ce5519ecf8275b7418d2bc8171a7fd5b47ae8bb692dcbe2a34b25dbb8952ff",
     "tests/asl/tile/model/memory/load-store/tile-state-tload-cube-pad-004.asl": "4329ad4c9fe8d3bfb7bcb8851e005d61697c1bbb02f8b30c176f899e97fa583c",
     "tests/asl/tile/model/memory/load-store/tile-static-load-store-contract-001.asl": "a520fb4fa4e0da1c31c5cf32de5a820a61fb56a4bb0a43dfdb53b26a3d3d77a1",
     "tests/asl/tile/model/memory/restart/tile-exec-memory-completion-and-001.asl": "9e713a615bc6929c2b6d22d4659622a99f66e4114cc317162a739e612d9a08c2",
@@ -29393,7 +29404,7 @@
     "tests/asl/tile/tile-scalar-and-immediate/arithmetic/TADDS/tile-static-tadds-contract-001.asl": "6626b1cf379bd14f472fea5ed9fe0d13b8bc4a044819cdd987bfd999dca4b143",
     "tests/asl/tile/tile-scalar-and-immediate/arithmetic/TDIVS/tile-bound-tdivs-type-domain-002.asl": "6aa17a78eb0578da9c0aebb6a9397b37f91121b3ccac08068361b3c642d54561",
     "tests/asl/tile/tile-scalar-and-immediate/arithmetic/TDIVS/tile-bound-tdivs-zero-001.asl": "c1f4303584d6f59ae503cc81755497744c8bb718eaa364f76384398f39f887c0",
-    "tests/asl/tile/tile-scalar-and-immediate/arithmetic/TDIVS/tile-exec-tdivs-order-001.asl": "952750095e3dc61efc82613acf125e185f6016ebf56ad87d8b35c7b8c8e6f300",
+    "tests/asl/tile/tile-scalar-and-immediate/arithmetic/TDIVS/tile-exec-tdivs-order-001.asl": "2b13b0552089ecb6265f7a0a1f7637e22e6477d25b4ad8e5517db9328bc6a32d",
     "tests/asl/tile/tile-scalar-and-immediate/arithmetic/TDIVS/tile-static-tdivs-contract-001.asl": "d129071f88e570c3827ea243bcc2afaea82b29d1a6dac5d586d5c5d114e11d8f",
     "tests/asl/tile/tile-scalar-and-immediate/arithmetic/TLEA/tile-bound-tlea-legality-001.asl": "012785ebd9fb4272989a5f51327812f3b05be2f80e53d106949e0ef8dd4e90d8",
     "tests/asl/tile/tile-scalar-and-immediate/arithmetic/TLEA/tile-bound-tlea-pe-zero-001.asl": "1f4ad3e443e86d8aeb5558286ab166d3acf9081e8cf37fc0f221dbd96f1e63f8",
@@ -29449,7 +29460,7 @@
     "tests/asl/tile/tile-scalar-and-immediate/logical/TCMPS/tile-exec-tcmps-packed-001.asl": "04881e67b1e22910421dff15458fca504fb02331f101950cd03307ab4eded7c4",
     "tests/asl/tile/tile-scalar-and-immediate/logical/TCMPS/tile-fault-tcmps-carrier-005.asl": "ac4ef84cc56f1c8cb9ff46d54c4896457bc3a1bd604d83b3d239abdd2c48708f",
     "tests/asl/tile/tile-scalar-and-immediate/logical/TCMPS/tile-fault-tcmps-cellreg-schema-001.asl": "d2afb6bb9cb5a5ae0210b27c890d74b8a55bc9fcd630a46fa650d61ea13a6841",
-    "tests/asl/tile/tile-scalar-and-immediate/logical/TCMPS/tile-static-tcmps-contract-001.asl": "ccd0640a92d0da42f86ca8ba129d7f5034dc5701511d6e4c3843f7a72fbdf1dd",
+    "tests/asl/tile/tile-scalar-and-immediate/logical/TCMPS/tile-static-tcmps-contract-001.asl": "38f0204af8cbc400b7993aeb83d488495643d320e4cfb56aed04d33f3443b9a7",
     "tests/asl/tile/tile-scalar-and-immediate/logical/TORS/tile-bound-tors-types-001.asl": "e61f251503ab0fc7847c5571a15fe9b6385030a4f8386c8b4d3398c42f8cac27",
     "tests/asl/tile/tile-scalar-and-immediate/logical/TORS/tile-exec-tors-bits-001.asl": "151b9b19d2918a097522afb2d4a3084692427b032029ec7fd53bc72c9a97404a",
     "tests/asl/tile/tile-scalar-and-immediate/logical/TORS/tile-static-tors-contract-001.asl": "40b8ad169b3c10d2ea6127f24d5c125072b20fe265cbd622fe64c9de89093421",
@@ -29481,7 +29492,7 @@
     "mnemonics_without_semantic_tests": [],
     "requirement_count": 1150,
     "status": "closed",
-    "test_count": 4566,
+    "test_count": 4568,
     "uncovered_executable_requirement_count": 0,
     "uncovered_executable_requirements": [],
     "uncovered_unit_count": 0,
@@ -37691,7 +37702,7 @@
         "PTO-ARCH-CORE-SYNCHRONIZATION-001",
         "PTO-ARCH-KERNEL-LIFECYCLE-001"
       ],
-      "sha256": "426c36b433a7bdbba86db992196fb93138cdadd3696aedef7c65e3baf6f09876",
+      "sha256": "5eb727049342c5054e3f93b3f58209d7911eb91b7561af322653e4f4474414c8",
       "source": "asl/arch/state/kernel-lifecycle.asl"
     },
     {
@@ -37703,7 +37714,7 @@
         "PTO-ARCH-MEMORY-MODEL-TRAP-RESTORE-001",
         "PTO-ARCH-KERNEL-LIFECYCLE-001"
       ],
-      "sha256": "9be9b64c5f0993781198da6f8297d026999cbb4ebb60820bbbb3862bed605c13",
+      "sha256": "00c29b253a60b56dbf2fc62fc5a6744e5de5d80d9d638347e613cefcaefe54b2",
       "source": "asl/arch/memory-model/gm-obligations.asl"
     },
     {
@@ -37714,7 +37725,7 @@
         "PTO-ARCH-GM-OBLIGATIONS-001",
         "PTO-ARCH-KERNEL-LIFECYCLE-001"
       ],
-      "sha256": "b1459b3e7d8c54bb1babc2369cd1a1297cfba144a236b48b711daa989195867b",
+      "sha256": "366478dfe1257d7b74eca0330e0e87d7e992f05e5c016de9558ceaf01ae342f4",
       "source": "asl/arch/memory-model/gm-obligations.asl"
     },
     {
@@ -37726,7 +37737,7 @@
         "PTO-ARCH-MEMORY-MODEL-TRAP-RESTORE-001",
         "PTO-ARCH-KERNEL-LIFECYCLE-001"
       ],
-      "sha256": "0df642c3f9e63aad99632f57c35cf5346193d0996889d64e7a90935bf14291d3",
+      "sha256": "70ebfdaed1c4929c093ec44bc84d55f6d06cd855e5ba2a74d2ca151cbaaef9ac",
       "source": "asl/arch/memory-model/gm-obligations.asl"
     },
     {
@@ -37763,7 +37774,7 @@
         "PTO-ARCH-GM-OBLIGATIONS-001",
         "PTO-ARCH-MEMORY-MODEL-TRAP-RESTORE-001"
       ],
-      "sha256": "749b5c8637246e813d1da42357f6b3731c3a13f0303be0cca9222d70f8085c44",
+      "sha256": "81ce5519ecf8275b7418d2bc8171a7fd5b47ae8bb692dcbe2a34b25dbb8952ff",
       "source": "asl/tile/model/memory/load-store.asl"
     },
     {
@@ -42059,6 +42070,20 @@
       ],
       "sha256": "cd2b69e251a924002ff11f15cbe2dc9f25ac8b61fadaf07192fb5738a9b8e866",
       "source": "asl/block/model/dispatch/tlsu-layout-conversion.asl"
+    },
+    {
+      "id": "PTO-AVS-BLOCK-CUBE-WRITER-NARROW-TDIV-R3-001",
+      "kind": "execution",
+      "path": "tests/asl/block/model/dispatch/tile-execution/block-exec-cube-writer-narrow-tdiv-r3-001.asl",
+      "requirements": [
+        "PTO-TDIV-CONTRACT-001",
+        "PTO-TILE-NARROW-ARITHMETIC-001",
+        "PTO-B-ASSEMBLE-CUBE-PARENT-GEOMETRY-001",
+        "PTO-INST-BLOCK-B-IOT",
+        "PTO-INST-BLOCK-B-ASSEMBLE"
+      ],
+      "sha256": "ed9498967c835d9c409da46bf4f45199d0e29588631da3299249dad858458ab8",
+      "source": "asl/block/model/dispatch/tile-execution.asl"
     },
     {
       "id": "PTO-AVS-BLOCK-CUBE-WRITER-OPERATION-ROUTES-R3-001",
@@ -49392,7 +49417,7 @@
         "PTO-CUBE-MATRIX-SCALE-001",
         "PTO-CUBE-SHARED-TRANSPOSE-001"
       ],
-      "sha256": "065085f52d029cbbee1bcf94269fcca86612f04bd1e4e486c9d5857862e89b1f",
+      "sha256": "47f8fe5ae5465d8e990c82cddd812a911780742c02206e97afb7b7c2959498e4",
       "source": "asl/block/model/dispatch/shared-cube-matrix.asl"
     },
     {
@@ -49437,7 +49462,7 @@
         "PTO-CUBE-MATRIX-SCALE-001",
         "PTO-CUBE-SHARED-TRANSPOSE-001"
       ],
-      "sha256": "585184370a50bcaa89f088682a618a371628f845fd2a7087756ef789ab2f4952",
+      "sha256": "de8f6f4b6fb1b45bb6a7d4548bf64315ce4379986d0fb7e5f59799c3ba8b4e71",
       "source": "asl/block/model/dispatch/shared-cube-matrix.asl"
     },
     {
@@ -51581,7 +51606,7 @@
       "requirements": [
         "PTO-TMATMUL-MX-CONTRACT-001"
       ],
-      "sha256": "caf87fbbda43b2050af0a1ef1c9e57e7788d9fa96576c796fbe851fcc6b6f66e",
+      "sha256": "795e27e0e79a4579f021f31b8dc43bd234e6df26cc038f33fe14deed96d880e5",
       "source": "asl/block/model/dispatch/cube-tmatmul.asl"
     },
     {
@@ -52523,7 +52548,7 @@
         "PTO-TSTORE-MEMORY-001",
         "PTO-BUNDLE-DIMENSION-DEFAULT-001"
       ],
-      "sha256": "884b3ea5cc174e1485dabe6b18ecc12fee05c9e49b2a68c6f4208aa9a15a747c",
+      "sha256": "bd71bd8aa0094f9640f05a9060632cc5acf46745126524b93f62b60ceab9e5c1",
       "source": "asl/block/execution/BSTART.TSTORE.asl"
     },
     {
@@ -56982,7 +57007,7 @@
       "requirements": [
         "PTO-REQ-AGU-SRCRTYPE-001"
       ],
-      "sha256": "e0ff59d227f794820cf923abf4b3208538b279f8f40c0814e09f775a8bd05556",
+      "sha256": "c87006eacb6311e5097d3c6d7261e438cf79bd38ef01344c3510cbd58e258bba",
       "source": "asl/scalar/model/dispatch/decode.asl"
     },
     {
@@ -63543,7 +63568,7 @@
       "requirements": [
         "PTO-INST-SCALAR-PRF"
       ],
-      "sha256": "09f5a3a032f361ec4b17d94cf73db1999d06f5f796e238a8bb74390e2b02b68e",
+      "sha256": "0619df8ca5d365989f4105260868e964d0a4b577217c1843b6743a97f04af5de",
       "source": "asl/scalar/agu/PRF.asl"
     },
     {
@@ -68328,7 +68353,7 @@
       "kind": "boundary",
       "path": "tests/asl/tile/model/execution/cube/tile-bound-totality-001.asl",
       "requirements": [],
-      "sha256": "6bd78b043cc0aeb23eb2cfe9cd4983f559f41b481d686f5833d3a79d04053c42",
+      "sha256": "7b95f716de6de2f879732d96ece63a56b9422b27e49df9c1425f78f33d3451e7",
       "source": "asl/tile/model/execution/cube.asl"
     },
     {
@@ -68340,6 +68365,19 @@
       ],
       "sha256": "5bd70533e564432ae10a229dfb9c61a25a7e7d7aec68f914e4f1b38ab4d3b727",
       "source": "asl/tile/model/state/shared-registers.asl"
+    },
+    {
+      "id": "PTO-AVS-TILE-DECODED-NARROW-BINARY-001",
+      "kind": "execution",
+      "path": "tests/asl/tile/model/dispatch/top-level/tile-exec-decoded-narrow-binary-001.asl",
+      "requirements": [
+        "PTO-TILE-NARROW-ARITHMETIC-001",
+        "PTO-NUMERIC-STATUS-STICKY-001",
+        "PTO-TADD-CONTRACT-001",
+        "PTO-TDIV-CONTRACT-001"
+      ],
+      "sha256": "32973da062c59b24a38c2c3ae655a4bda48dc557a29619a4ae332c78f6ca0cf4",
+      "source": "asl/tile/model/dispatch/top-level.asl"
     },
     {
       "id": "PTO-AVS-TILE-EXECUTION-MASK-CELL-BASIS-001",
@@ -68734,7 +68772,7 @@
         "PTO-ATOM-RED-INC-DEC-SEMANTICS-001",
         "PTO-ATOM-RED-MIN-MAX-SEMANTICS-001"
       ],
-      "sha256": "a8985e1065289fa4a453d0356a8c1cf6c0ffb7314e1eeee18dfca76c4c325a20",
+      "sha256": "1fdb163fc9c698a8b2366607524c7aaefaa61638267de829a67978efbf1f20d7",
       "source": "asl/tile/model/memory/gm-atom-red.asl"
     },
     {
@@ -71299,7 +71337,7 @@
       "requirements": [
         "PTO-INST-TILE-TCMP"
       ],
-      "sha256": "27d1c2ded5f3151ad9465aa59eaa1d04dbd5fdaef1a23834852883d5acef3263",
+      "sha256": "a699be9df507f9ca3feb12a9847acdbf1fa3aa474a3e1fd06019a397d0e97f33",
       "source": "asl/tile/elementwise-tile-tile/logical/TCMP.asl"
     },
     {
@@ -71434,7 +71472,7 @@
       "requirements": [
         "PTO-INST-TILE-TCMPS"
       ],
-      "sha256": "ccd0640a92d0da42f86ca8ba129d7f5034dc5701511d6e4c3843f7a72fbdf1dd",
+      "sha256": "38f0204af8cbc400b7993aeb83d488495643d320e4cfb56aed04d33f3443b9a7",
       "source": "asl/tile/tile-scalar-and-immediate/logical/TCMPS.asl"
     },
     {
@@ -72317,7 +72355,7 @@
       "requirements": [
         "PTO-INST-TILE-TDIVS"
       ],
-      "sha256": "952750095e3dc61efc82613acf125e185f6016ebf56ad87d8b35c7b8c8e6f300",
+      "sha256": "2b13b0552089ecb6265f7a0a1f7637e22e6477d25b4ad8e5517db9328bc6a32d",
       "source": "asl/tile/tile-scalar-and-immediate/arithmetic/TDIVS.asl"
     },
     {
@@ -72379,7 +72417,7 @@
       "kind": "execution",
       "path": "tests/asl/tile/model/legality/matrix-shape/tile-exec-physical-accumulator-classes-001.asl",
       "requirements": [],
-      "sha256": "8302beba74a0a189a6f2a8fadca4871c8da724e841738f2270c5fa0212b99565",
+      "sha256": "d0944ec98543b2dc6de837764614e5f86b652223a5ce9816e3b343bae267476e",
       "source": "asl/tile/model/legality/matrix-shape.asl"
     },
     {
@@ -82939,6 +82977,7 @@
         "ADR-TILE-0010"
       ],
       "semantic_tests": [
+        "PTO-AVS-BLOCK-CUBE-WRITER-NARROW-TDIV-R3-001",
         "PTO-AVS-BLOCK-CUBE-WRITER-OPERATION-ROUTES-R3-001",
         "PTO-AVS-BLOCK-CUBE-WRITER-REARRANGEMENT-R3-001",
         "PTO-AVS-BLOCK-PREDICATECELL-SUBVIEW-SCHEMA-FAULT-001",
@@ -82947,6 +82986,7 @@
       "source": "asl/block/model/dispatch/tile-execution.asl",
       "surface": "block",
       "tests": [
+        "PTO-AVS-BLOCK-CUBE-WRITER-NARROW-TDIV-R3-001",
         "PTO-AVS-BLOCK-CUBE-WRITER-OPERATION-ROUTES-R3-001",
         "PTO-AVS-BLOCK-CUBE-WRITER-REARRANGEMENT-R3-001",
         "PTO-AVS-BLOCK-MODEL-DISPATCH-TILE-EXECUTION-STATIC-001",
@@ -105356,6 +105396,7 @@
         "ADR-TILE-0013"
       ],
       "semantic_tests": [
+        "PTO-AVS-TILE-DECODED-NARROW-BINARY-001",
         "PTO-AVS-TILE-RETIRED-ENCODINGS-FAULT-001",
         "PTO-AVS-TILE-TESTDECODEDTILEEXECUTION-EXECUTION-001",
         "PTO-AVS-TILE-TESTTILEHANDLERCLOSURE-BOUNDARY-001",
@@ -105370,6 +105411,7 @@
       "source": "asl/tile/model/dispatch/top-level.asl",
       "surface": "tile",
       "tests": [
+        "PTO-AVS-TILE-DECODED-NARROW-BINARY-001",
         "PTO-AVS-TILE-MODEL-DISPATCH-TOP-LEVEL-STATIC-001",
         "PTO-AVS-TILE-RETIRED-ENCODINGS-FAULT-001",
         "PTO-AVS-TILE-TESTDECODEDTILEEXECUTION-EXECUTION-001",

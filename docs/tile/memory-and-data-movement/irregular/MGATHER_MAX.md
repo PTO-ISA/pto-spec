@@ -123,8 +123,10 @@ This operation has no standalone opcode.
 
 <!-- GENERATED-ASL-BEGIN: decode source=asl/tile/memory-and-data-movement/irregular/MGATHER_MAX.asl -->
 ```asl
-    let observed = old;
-    let operand = value;
+    let width_bytes = TileMemoryElementBytes(data_type);
+    let signed = TileDataTypeIsSigned(data_type);
+    let observed = GMReductionOperand(old, width_bytes, signed);
+    let operand = GMReductionOperand(value, width_bytes, signed);
 ```
 <!-- GENERATED-ASL-END: decode -->
 
@@ -145,7 +147,7 @@ When a GPR ExecutionMask is combined with a descriptor: B.IOR MaskLoGPR, MaskHiG
 
 <!-- GENERATED-ASL-BEGIN: operation source=asl/tile/memory-and-data-movement/irregular/MGATHER_MAX.asl -->
 ```asl
-    if TileDataTypeIsSigned(data_type) then
+    if signed then
         if SInt(observed) > SInt(operand) then return (observed, TRUE); else return (operand, TRUE); end;
     end;
     if UInt(observed) > UInt(operand) then return (observed, TRUE); else return (operand, TRUE); end;

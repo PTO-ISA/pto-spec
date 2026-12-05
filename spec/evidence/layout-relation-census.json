@@ -5097,7 +5097,7 @@
     "TGEMV_MX_BIAS"
   ],
   "candidate": "HEAD",
-  "candidate_head": "b043f5ebd7cf99de29a5a0598d52c59206e0b5be",
+  "candidate_head": "bde1bd2ed921e1dd7c8c1f60819852f3dd9c442f",
   "candidate_identity": "immutable-asl-tree",
   "candidate_only_authorized_against": "577e7b06422d87ec09c925401b477b4e524eded3",
   "changed_records": [

@@ -54,5 +54,19 @@ begin
     assert !omitted_columns && _LastFault == Fault_TileLegality;
     assert _MemoryEventCount == 0;
     StopMemoryEventCapture();
+
+    ResetProfileState();
+    ConfigureTile(0, 128, 4, 4, 1, 4, TileDataType_U64,
+        TileLayout_RowMajor);
+    WriteTileElement(0, 0, 0, Zeros{PTO_XLEN} + 5);
+    WriteTileElement(0, 0, 1, Zeros{PTO_XLEN} + 7);
+    _Memory[[0]] = Zeros{8} + 0xa5;
+    BindNormalTStoreRectangle(TRUE);
+    StartMemoryEventCapture(0);
+    let mismatched_type = ExecuteBundleTileOperation();
+    assert !mismatched_type && _LastFault == Fault_TileLegality;
+    assert _MemoryEventCount == 0 && _Memory[[0]] == Zeros{8} + 0xa5;
+    assert _Tiles[[0]].data_type == TileDataType_U64;
+    StopMemoryEventCapture();
     return 0;
 end;

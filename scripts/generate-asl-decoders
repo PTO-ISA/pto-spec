@@ -9303,6 +9303,10 @@ def _emit_monolithic() -> None:
             print("    WriteTPC(Zeros{PTO_XLEN});")
             print("    WriteBPC(Zeros{PTO_XLEN});")
             print("    _CommitArgument = Zeros{PTO_XLEN};")
+            if row["mnemonic"] in {"C.CMP.EQI", "C.CMP.NEI"}:
+                print(f"    // {row['mnemonic']} reads the implicit T#1 source.")
+                print("    _TQueue[[0]] = Zeros{PTO_XLEN};")
+                print("    _TQueueValid[[0]] = TRUE;")
             if row["mnemonic"] == "ACRC":
                 print("    SetCurrentACR(2);")
             if row["mnemonic"] == "ACRE":

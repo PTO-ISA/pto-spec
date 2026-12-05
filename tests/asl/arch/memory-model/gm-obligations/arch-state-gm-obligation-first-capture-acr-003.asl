@@ -2,7 +2,7 @@
 pure func DelayedTStoreStart() => bits(64)
 begin
     var instruction: bits(64) = Zeros{64} + 0x00111181;
-    instruction[31:27] = Zeros{5} + 25;
+    instruction[31:27] = TileDataTypeToEncoding(TileDataType_U64);
     return instruction;
 end;
 
@@ -41,8 +41,8 @@ begin
     WriteGPR(3, Zeros{PTO_XLEN} + 16);
     SetVerificationGMProgressDeferred(TRUE);
     let start = ExecuteCommandInstruction(DelayedTStoreStart(), 32);
-    SetBundleDimension(0, Zeros{PTO_XLEN} + 1);
-    SetBundleDimension(1, Zeros{PTO_XLEN} + 2);
+    SetBundleDimension(0, Zeros{PTO_XLEN} + 2);
+    SetBundleDimension(1, Zeros{PTO_XLEN} + 1);
     SetBundleDimension(2, Zeros{PTO_XLEN} + 2);
     let source = ExecuteCommandInstruction(
         DelayedTStoreSource(Zeros{6} + 4), 32);

@@ -39,10 +39,18 @@ check_ui_step() {
     local log="$check_ui_workspace/step-$((check_ui_passed + 1)).log"
     local started=$SECONDS
     local status=0
-    if ("$@") >"$log" 2>&1; then
-        status=0
-    else
-        status=$?
+    local caller_errexit=0
+    if [[ $- == *e* ]]; then
+        caller_errexit=1
+        set +e
+    fi
+    (
+        set -e
+        "$@"
+    ) >"$log" 2>&1
+    status=$?
+    if [[ $caller_errexit -eq 1 ]]; then
+        set -e
     fi
     local duration=$((SECONDS - started))
 

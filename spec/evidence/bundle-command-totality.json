@@ -2,10 +2,10 @@
   "schema_version": 1,
   "target": "S4-T7",
   "status": "closed",
-  "accepted_form_count": 105,
+  "accepted_form_count": 106,
   "encoding_variant_count": 0,
   "disposition_counts": {
-    "executed": 95,
+    "executed": 96,
     "pto-v0-rejected": 10
   },
   "handler_counts": {
@@ -32,7 +32,7 @@
     "SetBundleDataAttributes": 1,
     "SetBundleDimension": 4,
     "SetBundleFixedPointAttributes": 1,
-    "SetBundleHint": 2
+    "SetBundleHint": 3
   },
   "architecture_contract": {
     "unsupported_handlers": [
@@ -1918,6 +1918,24 @@
       ],
       "disposition": "executed",
       "effect_class": "bundle-shared-binding",
+      "rejection_precedes_effects": false,
+      "sequential_tpc_advance": true
+    },
+    {
+      "form_index": 105,
+      "form_id": "b_hint_32_br_likely",
+      "mnemonic": "B.HINT",
+      "semantic_handler": "SetBundleHint",
+      "decoded_fields": [
+        "simm16",
+        "V"
+      ],
+      "consumed_fields": [
+        "simm16",
+        "V"
+      ],
+      "disposition": "executed",
+      "effect_class": "diagnostic-hint-payload",
       "rejection_precedes_effects": false,
       "sequential_tpc_advance": true
     }
@@ -7743,7 +7761,7 @@
       "tests/asl/block/model/faults/rollback/block-exec-tile-commit-001.asl:TestBundleTileCommitRollback",
       "tests/asl/block/operands/B.IOR/block-exec-b-ior-end-to-end-001.asl:TestBundleScalarBindingSchemaDefaults"
     ],
-    "canonical_form_case_count": 105,
+    "canonical_form_case_count": 106,
     "decoded_complete_bundle_matrix": [
       {
         "case": "canonical-none-observable-D",
@@ -7815,12 +7833,12 @@
   "independent_comparison": {
     "source": "content-addressed independent executable ISA snapshot",
     "aggregate_sha256": "1f8862ef90ee72d0e917398b2d96b2799f541f2e7198c103d9fc47af998a54ec",
-    "matched_form_ids": 105,
+    "matched_form_ids": 106,
     "exact_encoding_matches": 62,
     "accepted_abi_encoding_divergences": 8,
     "executable_subset": 54,
     "decode_only": 16,
-    "missing": 35,
+    "missing": 36,
     "authority": "non-normative structural comparison only",
     "limitation": "The independent snapshot predates seven accepted PTO 0.58.0 command encoding changes and the completed direct-operation bundle schema. It stages bundle headers rather than tile payload execution, so the PTO catalogs, ADR 0055, and PTO-owned ASL evidence remain authoritative."
   },
