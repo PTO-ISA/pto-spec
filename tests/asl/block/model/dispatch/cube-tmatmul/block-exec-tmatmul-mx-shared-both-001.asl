@@ -1,4 +1,4 @@
-// PTO-TEST: {"id":"PTO-AVS-BLOCK-TMATMUL-MX-SHARED-BOTH-001","source":"asl/block/model/dispatch/cube-tmatmul.asl","requirements":["PTO-TMATMUL-MX-CONTRACT-001"],"kind":"execution","summary":"TMATMULMX accepts complete Shared left and right matrix-scale groups","pass_condition":"four ordered Shared sources produce one FP32 Local destination and are consumed after commit","related_sources":["asl/tile/model/legality/matrix-functions.asl"]}
+// PTO-TEST: {"id":"PTO-AVS-BLOCK-TMATMUL-MX-SHARED-BOTH-001","source":"asl/block/model/dispatch/cube-tmatmul.asl","requirements":["PTO-TMATMUL-MX-CONTRACT-001"],"kind":"execution","summary":"TMATMULMX accepts complete Shared left and right matrix-scale groups","pass_condition":"encoded E4M3/E5M2 ones with independent non-unity E8M0 scales produce exact FP32 32 in the current PE's published Local row","related_sources":["asl/tile/model/legality/matrix-functions.asl"]}
 func main() => integer
 begin
     ResetProfileState();
@@ -12,14 +12,22 @@ begin
         TileLayout_RowMajor);
     for row = 0 to 3 do
         for inner = 0 to 31 looplimit 32 do
-            WriteTileElement(10, row, inner, Zeros{PTO_XLEN} + 2);
+            WriteTileElement(10, row, inner, Zeros{PTO_XLEN} + 0x38);
         end;
-        WriteTileElement(11, row, 0, Zeros{PTO_XLEN} + 1);
+        // AScale rows are 2, 1, 1/2, and 4.
+        case row of
+            when 0 => WriteTileElement(11, row, 0, Zeros{PTO_XLEN} + 0x80);
+            when 1 => WriteTileElement(11, row, 0, Zeros{PTO_XLEN} + 0x7f);
+            when 2 => WriteTileElement(11, row, 0, Zeros{PTO_XLEN} + 0x7e);
+            when 3 => WriteTileElement(11, row, 0, Zeros{PTO_XLEN} + 0x81);
+        end;
     end;
     for inner = 0 to 31 looplimit 32 do
-        WriteTileElement(12, 0, inner, Zeros{PTO_XLEN} + 3);
+        WriteTileElement(12, 0, inner, Zeros{PTO_XLEN} + 0x3c);
     end;
-    WriteTileElement(13, 0, 0, Zeros{PTO_XLEN} + 1);
+    // The independent BScale is 1/2, so each 32-term row sums to
+    // 32 * AScale * BScale.
+    WriteTileElement(13, 0, 0, Zeros{PTO_XLEN} + 0x7e);
     InstallSharedTile((Zeros{6} + 44) as SharedTileID, _Tiles[[10]], '1111');
     InstallSharedTile((Zeros{6} + 45) as SharedTileID, _Tiles[[11]], '1111');
     InstallSharedTile((Zeros{6} + 46) as SharedTileID, _Tiles[[12]], '1111');
@@ -45,6 +53,7 @@ begin
     let completed = ExecuteBundleTileOperation();
     assert completed;
     let destination = BundleMatrixDestinationAt(0);
-    assert ReadTileElement(destination, 0, 0) == Zeros{PTO_XLEN} + 192;
+    assert ReadTileElement(destination, 0, 0) ==
+        Zeros{PTO_XLEN} + 0x42000000;
     return 0;
 end;

@@ -16,12 +16,14 @@ end;
 func MGATHERMAXLaneResult(data_type: TileDataType, old: Word, value: Word) => (Word, boolean)
 begin
     // DOC-BEGIN: decode
-    let observed = old;
-    let operand = value;
+    let width_bytes = TileMemoryElementBytes(data_type);
+    let signed = TileDataTypeIsSigned(data_type);
+    let observed = GMReductionOperand(old, width_bytes, signed);
+    let operand = GMReductionOperand(value, width_bytes, signed);
     // DOC-END: decode
 
     // DOC-BEGIN: operation
-    if TileDataTypeIsSigned(data_type) then
+    if signed then
         if SInt(observed) > SInt(operand) then return (observed, TRUE); else return (operand, TRUE); end;
     end;
     if UInt(observed) > UInt(operand) then return (observed, TRUE); else return (operand, TRUE); end;

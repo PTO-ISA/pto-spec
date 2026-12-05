@@ -1,5 +1,5 @@
 // Migrated from the pre-four-surface executable test suite.
-// PTO-TEST: {"id":"PTO-AVS-TILE-TESTMATRIXPHYSICALACCUMULATORCLASSES-EXECUTION-001","source":"asl/tile/model/legality/matrix-shape.asl","requirements":[],"kind":"execution","summary":"Covers Matrix Physical Accumulator Classes.","pass_condition":"TestMatrixPhysicalAccumulatorClasses completes without assertion failure","related_sources":[]}
+// PTO-TEST: {"id":"PTO-AVS-TILE-TESTMATRIXPHYSICALACCUMULATORCLASSES-EXECUTION-001","source":"asl/tile/model/legality/matrix-shape.asl","requirements":[],"kind":"execution","summary":"Covers Matrix Physical Accumulator Classes.","pass_condition":"E4M3 one times E4M3 two plus FP32 one produces exact FP32 three, while signed and unsigned integer contractions retain their S32/U32 accumulator classes","related_sources":[]}
 func SelectTestCUBEDataType(data_type: bits(5))
 begin
     InstallBundleOperationDescriptor(BundleOperationDescriptor {
@@ -31,12 +31,14 @@ begin
     let fp_bias = ConfigureCubeTile(48, 256, 1, 1, TileDataType_FP32,
         TileLayout_CUBE_N8);
     assert fp_acc && fp_bias;
-    WriteTileElement(45, 0, 0, Zeros{PTO_XLEN} + 2);
-    WriteTileElement(46, 0, 0, Zeros{PTO_XLEN} + 3);
-    WriteTileElement(47, 0, 0, Zeros{PTO_XLEN} + 1);
-    WriteTileElement(48, 0, 0, Zeros{PTO_XLEN} + 1);
+    WriteTileElement(45, 0, 0, Zeros{PTO_XLEN} + 0x38);       // E4M3 1
+    WriteTileElement(46, 0, 0, Zeros{PTO_XLEN} + 0x40);       // E4M3 2
+    WriteTileElement(47, 0, 0, Zeros{PTO_XLEN});              // FP32 0
+    WriteTileElement(48, 0, 0, Zeros{PTO_XLEN} + 0x3f800000); // FP32 1
     TMATMUL_BIAS(47, 45, 46, 48);
-    assert ReadTileElement(47, 0, 0) == Zeros{PTO_XLEN} + 7;
+    assert _Tiles[[47]].data_type == TileDataType_FP32;
+    assert ReadTileElement(47, 0, 0) ==
+        Zeros{PTO_XLEN} + 0x40400000; // FP32 3
 
     SelectTestCUBEDataType('10011');
     let s_left = ConfigureCubeTile(45, 256, 1, 1, TileDataType_S8,

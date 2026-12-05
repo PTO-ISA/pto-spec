@@ -16,8 +16,8 @@ end;
 func MGATHERDECLaneResult(old: Word, value: Word) => (Word, boolean)
 begin
     // DOC-BEGIN: decode
-    let observed = old;
-    let operand = value;
+    let observed = ZeroExtend{PTO_XLEN}(old[31:0]);
+    let operand = ZeroExtend{PTO_XLEN}(value[31:0]);
     // DOC-END: decode
 
     // DOC-BEGIN: operation

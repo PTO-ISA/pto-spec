@@ -1,11 +1,12 @@
-// PTO-TEST: {"id":"PTO-AVS-TILE-CUBE-SELECTORS-BOUND-001","source":"asl/tile/model/execution/cube.asl","requirements":[],"kind":"boundary","summary":"CUBE selectors and raw carrier types enforce assigned legality","pass_condition":"selector, type, and placement assertions hold","related_sources":[]}
+// PTO-TEST: {"id":"PTO-AVS-TILE-CUBE-SELECTORS-BOUND-001","source":"asl/tile/model/execution/cube.asl","requirements":[],"kind":"boundary","summary":"CUBE selectors and raw carrier types enforce assigned legality","pass_condition":"ordinary integer selectors and typed MX selectors execute with exact results, Local scales use CUBE_M32, removed selectors reject, every raw type encoding round-trips, and an invalid Local primary layout rejects without a destination effect","related_sources":[]}
 func ConfigureCubeUnitTile(index: TileIndex, data_type: TileDataType,
                            layout: TileLayout,
                            value: Word)
 begin
     if TileLayoutIsCube(layout) then
+        let capacity = if layout == TileLayout_CUBE_M32 then 128 else 512;
         let configured = ConfigureCubeTile(
-            index, 512, 1, 1, data_type, layout);
+            index, capacity, 1, 1, data_type, layout);
         assert configured;
     else
         ConfigureTile(index, 512, 1, 1, 1, 1,
@@ -56,12 +57,18 @@ begin
     ResetProfileState();
     SelectCubeTotalityDataType('00111');
     ConfigureCubeUnitTile(0, TileDataType_FP32, TileLayout_CUBE_M16, Zeros{PTO_XLEN});       // D
-    ConfigureCubeUnitTile(1, TileDataType_FP32, TileLayout_CUBE_M16, Zeros{PTO_XLEN} + 5);  // C
-    ConfigureCubeUnitTile(2, TileDataType_E4M3, TileLayout_CUBE_M16, Zeros{PTO_XLEN} + 2);  // A
-    ConfigureCubeUnitTile(3, TileDataType_E8M0, TileLayout_RowMajor, Zeros{PTO_XLEN} + 1);     // ScaleA
-    ConfigureCubeUnitTile(4, TileDataType_E4M3, TileLayout_CUBE_N8, Zeros{PTO_XLEN} + 3);  // B
-    ConfigureCubeUnitTile(5, TileDataType_E8M0, TileLayout_RowMajor, Zeros{PTO_XLEN} + 1);     // ScaleB
-    ConfigureCubeUnitTile(6, TileDataType_FP32, TileLayout_CUBE_N8, Zeros{PTO_XLEN} + 7);     // Bias
+    ConfigureCubeUnitTile(1, TileDataType_FP32, TileLayout_CUBE_M16,
+        Zeros{PTO_XLEN} + 0x40800000); // C = FP32 4
+    ConfigureCubeUnitTile(2, TileDataType_E4M3, TileLayout_CUBE_M16,
+        Zeros{PTO_XLEN} + 0x38);       // A = E4M3 1
+    ConfigureCubeUnitTile(3, TileDataType_E8M0, TileLayout_CUBE_M32,
+        Zeros{PTO_XLEN} + 0x80);       // ScaleA = 2
+    ConfigureCubeUnitTile(4, TileDataType_E4M3, TileLayout_CUBE_N8,
+        Zeros{PTO_XLEN} + 0x38);       // B = E4M3 1
+    ConfigureCubeUnitTile(5, TileDataType_E8M0, TileLayout_CUBE_M32,
+        Zeros{PTO_XLEN} + 0x7e);       // ScaleB = 1/2
+    ConfigureCubeUnitTile(6, TileDataType_FP32, TileLayout_CUBE_N8,
+        Zeros{PTO_XLEN} + 0x40000000); // Bias = FP32 2
 end;
 
 pure func CubeTestTileDataType(index: integer {0..24}) => TileDataType
@@ -131,6 +138,15 @@ end;
 
 pure func CubeUnitExpected(function: integer {0..22}) => Word
 begin
+    if CubeFunctionUsesMX(function) then
+        if CubeFunctionUsesBias(function) then
+            return Zeros{PTO_XLEN} + 0x40400000; // FP32 3
+        end;
+        if CubeFunctionAccumulates(function) then
+            return Zeros{PTO_XLEN} + 0x40a00000; // FP32 5
+        end;
+        return Zeros{PTO_XLEN} + 0x3f800000;     // FP32 1
+    end;
     if CubeFunctionUsesBias(function) then return Zeros{PTO_XLEN} + 13; end;
     if CubeFunctionAccumulates(function) then return Zeros{PTO_XLEN} + 11; end;
     return Zeros{PTO_XLEN} + 6;

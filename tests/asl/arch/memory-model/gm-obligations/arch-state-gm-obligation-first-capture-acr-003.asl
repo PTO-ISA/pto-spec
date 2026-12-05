@@ -41,8 +41,8 @@ begin
     WriteGPR(3, Zeros{PTO_XLEN} + 16);
     SetVerificationGMProgressDeferred(TRUE);
     let start = ExecuteCommandInstruction(DelayedTStoreStart(), 32);
-    SetBundleDimension(0, Zeros{PTO_XLEN} + 1);
-    SetBundleDimension(1, Zeros{PTO_XLEN} + 2);
+    SetBundleDimension(0, Zeros{PTO_XLEN} + 2);
+    SetBundleDimension(1, Zeros{PTO_XLEN} + 1);
     SetBundleDimension(2, Zeros{PTO_XLEN} + 2);
     let source = ExecuteCommandInstruction(
         DelayedTStoreSource(Zeros{6} + 4), 32);
