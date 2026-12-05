@@ -21,8 +21,11 @@ begin
         Zeros{PTO_XLEN} + 0x80000000;
 
     let reserved_instruction = Zeros{48} + 0x06007009;
-    assert DecodeScalarForm(reserved_instruction, 32) == 370;
-    assert !ScalarFormOperandsLegal(reserved_instruction, 370);
+    let decoded_form = DecodeScalarForm(reserved_instruction, 32);
+    assert decoded_form < PTO_SCALAR_FORM_COUNT;
+    let prf_form = decoded_form as integer {0..PTO_SCALAR_FORM_COUNT-1};
+    assert ScalarOperationOfForm(prf_form) == ScalarOperation_PRF;
+    assert !ScalarFormOperandsLegal(reserved_instruction, prf_form);
     ResetProfileState();
     let status = ExecuteScalarInstruction(reserved_instruction, 32);
     assert status == ScalarExecution_Rejected;

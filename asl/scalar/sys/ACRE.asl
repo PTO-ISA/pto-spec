@@ -58,20 +58,22 @@ begin
     end;
     let target = CurrentACR();
     let recovery_context = _TrapContexts[[target]];
+    let recovery_registers = ReadTrapContextRegisterImage(target);
     if !TrapContextRecoverable(target) then
         SetFault(Fault_ExecutionStateCheck, ReadPC());
-        if recovery_context.valid then
-            _TrapContexts[[target]] = recovery_context;
-        end;
+    elsif CompleteBundleAt(_BundleSequentialPC) then
+        let recovered = RecoverTrapContext(target);
+        assert recovered;
+        _ArchitectureRequestEpoch = _ArchitectureRequestEpoch + 1;
+        _ControlRequestOperand[3:0] = request;
         return;
     end;
-    if !CompleteBundleAt(_BundleSequentialPC) then
+    // Fault entry may use the same ring as the recovery image. Preserve that
+    // image while leaving the new fault code, argument and vector entry live.
+    if recovery_context.valid && _LastFault != Fault_None &&
+       CurrentACR() == target then
         _TrapContexts[[target]] = recovery_context;
-        return;
+        WriteTrapContextRegisterImage(target, recovery_registers);
     end;
-    let recovered = RecoverTrapContext(target);
-    assert recovered;
-    _ArchitectureRequestEpoch = _ArchitectureRequestEpoch + 1;
-    _ControlRequestOperand[3:0] = request;
     // DOC-END: operation
 end;

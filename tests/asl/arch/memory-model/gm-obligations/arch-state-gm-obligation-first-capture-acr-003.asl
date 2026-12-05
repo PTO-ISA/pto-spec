@@ -2,7 +2,7 @@
 pure func DelayedTStoreStart() => bits(64)
 begin
     var instruction: bits(64) = Zeros{64} + 0x00111181;
-    instruction[31:27] = Zeros{5} + 25;
+    instruction[31:27] = TileDataTypeToEncoding(TileDataType_U64);
     return instruction;
 end;
 

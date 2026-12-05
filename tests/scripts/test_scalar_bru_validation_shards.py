@@ -111,6 +111,17 @@ class ScalarBruValidationShardTest(unittest.TestCase):
             functions["ValidateScalarBRUExecute_HL_SETRET"],
         )
 
+    def test_canonical_compressed_immediate_compares_prepare_t1(self) -> None:
+        generated = GENERATOR["partition_generated_asl"](
+            GENERATOR["_render_monolithic"]()
+        )
+        canonical = generated.by_name()["ValidateCanonicalScalarBRUExecution"].text
+
+        self.assertIn("// C.CMP.EQI reads the implicit T#1 source.", canonical)
+        self.assertIn("// C.CMP.NEI reads the implicit T#1 source.", canonical)
+        self.assertEqual(canonical.count("_TQueue[[0]] = Zeros{PTO_XLEN};"), 2)
+        self.assertEqual(canonical.count("_TQueueValid[[0]] = TRUE;"), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
